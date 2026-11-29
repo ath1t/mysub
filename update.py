@@ -284,7 +284,9 @@ def tcp_latency(candidate):
             sock.connect(sockaddr)
             measurements.append((time.perf_counter() - start) * 1000)
         except Exception:
-            pass
+            # Dead address: don't burn 3 x timeout on it.
+            if not measurements:
+                break
         finally:
             sock.close()
 
@@ -548,7 +550,7 @@ def main():
             "\nGeoIP database unavailable "
             f"({GEO_DB}). Previous outputs preserved."
         )
-        return
+        sys.exit(1)
 
     # --------------------------------------------------------
     # COLLECT + TEST
@@ -559,7 +561,7 @@ def main():
     if not nodes:
         print("\nNo nodes collected. Previous outputs preserved.")
         geo.close()
-        return
+        sys.exit(1)
 
     results = test_nodes(nodes)
 
@@ -625,7 +627,7 @@ def main():
 
     if healthy == 0:
         print("\nNo healthy nodes. Previous outputs preserved.")
-        return
+        sys.exit(1)
 
     # --------------------------------------------------------
     # SORT COUNTRY NODES
