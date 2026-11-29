@@ -1,9 +1,8 @@
-
 name: update-subscriptions
 
 on:
   schedule:
-    - cron: "0 * * * *" # Every hour (UTC)
+    - cron: "17 */3 * * *" # every 3 hours at :17 (UTC); avoids the busy top-of-hour slot
   workflow_dispatch:
 
 permissions:
@@ -25,7 +24,8 @@ jobs:
       TOP_N: "100"
       PING_ATTEMPTS: "3"
       PING_TIMEOUT: "4"
-      MAX_WORKERS: "100"
+      DNS_TIMEOUT: "5"
+      MAX_WORKERS: "150"
       GEO_DB: "geo.mmdb"
 
     steps:
@@ -51,9 +51,7 @@ jobs:
           test -s geo.mmdb
 
       - name: Run Update Script
-        run: |
-          sed -i '/^    import os$/d' update.py
-          python update.py
+        run: python update.py
 
       - name: Verify Generated Files
         run: |
@@ -74,5 +72,7 @@ jobs:
             echo "No changes detected."
           else
             git commit -m "Auto-update subscriptions $(date -u +'%Y-%m-%d %H:%M UTC')"
+            # You may have pushed (e.g. index.html) while this ran
+            git pull --rebase origin "${GITHUB_REF_NAME}"
             git push
           fi
