@@ -1,180 +1,62 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>MySub • Terminal Hub</title>
-    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-    <style>
-        :root {
-            --bg-dark: #030706;
-            --card-bg: #060d0a;
-            --border-color: #00ff6633;
-            --primary: #00ff66;
-            --primary-hover: #00cc52;
-            --text-main: #00ffcc;
-            --text-muted: #6b7280;
-            --success: #10b981;
-            --warning: #f59e0b;
-            --danger: #ef4444;
-        }
-
-        * { box-sizing: border-box; margin: 0; padding: 0; }
-
-        body {
-            font-family: "Courier New", Courier, monospace, sans-serif;
-            background-color: var(--bg-dark);
-            color: var(--text-main);
-            line-height: 1.6;
-            padding: 30px 15px;
-        }
-
-        .container { max-width: 800px; margin: 0 auto; }
-
-        header { text-align: center; margin-bottom: 30px; border-bottom: 1px dashed var(--primary); padding-bottom: 20px; }
-        header h1 { font-size: 1.8rem; font-weight: 700; margin-bottom: 6px; letter-spacing: -0.5px; color: var(--primary); text-shadow: 0 0 10px rgba(0,255,102,0.3); }
-        header p { color: var(--text-muted); font-size: 0.85rem; }
-        
-        .card {
-            background: var(--card-bg);
-            border: 1px solid var(--border-color);
-            border-radius: 4px;
-            padding: 20px;
-            margin-bottom: 20px;
-            box-shadow: inset 0 0 15px rgba(0,255,102,0.02);
-        }
-        
-        .card h2 { 
-            font-size: 0.95rem; 
-            font-weight: 600; 
-            margin-bottom: 14px; 
-            display: flex; 
-            align-items: center; 
-            justify-content: space-between;
-            color: var(--primary);
-            flex-wrap: wrap;
-            gap: 10px;
-            text-transform: uppercase;
-            letter-spacing: 1px;
-        }
-
-        .card h2 span.title-group {
-            display: flex;
-            align-items: center;
-            gap: 8px;
-        }
-
-        .header-actions {
-            display: flex;
-            gap: 8px;
-            align-items: center;
-        }
-        
-        .sub-box { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
-        .sub-input, select {
-            flex: 1;
-            min-width: 200px;
-            padding: 8px 12px;
-            border-radius: 4px;
-            border: 1px solid var(--border-color);
-            background: var(--bg-dark);
-            color: var(--text-main);
-            font-family: monospace;
-            font-size: 0.8rem;
-            outline: none;
-            transition: border-color 0.2s;
-        }
-        .sub-input:focus, select:focus { border-color: var(--primary); box-shadow: 0 0 5px rgba(0,255,102,0.2); }
-        select { font-family: inherit; cursor: pointer; }
-        
-        .filter-note {
-            font-size: 0.72rem;
-            color: var(--warning);
-            margin-top: 8px;
-            display: none;
-        }
-
-        .btn {
-            padding: 8px 14px;
-            border-radius: 4px;
-            border: 1px solid var(--primary);
-            background: rgba(0,255,102,0.1);
-            color: var(--primary);
-            font-weight: 600;
-            font-size: 0.8rem;
-            cursor: pointer;
-            transition: all 0.2s;
-            font-family: monospace;
-        }
-        .btn:hover { background: var(--primary); color: var(--bg-dark); }
-        .btn-outline { background: transparent; border: 1px solid var(--border-color); color: var(--text-main); }
-        .btn-outline:hover { background: var(--border-color); color: var(--primary); }
-        .btn-sm { padding: 4px 10px; font-size: 0.75rem; }
-        .btn-accent { background: rgba(16, 185, 129, 0.2); border-color: var(--success); color: var(--success); }
-        .btn-accent:hover { background: var(--success); color: var(--bg-dark); }
-        .btn-warning { background: rgba(245, 158, 11, 0.2); border-color: var(--warning); color: var(--warning); }
-        .btn-warning:hover { background: var(--warning); color: var(--bg-dark); }
-
-        .qr-container { text-align: center; margin-top: 15px; display: none; }
-        .qr-container img { background: white; padding: 6px; border-radius: 4px; width: 140px; height: 140px; }
-
-        .stats-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 20px; }
-        .stat-item { background: var(--card-bg); border: 1px solid var(--border-color); padding: 12px; border-radius: 4px; text-align: center; }
-        .stat-val { font-size: 1.2rem; font-weight: 700; color: var(--primary); }
-        .stat-label { font-size: 0.7rem; color: var(--text-muted); margin-top: 2px; text-transform: uppercase; }
-
-        .search-bar {
-            width: 100%;
-            margin-bottom: 10px;
-            padding: 7px 10px;
-            border-radius: 4px;
-            border: 1px solid var(--border-color);
-            background: var(--bg-dark);
-            color: var(--text-main);
-            font-family: monospace;
-            font-size: 0.78rem;
-            outline: none;
-        }
-        .search-bar:focus { border-color: var(--primary); }
-
-        .node-list { max-height: 340px; overflow-y: auto; background: var(--bg-dark); border-radius: 4px; padding: 6px; border: 1px solid var(--border-color); }
-        .node-item { padding: 8px 10px; border-bottom: 1px dashed var(--border-color); font-size: 0.8rem; display: flex; justify-content: space-between; align-items: center; gap: 10px; font-family: monospace; }
-        .node-item:last-child { border-bottom: none; }
-        .node-info { display: flex; align-items: center; gap: 8px; overflow: hidden; flex: 1; }
-        .node-name { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: var(--text-main); }
-        
-        .node-actions { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
-
-        .proto-tag {
-            background: rgba(0,255,102,0.1);
-            color: var(--primary);
-            padding: 2px 5px;
-            border-radius: 3px;
-            font-size: 0.65rem;
-            font-weight: 700;
-            text-transform: uppercase;
-            flex-shrink: 0;
-            border: 1px solid var(--border-color);
-        }
-
-        .badge { background: rgba(16, 185, 129, 0.1); color: var(--success); padding: 2px 6px; border-radius: 3px; font-size: 0.7rem; font-weight: 600; flex-shrink: 0; border: 1px solid rgba(16, 185, 129, 0.3); }
-        .badge.warn { background: rgba(245, 158, 11, 0.1); color: var(--warning); border-color: rgba(245, 158, 11, 0.3); }
-        .badge.slow { background: rgba(239, 68, 68, 0.1); color: var(--danger); border-color: rgba(239, 68, 68, 0.3); }
-
-        .guide-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; }
-        .guide-item { background: var(--bg-dark); border: 1px solid var(--border-color); padding: 12px; border-radius: 4px; }
-        .guide-item h3 { font-size: 0.85rem; font-weight: 600; color: var(--primary); margin-bottom: 4px; }
-        .guide-item p, .guide-item li { font-size: 0.75rem; color: #9ca3af; }
-        .guide-item ul { padding-left: 14px; margin-top: 2px; }
-
-        footer { text-align: center; color: var(--text-muted); font-size: 0.75rem; margin-top: 25px; border-top: 1px dashed var(--border-color); padding-top: 15px; }
-        footer a { color: var(--primary); text-decoration: none; }
-        footer a:hover { text-decoration: underline; }
-
-        @media (max-width: 600px) {
-            .stats-grid { grid-template-columns: 1fr; }
-        }
-    </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MySub • Terminal Hub</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<style>
+:root{--bg-dark:#030706;--card-bg:#060d0a;--border-color:#00ff6633;--primary:#00ff66;--text-main:#00ffcc;--text-muted:#6b7280;--success:#10b981;--warning:#f59e0b;--danger:#ef4444}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:"Courier New",Courier,monospace,sans-serif;background-color:var(--bg-dark);color:var(--text-main);line-height:1.6;padding:30px 15px}
+.container{max-width:800px;margin:0 auto}
+header{text-align:center;margin-bottom:30px;border-bottom:1px dashed var(--primary);padding-bottom:20px}
+header h1{font-size:1.8rem;font-weight:700;margin-bottom:6px;letter-spacing:-.5px;color:var(--primary);text-shadow:0 0 10px rgba(0,255,102,.3)}
+header p{color:var(--text-muted);font-size:.85rem}
+.card{background:var(--card-bg);border:1px solid var(--border-color);border-radius:4px;padding:20px;margin-bottom:20px;box-shadow:inset 0 0 15px rgba(0,255,102,.02)}
+.card h2{font-size:.95rem;font-weight:600;margin-bottom:14px;display:flex;align-items:center;justify-content:space-between;color:var(--primary);flex-wrap:wrap;gap:10px;text-transform:uppercase;letter-spacing:1px}
+.card h2 span.title-group{display:flex;align-items:center;gap:8px}
+.header-actions{display:flex;gap:8px;align-items:center}
+.sub-box{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.sub-input,select{flex:1;min-width:200px;padding:8px 12px;border-radius:4px;border:1px solid var(--border-color);background:var(--bg-dark);color:var(--text-main);font-family:monospace;font-size:.8rem;outline:none;transition:border-color .2s}
+.sub-input:focus,select:focus{border-color:var(--primary);box-shadow:0 0 5px rgba(0,255,102,.2)}
+select{font-family:inherit;cursor:pointer}
+.filter-note{font-size:.72rem;color:var(--warning);margin-top:8px;display:none}
+.btn{padding:8px 14px;border-radius:4px;border:1px solid var(--primary);background:rgba(0,255,102,.1);color:var(--primary);font-weight:600;font-size:.8rem;cursor:pointer;transition:all .2s;font-family:monospace}
+.btn:hover{background:var(--primary);color:var(--bg-dark)}
+.btn-outline{background:transparent;border:1px solid var(--border-color);color:var(--text-main)}
+.btn-outline:hover{background:var(--border-color);color:var(--primary)}
+.btn-sm{padding:4px 10px;font-size:.75rem}
+.btn-accent{background:rgba(16,185,129,.2);border-color:var(--success);color:var(--success)}
+.btn-accent:hover{background:var(--success);color:var(--bg-dark)}
+.qr-container{text-align:center;margin-top:15px;display:none}
+.qr-container img{background:#fff;padding:6px;border-radius:4px;width:140px;height:140px}
+.stats-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:20px}
+.stat-item{background:var(--card-bg);border:1px solid var(--border-color);padding:12px;border-radius:4px;text-align:center}
+.stat-val{font-size:1.2rem;font-weight:700;color:var(--primary)}
+.stat-label{font-size:.7rem;color:var(--text-muted);margin-top:2px;text-transform:uppercase}
+.search-bar{width:100%;margin-bottom:10px;padding:7px 10px;border-radius:4px;border:1px solid var(--border-color);background:var(--bg-dark);color:var(--text-main);font-family:monospace;font-size:.78rem;outline:none}
+.search-bar:focus{border-color:var(--primary)}
+.node-list{max-height:340px;overflow-y:auto;background:var(--bg-dark);border-radius:4px;padding:6px;border:1px solid var(--border-color)}
+.node-item{padding:8px 10px;border-bottom:1px dashed var(--border-color);font-size:.8rem;display:flex;justify-content:space-between;align-items:center;gap:10px;font-family:monospace}
+.node-item:last-child{border-bottom:none}
+.node-info{display:flex;align-items:center;gap:8px;overflow:hidden;flex:1}
+.node-name{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--text-main)}
+.node-actions{display:flex;align-items:center;gap:6px;flex-shrink:0}
+.proto-tag{background:rgba(0,255,102,.1);color:var(--primary);padding:2px 5px;border-radius:3px;font-size:.65rem;font-weight:700;text-transform:uppercase;flex-shrink:0;border:1px solid var(--border-color)}
+.badge{background:rgba(16,185,129,.1);color:var(--success);padding:2px 6px;border-radius:3px;font-size:.7rem;font-weight:600;flex-shrink:0;border:1px solid rgba(16,185,129,.3)}
+.badge.warn{background:rgba(245,158,11,.1);color:var(--warning);border-color:rgba(245,158,11,.3)}
+.badge.slow{background:rgba(239,68,68,.1);color:var(--danger);border-color:rgba(239,68,68,.3)}
+.guide-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px}
+.guide-item{background:var(--bg-dark);border:1px solid var(--border-color);padding:12px;border-radius:4px}
+.guide-item h3{font-size:.85rem;font-weight:600;color:var(--primary);margin-bottom:4px}
+.guide-item p,.guide-item li{font-size:.75rem;color:#9ca3af}
+.guide-item ul{padding-left:14px;margin-top:2px}
+footer{text-align:center;color:var(--text-muted);font-size:.75rem;margin-top:25px;border-top:1px dashed var(--border-color);padding-top:15px}
+footer a{color:var(--primary);text-decoration:none}
+footer a:hover{text-decoration:underline}
+@media (max-width:600px){.stats-grid{grid-template-columns:1fr}}
+</style>
 </head>
 <body>
 
@@ -185,36 +67,25 @@
     </header>
 
     <div class="stats-grid">
-        <div class="stat-item">
-            <div class="stat-val" id="totalNodes">--</div>
-            <div class="stat-label">Active Nodes</div>
-        </div>
-        <div class="stat-item">
-            <div class="stat-val" id="fastestPing">--</div>
-            <div class="stat-label">Fastest Ping</div>
-        </div>
-        <div class="stat-item">
-            <div class="stat-val" id="totalCountries">--</div>
-            <div class="stat-label">Countries</div>
-        </div>
+        <div class="stat-item"><div class="stat-val" id="totalNodes">--</div><div class="stat-label">Active Nodes</div></div>
+        <div class="stat-item"><div class="stat-val" id="fastestPing">--</div><div class="stat-label">Fastest Ping</div></div>
+        <div class="stat-item"><div class="stat-val" id="totalCountries">--</div><div class="stat-label">Countries</div></div>
     </div>
 
     <!-- Universal Subscription Card -->
     <div class="card">
-        <h2><span class="title-group">> sys.sub.universal (Top 100)</span></h2>
+        <h2><span class="title-group">&gt; sys.sub.universal (Top 100)</span></h2>
         <div class="sub-box">
             <input type="text" id="mainSubUrl" class="sub-input" readonly>
             <button class="btn" onclick="copyText('mainSubUrl', this)">Copy</button>
             <button class="btn btn-outline" onclick="toggleQR('qrBox', 'mainSubUrl')">QR</button>
         </div>
-        <div class="qr-container" id="qrBox">
-            <img id="qrImage_mainSubUrl" src="" alt="QR Code">
-        </div>
+        <div class="qr-container" id="qrBox"><img id="qrImage_mainSubUrl" src="" alt="QR Code"></div>
     </div>
 
     <!-- Country-Specific Subscription Card -->
     <div class="card">
-        <h2><span class="title-group">> sys.sub.filter</span></h2>
+        <h2><span class="title-group">&gt; sys.sub.filter</span></h2>
         <div class="sub-box" style="margin-bottom: 10px;">
             <select id="countrySelect" onchange="onCountryChange()">
                 <option value="">-- All Countries (Default) --</option>
@@ -229,22 +100,18 @@
         <div class="filter-note" id="myanmarBestNote">
             [i] Preview shows both SG &amp; TH nodes; subscription URL defaults to Singapore (SG.txt). Select TH from dropdown for Thailand-only link.
         </div>
-        <div class="qr-container" id="qrCountryBox">
-            <img id="qrImage_countrySubUrl" src="" alt="Country QR Code">
-        </div>
+        <div class="qr-container" id="qrCountryBox"><img id="qrImage_countrySubUrl" src="" alt="Country QR Code"></div>
     </div>
 
     <!-- Latency Distribution Chart Card -->
     <div class="card">
-        <h2><span class="title-group">> analytics.latency_dist</span></h2>
-        <div style="position: relative; height: 160px; width: 100%;">
-            <canvas id="latencyChart"></canvas>
-        </div>
+        <h2><span class="title-group">&gt; analytics.latency_dist</span></h2>
+        <div style="position: relative; height: 160px; width: 100%;"><canvas id="latencyChart"></canvas></div>
     </div>
 
     <!-- How to Use Guide Card -->
     <div class="card">
-        <h2><span class="title-group">> sys.docs.multi_platform_guide</span></h2>
+        <h2><span class="title-group">&gt; sys.docs.multi_platform_guide</span></h2>
         <div class="guide-grid">
             <div class="guide-item">
                 <h3>[ Universal Client ]</h3>
@@ -257,16 +124,12 @@
             <div class="guide-item">
                 <h3>[ Android ]</h3>
                 <p>App: <b>v2rayNG</b> / <b>NekoBox</b></p>
-                <ul>
-                    <li>Link ကူးပါ။ App ထဲတွင် Add ပါ။</li>
-                </ul>
+                <ul><li>Link ကူးပါ။ App ထဲတွင် Add ပါ။</li></ul>
             </div>
             <div class="guide-item">
                 <h3>[ iOS &amp; PC ]</h3>
                 <p>App: <b>Shadowrocket</b> / <b>Clash</b></p>
-                <ul>
-                    <li>Sub Link သို့မဟုတ် QR Scan သုံးပါ။</li>
-                </ul>
+                <ul><li>Sub Link သို့မဟုတ် QR Scan သုံးပါ။</li></ul>
             </div>
         </div>
     </div>
@@ -274,9 +137,8 @@
     <!-- Live Node Preview Card -->
     <div class="card">
         <h2>
-            <span class="title-group">> nodes.live_preview</span>
+            <span class="title-group">&gt; nodes.live_preview</span>
             <div class="header-actions">
-                <button class="btn btn-warning btn-sm" id="testBtn" onclick="runLiveLatencyTest()">⚡ Test</button>
                 <button class="btn btn-outline btn-sm" onclick="loadData()">↻ Sync</button>
             </div>
         </h2>
@@ -292,12 +154,14 @@
 </div>
 
 <script>
-    const origin = window.location.origin;
-    const mainUrl = origin + '/sub';
+    // Raw GitHub caches ~5 min (jsDelivr @main caches up to 12 h).
+    const BASE = 'https://raw.githubusercontent.com/ath1t/mysub/main/';
+
+    // FIX: "Top 100" card now links the top100 file, not the full /sub list.
+    const mainUrl = window.location.origin + '/top100.txt';
     document.getElementById('mainSubUrl').value = mainUrl;
 
     let allParsedNodes = [];
-    let currentRenderedNodes = [];
     let myChart = null;
     let isMyanmarBestActive = false;
 
@@ -321,11 +185,7 @@
             tempInput.style.opacity = '0';
             document.body.appendChild(tempInput);
             tempInput.select();
-            try {
-                copied = document.execCommand('copy');
-            } catch (e) {
-                console.error('Fallback copy failed:', e);
-            }
+            try { copied = document.execCommand('copy'); } catch (e) { console.error('Fallback copy failed:', e); }
             document.body.removeChild(tempInput);
         }
 
@@ -349,29 +209,22 @@
         safeCopy(input.value, btnElement, 2000);
     }
 
-    function copyCustomText(text, btnElement) {
-        safeCopy(text, btnElement, 1500);
-    }
-
     function toggleQR(boxId, inputId) {
         const qrBox = document.getElementById(boxId);
         const inputVal = document.getElementById(inputId).value;
         if (!inputVal) return;
-        const img = document.getElementById('qrImage_' + inputId);
-        img.src = `https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=${encodeURIComponent(inputVal)}`;
+        document.getElementById('qrImage_' + inputId).src =
+            `https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=${encodeURIComponent(inputVal)}`;
         qrBox.style.display = qrBox.style.display === 'block' ? 'none' : 'block';
     }
 
     function updateCountryLink() {
-        const select = document.getElementById('countrySelect');
-        const cc = select.value;
+        const cc = document.getElementById('countrySelect').value;
         const input = document.getElementById('countrySubUrl');
-        const note = document.getElementById('myanmarBestNote');
-
-        note.style.display = 'none';
+        document.getElementById('myanmarBestNote').style.display = 'none';
 
         if (cc) {
-            input.value = `https://cdn.jsdelivr.net/gh/ath1t/mysub@main/country/${cc}.txt`;
+            input.value = `${BASE}country/${cc}.txt`;
         } else {
             input.value = '';
             document.getElementById('qrCountryBox').style.display = 'none';
@@ -387,7 +240,7 @@
     function filterMyanmarBest() {
         isMyanmarBestActive = true;
         document.getElementById('countrySelect').value = "";
-        document.getElementById('countrySubUrl').value = `https://cdn.jsdelivr.net/gh/ath1t/mysub@main/country/SG.txt`;
+        document.getElementById('countrySubUrl').value = `${BASE}country/SG.txt`;
         document.getElementById('myanmarBestNote').style.display = 'block';
         renderNodeList();
     }
@@ -428,25 +281,12 @@
         }
     }
 
-    function extractHostFromLink(link) {
-        const ipv6Match = link.match(/@\[([^\]]+)\]/);
-        if (ipv6Match) return `[${ipv6Match[1]}]`;
-
-        const hostMatch = link.match(/@([^:/?#]+)/);
-        if (hostMatch) return hostMatch[1];
-
-        return "";
-    }
-
     function parseProxyNode(link) {
         let protocol = "PROXY";
         let name = "Unnamed Node";
-        let serverHost = "";
 
         const protoMatch = link.match(/^([a-zA-Z0-9+-]+):\/\//);
-        if (protoMatch) {
-            protocol = protoMatch[1].toUpperCase();
-        }
+        if (protoMatch) protocol = protoMatch[1].toUpperCase();
 
         try {
             if (link.startsWith('vmess://')) {
@@ -454,40 +294,25 @@
                 if (jsonStr) {
                     const obj = JSON.parse(jsonStr);
                     name = obj.ps || obj.add || "VMess Node";
-                    serverHost = obj.add ? (obj.add.includes(':') && !obj.add.startsWith('[') ? `[${obj.add}]` : obj.add) : "";
                 }
-            } else if (link.startsWith('ssr://')) {
-                const decoded = decodeBase64UTF8(link.slice(6));
-                const remarkMatch = decoded.match(/remarks=([^&]+)/);
-                if (remarkMatch) {
-                    name = decodeBase64UTF8(remarkMatch[1]) || "SSR Node";
-                }
-                const parts = decoded.split(':');
-                if (parts.length > 0) serverHost = parts[0];
-            } else {
-                if (link.includes('#')) {
-                    const rawFragment = link.split('#').slice(1).join('#');
-                    try { name = decodeURIComponent(rawFragment); } catch { name = rawFragment; }
-                }
-                serverHost = extractHostFromLink(link);
-                if (!link.includes('#') && serverHost) {
-                    name = serverHost;
-                }
+            } else if (link.includes('#')) {
+                const rawFragment = link.split('#').slice(1).join('#');
+                try { name = decodeURIComponent(rawFragment); } catch { name = rawFragment; }
             }
         } catch (e) {
             name = "Parsed Node";
         }
 
+        // Country code from names like "🇸🇬 SG-001 VLESS 42ms"
         let countryCode = "";
         const ccMatch = name.match(/\b([A-Z]{2})-\d{2,3}\b/);
-        if (ccMatch && ccMatch[1] !== 'XX') {
-            countryCode = ccMatch[1];
-        }
+        if (ccMatch && ccMatch[1] !== 'XX') countryCode = ccMatch[1];
 
+        // FIX: update.py writes "42ms" (no brackets); the old regex needed "[42 ms]".
         let pingVal = 9999;
-        const pingMatch = name.match(/\[([\d.]+)\s*ms\]/i);
         let pingText = 'Active';
         let badgeClass = 'badge';
+        const pingMatch = name.match(/(\d+(?:\.\d+)?)\s*ms\b/i);
 
         if (pingMatch) {
             pingVal = parseFloat(pingMatch[1]);
@@ -497,16 +322,7 @@
             else badgeClass = 'badge slow';
         }
 
-        return {
-            raw: link,
-            protocol,
-            name: name.trim() || "Unknown Node",
-            serverHost: serverHost.trim(),
-            countryCode,
-            pingVal,
-            pingText,
-            badgeClass
-        };
+        return { raw: link, protocol, name: name.trim() || "Unknown Node", countryCode, pingVal, pingText, badgeClass };
     }
 
     function getFilteredNodes() {
@@ -536,15 +352,14 @@
         const listContainer = document.getElementById('nodePreviewList');
         listContainer.innerHTML = '';
 
-        const filtered = getFilteredNodes();
-        currentRenderedNodes = filtered.slice(0, 50);
+        const nodes = getFilteredNodes().slice(0, 50);
 
-        if (currentRenderedNodes.length === 0) {
+        if (nodes.length === 0) {
             listContainer.innerHTML = '<div style="text-align: center; color: var(--text-muted); padding: 20px;">[!] No nodes found.</div>';
             return;
         }
 
-        currentRenderedNodes.forEach((node, idx) => {
+        nodes.forEach((node) => {
             const div = document.createElement('div');
             div.className = 'node-item';
 
@@ -560,122 +375,38 @@
             nameSpan.textContent = node.name;
             nameSpan.title = node.name;
 
-            infoDiv.appendChild(protoSpan);
-            infoDiv.appendChild(nameSpan);
+            infoDiv.append(protoSpan, nameSpan);
 
             const actionsDiv = document.createElement('div');
             actionsDiv.className = 'node-actions';
 
             const badgeSpan = document.createElement('span');
-            badgeSpan.id = `badge-${idx}`;
             badgeSpan.className = node.badgeClass;
             badgeSpan.textContent = node.pingText;
 
             const copyBtn = document.createElement('button');
             copyBtn.className = 'btn btn-outline btn-sm';
             copyBtn.textContent = 'Copy';
-            copyBtn.onclick = () => copyCustomText(node.raw, copyBtn);
+            copyBtn.onclick = () => safeCopy(node.raw, copyBtn, 1500);
 
-            actionsDiv.appendChild(badgeSpan);
-            actionsDiv.appendChild(copyBtn);
-
-            div.appendChild(infoDiv);
-            div.appendChild(actionsDiv);
+            actionsDiv.append(badgeSpan, copyBtn);
+            div.append(infoDiv, actionsDiv);
             listContainer.appendChild(div);
         });
-    }
-
-    async function runLiveLatencyTest() {
-        if (currentRenderedNodes.length === 0) return;
-
-        const testBtn = document.getElementById('testBtn');
-        testBtn.disabled = true;
-        testBtn.textContent = '⏳ Testing...';
-
-        const testPromises = currentRenderedNodes.map((node, idx) => {
-            return new Promise((resolve) => {
-                const badge = document.getElementById(`badge-${idx}`);
-                if (!badge) return resolve();
-
-                badge.textContent = 'ping...';
-                badge.className = 'badge warn';
-
-                if (!node.serverHost) {
-                    badge.textContent = 'ERR';
-                    badge.className = 'badge slow';
-                    node.pingText = 'ERR';
-                    node.badgeClass = 'badge slow';
-                    node.pingVal = 9999;
-                    return resolve();
-                }
-
-                const startTime = performance.now();
-                const img = new Image();
-                let resolved = false;
-
-                const finishTest = (status) => {
-                    if (resolved) return;
-                    resolved = true;
-                    const duration = Math.round(performance.now() - startTime);
-
-                    if (status === 'OK' && duration < 3000) {
-                        badge.textContent = `${duration} ms`;
-                        if (duration < 100) badge.className = 'badge';
-                        else if (duration < 250) badge.className = 'badge warn';
-                        else badge.className = 'badge slow';
-
-                        node.pingVal = duration;
-                        node.pingText = `${duration} ms`;
-                        node.badgeClass = badge.className;
-                    } else {
-                        const label = status === 'TIMEOUT' ? 'TIMEOUT' : 'FAIL';
-                        badge.textContent = label;
-                        badge.className = 'badge slow';
-                        node.pingVal = 9999;
-                        node.pingText = label;
-                        node.badgeClass = 'badge slow';
-                    }
-                    resolve();
-                };
-
-                img.onload = () => finishTest('OK');
-                img.onerror = () => finishTest('FAIL');
-                img.src = `https://${node.serverHost}/favicon.ico?t=` + Date.now();
-
-                setTimeout(() => {
-                    if (!resolved) finishTest('TIMEOUT');
-                }, 3500);
-            });
-        });
-
-        await Promise.all(testPromises);
-
-        const validPings = allParsedNodes.map(n => n.pingVal).filter(p => p < 9999);
-        if (validPings.length > 0) {
-            document.getElementById('fastestPing').innerText = Math.min(...validPings) + ' ms';
-        }
-
-        renderNodeList();
-        testBtn.disabled = false;
-        testBtn.textContent = '⚡ Test';
     }
 
     async function loadCountriesFromMarkdown() {
         const select = document.getElementById('countrySelect');
         try {
-            const res = await fetch('https://cdn.jsdelivr.net/gh/ath1t/mysub@main/COUNTRIES.md?t=' + Date.now());
+            const res = await fetch(BASE + 'COUNTRIES.md?t=' + Date.now());
             if (!res.ok) throw new Error("COUNTRIES.md not found");
             const mdText = await res.text();
-            
+
             const rowRegex = /\|\s*(.+?)\s*\(([A-Z]{2})\)\s*\|\s*(\d+)\s*\|/g;
             let match;
             const countries = [];
             while ((match = rowRegex.exec(mdText)) !== null) {
-                countries.push({
-                    label: match[1].trim(),
-                    code: match[2],
-                    count: match[3]
-                });
+                countries.push({ label: match[1].trim(), code: match[2], count: match[3] });
             }
 
             if (countries.length > 0) {
@@ -700,15 +431,13 @@
         const mdLoaded = await loadCountriesFromMarkdown();
 
         try {
-            const res = await fetch('https://cdn.jsdelivr.net/gh/ath1t/mysub@main/nodes.txt?t=' + Date.now());
+            const res = await fetch(BASE + 'nodes.txt?t=' + Date.now());
             if (!res.ok) throw new Error("Failed to fetch nodes.txt");
             let text = (await res.text()).trim();
 
             if (!text.includes('://')) {
                 const decodedText = decodeBase64UTF8(text);
-                if (decodedText.includes('://')) {
-                    text = decodedText;
-                }
+                if (decodedText.includes('://')) text = decodedText;
             }
 
             const lines = text.split(/\r?\n/).map(l => l.trim()).filter(l => l !== '' && l.includes('://'));
@@ -723,9 +452,7 @@
                 const nodeObj = parseProxyNode(link);
                 allParsedNodes.push(nodeObj);
 
-                if (nodeObj.countryCode) {
-                    countriesSet.add(nodeObj.countryCode);
-                }
+                if (nodeObj.countryCode) countriesSet.add(nodeObj.countryCode);
 
                 const p = nodeObj.pingVal;
                 if (p < 9999) {
