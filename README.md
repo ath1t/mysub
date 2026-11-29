@@ -1,6 +1,6 @@
 <div align="center">
 
-# 🌐 Free Public Proxy Subscription Collection
+# 🌐 Free Proxy Subscription Collection
 
 A curated collection of publicly available proxy node subscriptions, automatically updated every 3 hours with automated TCP latency tests.
 
