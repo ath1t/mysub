@@ -13,7 +13,7 @@
             --primary: #00ff66;
             --primary-hover: #00cc52;
             --text-main: #00ffcc;
-            --text-muted: #4b5563;
+            --text-muted: #6b7280;
             --success: #10b981;
             --warning: #f59e0b;
             --danger: #ef4444;
@@ -87,6 +87,13 @@
         .sub-input:focus, select:focus { border-color: var(--primary); box-shadow: 0 0 5px rgba(0,255,102,0.2); }
         select { font-family: inherit; cursor: pointer; }
         
+        .filter-note {
+            font-size: 0.72rem;
+            color: var(--warning);
+            margin-top: 8px;
+            display: none;
+        }
+
         .btn {
             padding: 8px 14px;
             border-radius: 4px;
@@ -116,7 +123,21 @@
         .stat-val { font-size: 1.2rem; font-weight: 700; color: var(--primary); }
         .stat-label { font-size: 0.7rem; color: var(--text-muted); margin-top: 2px; text-transform: uppercase; }
 
-        .node-list { max-height: 300px; overflow-y: auto; background: var(--bg-dark); border-radius: 4px; padding: 6px; border: 1px solid var(--border-color); }
+        .search-bar {
+            width: 100%;
+            margin-bottom: 10px;
+            padding: 7px 10px;
+            border-radius: 4px;
+            border: 1px solid var(--border-color);
+            background: var(--bg-dark);
+            color: var(--text-main);
+            font-family: monospace;
+            font-size: 0.78rem;
+            outline: none;
+        }
+        .search-bar:focus { border-color: var(--primary); }
+
+        .node-list { max-height: 340px; overflow-y: auto; background: var(--bg-dark); border-radius: 4px; padding: 6px; border: 1px solid var(--border-color); }
         .node-item { padding: 8px 10px; border-bottom: 1px dashed var(--border-color); font-size: 0.8rem; display: flex; justify-content: space-between; align-items: center; gap: 10px; font-family: monospace; }
         .node-item:last-child { border-bottom: none; }
         .node-info { display: flex; align-items: center; gap: 8px; overflow: hidden; flex: 1; }
@@ -205,6 +226,9 @@
             <button class="btn" onclick="copyText('countrySubUrl', this)">Copy</button>
             <button class="btn btn-outline" onclick="toggleQR('qrCountryBox', 'countrySubUrl')">QR</button>
         </div>
+        <div class="filter-note" id="myanmarBestNote">
+            [i] Preview shows both SG &amp; TH nodes; subscription URL defaults to Singapore (SG.txt). Select TH from dropdown for Thailand-only link.
+        </div>
         <div class="qr-container" id="qrCountryBox">
             <img id="qrImage_countrySubUrl" src="" alt="Country QR Code">
         </div>
@@ -238,7 +262,7 @@
                 </ul>
             </div>
             <div class="guide-item">
-                <h3>[ iOS & PC ]</h3>
+                <h3>[ iOS &amp; PC ]</h3>
                 <p>App: <b>Shadowrocket</b> / <b>Clash</b></p>
                 <ul>
                     <li>Sub Link သို့မဟုတ် QR Scan သုံးပါ။</li>
@@ -247,14 +271,16 @@
         </div>
     </div>
 
+    <!-- Live Node Preview Card -->
     <div class="card">
         <h2>
             <span class="title-group">> nodes.live_preview</span>
             <div class="header-actions">
-                <button class="btn btn-warning btn-sm" onclick="runLiveLatencyTest()">⚡ Test</button>
+                <button class="btn btn-warning btn-sm" id="testBtn" onclick="runLiveLatencyTest()">⚡ Test</button>
                 <button class="btn btn-outline btn-sm" onclick="loadData()">↻ Sync</button>
             </div>
         </h2>
+        <input type="text" id="nodeSearchInput" class="search-bar" placeholder="Filter by node name, country (SG, JP), or protocol (VLESS, VMESS, TROJAN)..." oninput="renderNodeList()">
         <div class="node-list" id="nodePreviewList">
             <div style="text-align: center; color: var(--text-muted); padding: 20px;">Fetching nodes...</div>
         </div>
@@ -271,37 +297,60 @@
     document.getElementById('mainSubUrl').value = mainUrl;
 
     let allParsedNodes = [];
+    let currentRenderedNodes = [];
     let myChart = null;
     let isMyanmarBestActive = false;
 
+    async function safeCopy(text, btnElement, duration = 1500) {
+        if (!text) return;
+        let copied = false;
+
+        try {
+            if (navigator.clipboard && window.isSecureContext) {
+                await navigator.clipboard.writeText(text);
+                copied = true;
+            }
+        } catch (err) {
+            copied = false;
+        }
+
+        if (!copied) {
+            const tempInput = document.createElement('textarea');
+            tempInput.value = text;
+            tempInput.style.position = 'fixed';
+            tempInput.style.opacity = '0';
+            document.body.appendChild(tempInput);
+            tempInput.select();
+            try {
+                copied = document.execCommand('copy');
+            } catch (e) {
+                console.error('Fallback copy failed:', e);
+            }
+            document.body.removeChild(tempInput);
+        }
+
+        if (copied && btnElement) {
+            const originalText = btnElement.innerText;
+            btnElement.innerText = "OK ✓";
+            btnElement.style.background = "#00ff66";
+            btnElement.style.color = "#030706";
+            setTimeout(() => {
+                btnElement.innerText = originalText;
+                btnElement.style.background = "";
+                btnElement.style.color = "";
+            }, duration);
+        }
+    }
+
     function copyText(elementId, btnElement) {
         const input = document.getElementById(elementId);
-        if (!input.value) return;
+        if (!input || !input.value) return;
         input.select();
-        navigator.clipboard.writeText(input.value);
-        const originalText = btnElement.innerText;
-        btnElement.innerText = "OK ✓";
-        btnElement.style.background = "#00ff66";
-        btnElement.style.color = "#030706";
-        setTimeout(() => {
-            btnElement.innerText = originalText;
-            btnElement.style.background = "";
-            btnElement.style.color = "";
-        }, 2000);
+        safeCopy(input.value, btnElement, 2000);
     }
 
     function copyCustomText(text, btnElement) {
-        if (!text) return;
-        navigator.clipboard.writeText(text);
-        const originalText = btnElement.innerText;
-        btnElement.innerText = "OK ✓";
-        btnElement.style.background = "#00ff66";
-        btnElement.style.color = "#030706";
-        setTimeout(() => {
-            btnElement.innerText = originalText;
-            btnElement.style.background = "";
-            btnElement.style.color = "";
-        }, 1500);
+        safeCopy(text, btnElement, 1500);
     }
 
     function toggleQR(boxId, inputId) {
@@ -317,6 +366,10 @@
         const select = document.getElementById('countrySelect');
         const cc = select.value;
         const input = document.getElementById('countrySubUrl');
+        const note = document.getElementById('myanmarBestNote');
+
+        note.style.display = 'none';
+
         if (cc) {
             input.value = `https://cdn.jsdelivr.net/gh/ath1t/mysub@main/country/${cc}.txt`;
         } else {
@@ -335,6 +388,7 @@
         isMyanmarBestActive = true;
         document.getElementById('countrySelect').value = "";
         document.getElementById('countrySubUrl').value = `https://cdn.jsdelivr.net/gh/ath1t/mysub@main/country/SG.txt`;
+        document.getElementById('myanmarBestNote').style.display = 'block';
         renderNodeList();
     }
 
@@ -344,7 +398,7 @@
         myChart = new Chart(ctx, {
             type: 'bar',
             data: {
-                labels: ['< 50ms', '50-100ms', '100-200ms', '200-500ms', '> 500ms'],
+                labels: ['< 50ms', '50-100ms', '100-200ms', '200-500ms', '> 500ms / N/A'],
                 datasets: [{
                     data: [brackets.l50, brackets.l100, brackets.l200, brackets.l500, brackets.gt500],
                     backgroundColor: ['#00ff66', '#3b82f6', '#f59e0b', '#ef4444', '#374151'],
@@ -356,8 +410,8 @@
                 maintainAspectRatio: false,
                 plugins: { legend: { display: false } },
                 scales: {
-                    y: { beginAtZero: true, grid: { color: '#00ff6611' }, ticks: { color: '#4b5563', font: { size: 10 } } },
-                    x: { grid: { display: false }, ticks: { color: '#4b5563', font: { size: 10 } } }
+                    y: { beginAtZero: true, grid: { color: '#00ff6611' }, ticks: { color: '#6b7280', font: { size: 10 } } },
+                    x: { grid: { display: false }, ticks: { color: '#6b7280', font: { size: 10 } } }
                 }
             }
         });
@@ -372,6 +426,16 @@
         } catch (e) {
             return "";
         }
+    }
+
+    function extractHostFromLink(link) {
+        const ipv6Match = link.match(/@\[([^\]]+)\]/);
+        if (ipv6Match) return `[${ipv6Match[1]}]`;
+
+        const hostMatch = link.match(/@([^:/?#]+)/);
+        if (hostMatch) return hostMatch[1];
+
+        return "";
     }
 
     function parseProxyNode(link) {
@@ -390,7 +454,7 @@
                 if (jsonStr) {
                     const obj = JSON.parse(jsonStr);
                     name = obj.ps || obj.add || "VMess Node";
-                    serverHost = obj.add || "";
+                    serverHost = obj.add ? (obj.add.includes(':') && !obj.add.startsWith('[') ? `[${obj.add}]` : obj.add) : "";
                 }
             } else if (link.startsWith('ssr://')) {
                 const decoded = decodeBase64UTF8(link.slice(6));
@@ -405,10 +469,9 @@
                     const rawFragment = link.split('#').slice(1).join('#');
                     try { name = decodeURIComponent(rawFragment); } catch { name = rawFragment; }
                 }
-                const hostMatch = link.match(/@([^:/?#]+)/);
-                if (hostMatch) {
-                    serverHost = hostMatch[1];
-                    if (!link.includes('#')) name = serverHost;
+                serverHost = extractHostFromLink(link);
+                if (!link.includes('#') && serverHost) {
+                    name = serverHost;
                 }
             }
         } catch (e) {
@@ -438,7 +501,7 @@
             raw: link,
             protocol,
             name: name.trim() || "Unknown Node",
-            serverHost: serverHost ? serverHost.split(':')[0] : '',
+            serverHost: serverHost.trim(),
             countryCode,
             pingVal,
             pingText,
@@ -446,29 +509,42 @@
         };
     }
 
+    function getFilteredNodes() {
+        const selectedCC = document.getElementById('countrySelect').value;
+        const searchTerm = (document.getElementById('nodeSearchInput')?.value || '').trim().toLowerCase();
+
+        let filtered = allParsedNodes;
+
+        if (isMyanmarBestActive) {
+            filtered = filtered.filter(n => n.countryCode === 'SG' || n.countryCode === 'TH');
+        } else if (selectedCC) {
+            filtered = filtered.filter(n => n.countryCode === selectedCC);
+        }
+
+        if (searchTerm) {
+            filtered = filtered.filter(n =>
+                n.name.toLowerCase().includes(searchTerm) ||
+                n.protocol.toLowerCase().includes(searchTerm) ||
+                n.countryCode.toLowerCase().includes(searchTerm)
+            );
+        }
+
+        return [...filtered].sort((a, b) => a.pingVal - b.pingVal);
+    }
+
     function renderNodeList() {
         const listContainer = document.getElementById('nodePreviewList');
         listContainer.innerHTML = '';
 
-        let filtered = [];
-        const selectedCC = document.getElementById('countrySelect').value;
+        const filtered = getFilteredNodes();
+        currentRenderedNodes = filtered.slice(0, 50);
 
-        if (isMyanmarBestActive) {
-            filtered = allParsedNodes
-                .filter(n => n.countryCode === 'SG' || n.countryCode === 'TH')
-                .sort((a, b) => a.pingVal - b.pingVal);
-        } else if (selectedCC) {
-            filtered = allParsedNodes.filter(n => n.countryCode === selectedCC);
-        } else {
-            filtered = allParsedNodes;
-        }
-
-        if (filtered.length === 0) {
+        if (currentRenderedNodes.length === 0) {
             listContainer.innerHTML = '<div style="text-align: center; color: var(--text-muted); padding: 20px;">[!] No nodes found.</div>';
             return;
         }
 
-        filtered.slice(0, 50).forEach((node, idx) => {
+        currentRenderedNodes.forEach((node, idx) => {
             const div = document.createElement('div');
             div.className = 'node-item';
 
@@ -498,7 +574,7 @@
             const copyBtn = document.createElement('button');
             copyBtn.className = 'btn btn-outline btn-sm';
             copyBtn.textContent = 'Copy';
-            copyBtn.onclick = (e) => copyCustomText(node.raw, copyBtn);
+            copyBtn.onclick = () => copyCustomText(node.raw, copyBtn);
 
             actionsDiv.appendChild(badgeSpan);
             actionsDiv.appendChild(copyBtn);
@@ -510,59 +586,78 @@
     }
 
     async function runLiveLatencyTest() {
-        const badges = document.querySelectorAll('[id^="badge-"]');
-        if (badges.length === 0) return;
+        if (currentRenderedNodes.length === 0) return;
 
-        badges.forEach(badge => {
-            badge.textContent = 'ping...';
-            badge.className = 'badge warn';
-        });
+        const testBtn = document.getElementById('testBtn');
+        testBtn.disabled = true;
+        testBtn.textContent = '⏳ Testing...';
 
-        const selectedCC = document.getElementById('countrySelect').value;
-        let filtered = isMyanmarBestActive 
-            ? allParsedNodes.filter(n => n.countryCode === 'SG' || n.countryCode === 'TH')
-            : (selectedCC ? allParsedNodes.filter(n => n.countryCode === selectedCC) : allParsedNodes);
+        const testPromises = currentRenderedNodes.map((node, idx) => {
+            return new Promise((resolve) => {
+                const badge = document.getElementById(`badge-${idx}`);
+                if (!badge) return resolve();
 
-        filtered.slice(0, 50).forEach(async (node, idx) => {
-            const badge = document.getElementById(`badge-${idx}`);
-            if (!badge) return;
+                badge.textContent = 'ping...';
+                badge.className = 'badge warn';
 
-            if (!node.serverHost) {
-                badge.textContent = 'ERR';
-                badge.className = 'badge slow';
-                return;
-            }
-
-            const startTime = performance.now();
-            const img = new Image();
-            let resolved = false;
-
-            const finishTest = (isSuccess) => {
-                if (resolved) return;
-                resolved = true;
-                const duration = Math.round(performance.now() - startTime);
-
-                if (isSuccess && duration < 3000) {
-                    badge.textContent = `${duration} ms`;
-                    if (duration < 100) badge.className = 'badge';
-                    else if (duration < 250) badge.className = 'badge warn';
-                    else badge.className = 'badge slow';
-                    node.pingVal = duration;
-                } else {
-                    badge.textContent = 'TIMEOUT';
+                if (!node.serverHost) {
+                    badge.textContent = 'ERR';
                     badge.className = 'badge slow';
+                    node.pingText = 'ERR';
+                    node.badgeClass = 'badge slow';
                     node.pingVal = 9999;
+                    return resolve();
                 }
-            };
 
-            img.onload = () => finishTest(true);
-            img.onerror = () => finishTest(true);
-            img.src = `https://${node.serverHost}/favicon.ico?t=` + Date.now();
+                const startTime = performance.now();
+                const img = new Image();
+                let resolved = false;
 
-            setTimeout(() => {
-                if (!resolved) finishTest(false);
-            }, 3500);
+                const finishTest = (status) => {
+                    if (resolved) return;
+                    resolved = true;
+                    const duration = Math.round(performance.now() - startTime);
+
+                    if (status === 'OK' && duration < 3000) {
+                        badge.textContent = `${duration} ms`;
+                        if (duration < 100) badge.className = 'badge';
+                        else if (duration < 250) badge.className = 'badge warn';
+                        else badge.className = 'badge slow';
+
+                        node.pingVal = duration;
+                        node.pingText = `${duration} ms`;
+                        node.badgeClass = badge.className;
+                    } else {
+                        const label = status === 'TIMEOUT' ? 'TIMEOUT' : 'FAIL';
+                        badge.textContent = label;
+                        badge.className = 'badge slow';
+                        node.pingVal = 9999;
+                        node.pingText = label;
+                        node.badgeClass = 'badge slow';
+                    }
+                    resolve();
+                };
+
+                img.onload = () => finishTest('OK');
+                img.onerror = () => finishTest('FAIL');
+                img.src = `https://${node.serverHost}/favicon.ico?t=` + Date.now();
+
+                setTimeout(() => {
+                    if (!resolved) finishTest('TIMEOUT');
+                }, 3500);
+            });
         });
+
+        await Promise.all(testPromises);
+
+        const validPings = allParsedNodes.map(n => n.pingVal).filter(p => p < 9999);
+        if (validPings.length > 0) {
+            document.getElementById('fastestPing').innerText = Math.min(...validPings) + ' ms';
+        }
+
+        renderNodeList();
+        testBtn.disabled = false;
+        testBtn.textContent = '⚡ Test';
     }
 
     async function loadCountriesFromMarkdown() {
@@ -659,9 +754,7 @@
                 document.getElementById('totalCountries').innerText = countriesSet.size;
             }
 
-            if (lowestPing !== null) {
-                document.getElementById('fastestPing').innerText = lowestPing + ' ms';
-            }
+            document.getElementById('fastestPing').innerText = lowestPing !== null ? (lowestPing + ' ms') : '--';
 
             renderNodeList();
 
