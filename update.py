@@ -31,13 +31,14 @@ import os
 import socket
 import statistics
 import sys
+import threading
 import time
 import urllib.error
 import urllib.request
 
 from collections import defaultdict
 from concurrent.futures import ThreadPoolExecutor
-from urllib.parse import quote, unquote, urlsplit
+from urllib.parse import quote, urlsplit
 
 
 # ============================================================
@@ -71,46 +72,19 @@ PROTOCOL_NAMES = {
 }
 
 CHECK = os.getenv("CHECK", "1") == "1"
-
-MAX_PER_COUNTRY = int(
-    os.getenv("MAX_PER_COUNTRY", "100")
-)
-
-MAX_TOTAL = int(
-    os.getenv("MAX_TOTAL", "2000")
-)
-
-TOP_N = int(
-    os.getenv("TOP_N", "100")
-)
-
-PING_ATTEMPTS = int(
-    os.getenv("PING_ATTEMPTS", "3")
-)
-
-PING_TIMEOUT = float(
-    os.getenv("PING_TIMEOUT", "4")
-)
-
-MAX_WORKERS = int(
-    os.getenv("MAX_WORKERS", "100")
-)
-
-SOURCE_TIMEOUT = int(
-    os.getenv("SOURCE_TIMEOUT", "30")
-)
+MAX_PER_COUNTRY = int(os.getenv("MAX_PER_COUNTRY", "100"))
+MAX_TOTAL = int(os.getenv("MAX_TOTAL", "2000"))
+TOP_N = int(os.getenv("TOP_N", "100"))
+PING_ATTEMPTS = int(os.getenv("PING_ATTEMPTS", "3"))
+PING_TIMEOUT = float(os.getenv("PING_TIMEOUT", "4"))
+DNS_TIMEOUT = float(os.getenv("DNS_TIMEOUT", "5"))
+MAX_WORKERS = int(os.getenv("MAX_WORKERS", "100"))
+SOURCE_TIMEOUT = int(os.getenv("SOURCE_TIMEOUT", "30"))
+MAX_ADDRESSES = 3  # max resolved IPs to try per node
 
 GEO_DB = os.getenv("GEO_DB", "geo.mmdb")
-
-REPO = os.getenv(
-    "GITHUB_REPOSITORY",
-    "ath1t/mysub"
-)
-
-BRANCH = os.getenv(
-    "GITHUB_REF_NAME",
-    "main"
-)
+REPO = os.getenv("GITHUB_REPOSITORY", "ath1t/mysub")
+BRANCH = os.getenv("GITHUB_REF_NAME", "main")
 
 USER_AGENT = "Mozilla/5.0 (compatible; PublicSubscriptionCollector/1.0)"
 
@@ -120,21 +94,17 @@ USER_AGENT = "Mozilla/5.0 (compatible; PublicSubscriptionCollector/1.0)"
 # ============================================================
 
 def b64d(value):
-    value = value.strip()
+    # FIX: remove ALL whitespace (wrapped base64 has inner newlines)
+    # and do not use validate=True, which rejects them.
+    value = "".join(value.split())
     value = value.replace("-", "+").replace("_", "/")
-
     value += "=" * (-len(value) % 4)
 
-    return base64.b64decode(
-        value,
-        validate=True
-    ).decode("utf-8", "ignore")
+    return base64.b64decode(value).decode("utf-8", "ignore")
 
 
 def b64e(value):
-    return base64.b64encode(
-        value.encode("utf-8")
-    ).decode("ascii")
+    return base64.b64encode(value.encode("utf-8")).decode("ascii")
 
 
 # ============================================================
@@ -142,42 +112,28 @@ def b64e(value):
 # ============================================================
 
 def fetch(url):
-    """
-    Returns:
-        content, HTTP status, error
-    """
+    """Returns: content, HTTP status, error"""
 
     try:
         request = urllib.request.Request(
             url,
-            headers={
-                "User-Agent": USER_AGENT,
-                "Accept": "*/*",
-            },
+            headers={"User-Agent": USER_AGENT, "Accept": "*/*"},
         )
 
         with urllib.request.urlopen(
-            request,
-            timeout=SOURCE_TIMEOUT
+            request, timeout=SOURCE_TIMEOUT
         ) as response:
 
-            content = response.read().decode(
-                "utf-8",
-                "ignore"
-            ).strip()
-
+            content = response.read().decode("utf-8", "ignore").strip()
             return content, response.status, None
 
     except urllib.error.HTTPError as error:
-
         return "", error.code, f"HTTP {error.code}"
 
     except urllib.error.URLError as error:
-
         return "", 0, str(error.reason)
 
     except Exception as error:
-
         return "", 0, str(error)
 
 
@@ -186,19 +142,12 @@ def fetch(url):
 # ============================================================
 
 def extract(text):
-    """
-    Supports:
-        Plain-text subscriptions
-        Base64 subscriptions
-        Multiple supported protocol links
-    """
+    """Supports plain-text and Base64 subscriptions."""
 
     if not text:
         return []
 
-    # Try decoding only when no supported protocol exists.
     if not any(proto in text for proto in PROTOS):
-
         try:
             decoded = b64d(text)
 
@@ -213,7 +162,6 @@ def extract(text):
     results = []
 
     for line in text.splitlines():
-
         line = line.strip()
 
         if line.startswith(PROTOS):
@@ -226,58 +174,59 @@ def extract(text):
 # NODE PARSING
 # ============================================================
 
+def _split_netloc(body):
+    """
+    Fallback parser for URIs urlsplit().port rejects,
+    e.g. hy2://pass@host:443,5000-6000 (port ranges).
+    """
+
+    netloc = body.split("://", 1)[1]
+    netloc = netloc.split("/", 1)[0].split("?", 1)[0]
+    netloc = netloc.rsplit("@", 1)[-1]
+
+    if netloc.startswith("["):
+        host, _, rest = netloc[1:].partition("]")
+        port = rest.lstrip(":")
+    else:
+        host, _, port = netloc.rpartition(":")
+
+    port = port.replace("-", ",").split(",")[0]
+
+    return host, int(port)
+
+
 def host_port(link):
 
     try:
 
         # VMess JSON
         if link.startswith("vmess://"):
-
-            data = json.loads(
-                b64d(link[8:])
-            )
-
-            host = str(data["add"])
-            port = int(data["port"])
-
-            return host, port
+            data = json.loads(b64d(link[8:]))
+            return str(data["add"]), int(data["port"])
 
         body = link.split("#", 1)[0]
-
-        # Standard URI formats
         parsed = urlsplit(body)
 
-        if parsed.hostname and parsed.port:
+        # Standard URI formats
+        try:
+            if parsed.hostname and parsed.port:
+                return parsed.hostname, parsed.port
+        except ValueError:
+            # FIX: port ranges (hy2/tuic) raise here; don't drop the node
+            if parsed.hostname:
+                return _split_netloc(body)
 
-            return parsed.hostname, parsed.port
-
-        # Legacy Shadowsocks format:
-        # ss://BASE64(method:password@host:port)
+        # Legacy Shadowsocks: ss://BASE64(method:password@host:port)
         if link.startswith("ss://"):
-
-            encoded = body[5:]
-
-            # Remove SIP002 query parameters if present.
-            encoded = encoded.split("?", 1)[0]
-
+            encoded = body[5:].split("?", 1)[0]
             decoded = b64d(encoded)
-
             endpoint = decoded.rsplit("@", 1)[1]
 
-            # Handle IPv6 endpoints.
             if endpoint.startswith("["):
-
-                parsed_endpoint = urlsplit(
-                    "//" + endpoint
-                )
-
-                return (
-                    parsed_endpoint.hostname,
-                    parsed_endpoint.port
-                )
+                parsed_endpoint = urlsplit("//" + endpoint)
+                return parsed_endpoint.hostname, parsed_endpoint.port
 
             host, port = endpoint.rsplit(":", 1)
-
             return host, int(port)
 
     except Exception:
@@ -287,129 +236,125 @@ def host_port(link):
 
 
 # ============================================================
-# LATENCY AND HEALTH CHECK
+# DNS + LATENCY AND HEALTH CHECK
 # ============================================================
 
-def probe(link):
+def resolve(host, port):
     """
-    Returns:
-        healthy, ip, latency_ms, error
-
-    Latency is measured using TCP connect time,
-    NOT ICMP ping.
-
-    UDP protocols receive DNS checks only and
-    are excluded from TCP latency ranking.
+    getaddrinfo() has no timeout of its own, so run it in a
+    daemon thread and give up after DNS_TIMEOUT seconds.
     """
 
-    endpoint = host_port(link)
+    box = {}
 
-    if endpoint is None:
-
-        return False, None, None, "Invalid node format"
-
-    host, port = endpoint
-
-    if not host or not (1 <= port <= 65535):
-
-        return False, None, None, "Invalid host or port"
-
-    try:
-
-        addresses = socket.getaddrinfo(
-            host,
-            port,
-            type=socket.SOCK_STREAM
-        )
-
-        if not addresses:
-
-            return False, None, None, "DNS returned no addresses"
-
-    except Exception as error:
-
-        return False, None, None, f"DNS failed: {error}"
-
-    # Try available addresses until one resolves successfully.
-    selected = None
-
-    for address in addresses:
-
-        family, socktype, proto, _, sockaddr = address
-
+    def work():
         try:
-
-            ip = str(
-                ipaddress.ip_address(sockaddr[0])
+            box["ok"] = socket.getaddrinfo(
+                host, port, type=socket.SOCK_STREAM
             )
+        except Exception as error:
+            box["err"] = error
 
-            selected = (
-                family,
-                socktype,
-                proto,
-                sockaddr,
-                ip
-            )
+    thread = threading.Thread(target=work, daemon=True)
+    thread.start()
+    thread.join(DNS_TIMEOUT)
 
-            break
+    if "ok" in box:
+        return box["ok"], None
 
-        except ValueError:
-            continue
+    if "err" in box:
+        return None, f"DNS failed: {box['err']}"
 
-    if selected is None:
+    return None, "DNS timeout"
 
-        return False, None, None, "Invalid IP address"
 
-    family, socktype, proto, sockaddr, ip = selected
+def tcp_latency(candidate):
+    """Median TCP connect time in ms, or None if all attempts fail."""
 
-    # UDP protocols cannot be tested using TCP.
-    if link.startswith(UDP_PROTOS):
-
-        return True, ip, None, None
-
-    if not CHECK:
-
-        return True, ip, None, None
-
+    family, socktype, proto, sockaddr, _ = candidate
     measurements = []
 
-    for attempt in range(max(1, PING_ATTEMPTS)):
-
-        sock = socket.socket(
-            family,
-            socktype,
-            proto
-        )
-
+    for _ in range(max(1, PING_ATTEMPTS)):
+        sock = socket.socket(family, socktype, proto)
         sock.settimeout(PING_TIMEOUT)
 
         start = time.perf_counter()
 
         try:
-
             sock.connect(sockaddr)
-
-            elapsed = (
-                time.perf_counter() - start
-            ) * 1000
-
-            measurements.append(elapsed)
-
+            measurements.append((time.perf_counter() - start) * 1000)
         except Exception:
-
             pass
-
         finally:
-
             sock.close()
 
     if not measurements:
+        return None
 
-        return False, ip, None, "TCP connection failed"
+    return statistics.median(measurements)
 
-    latency = statistics.median(measurements)
 
-    return True, ip, latency, None
+def probe(link):
+    """
+    Returns: healthy, ip, latency_ms, error
+
+    Latency is TCP connect time, NOT ICMP ping.
+    UDP protocols get a DNS check only.
+    """
+
+    endpoint = host_port(link)
+
+    if endpoint is None:
+        return False, None, None, "Invalid node format"
+
+    host, port = endpoint
+
+    if not host or not (1 <= port <= 65535):
+        return False, None, None, "Invalid host or port"
+
+    addresses, error = resolve(host, port)
+
+    if not addresses:
+        return False, None, None, error or "DNS returned no addresses"
+
+    # FIX: GitHub runners have no IPv6 -> try IPv4 first.
+    addresses = sorted(
+        addresses, key=lambda item: item[0] != socket.AF_INET
+    )
+
+    candidates = []
+    seen_ips = set()
+
+    for family, socktype, proto, _, sockaddr in addresses:
+        try:
+            ip = str(ipaddress.ip_address(sockaddr[0]))
+        except ValueError:
+            continue
+
+        if ip in seen_ips:
+            continue
+
+        seen_ips.add(ip)
+        candidates.append((family, socktype, proto, sockaddr, ip))
+
+        if len(candidates) >= MAX_ADDRESSES:
+            break
+
+    if not candidates:
+        return False, None, None, "Invalid IP address"
+
+    # UDP protocols cannot be tested using TCP.
+    if link.startswith(UDP_PROTOS) or not CHECK:
+        return True, candidates[0][4], None, None
+
+    # FIX: actually fall through to the next address if one fails.
+    for candidate in candidates:
+        latency = tcp_latency(candidate)
+
+        if latency is not None:
+            return True, candidate[4], latency, None
+
+    return False, candidates[0][4], None, "TCP connection failed"
 
 
 # ============================================================
@@ -419,40 +364,29 @@ def probe(link):
 def load_geo():
 
     try:
-
         import maxminddb
 
         if not os.path.exists(GEO_DB):
-
             raise FileNotFoundError(GEO_DB)
 
         return maxminddb.open_database(GEO_DB)
 
     except Exception as error:
-
-        print(
-            f"[WARNING] GeoIP unavailable: {error}",
-            file=sys.stderr
-        )
-
+        print(f"[WARNING] GeoIP unavailable: {error}", file=sys.stderr)
         return None
 
 
 def country_of(geo, ip):
 
     if geo is None or ip is None:
-
         return "XX", "Unknown"
 
     try:
-
         record = geo.get(ip)
 
         if not record:
-
             return "XX", "Unknown"
 
-        # Prefer country, fall back to registered country.
         country = (
             record.get("country")
             or record.get("registered_country")
@@ -460,15 +394,11 @@ def country_of(geo, ip):
         )
 
         code = country.get("iso_code", "XX")
-
-        name = country.get(
-            "names", {}
-        ).get("en", "Unknown")
+        name = country.get("names", {}).get("en", "Unknown")
 
         return code, name
 
     except Exception:
-
         return "XX", "Unknown"
 
 
@@ -478,18 +408,10 @@ def country_of(geo, ip):
 
 def flag(cc):
 
-    if (
-        len(cc) != 2
-        or not cc.isalpha()
-        or cc == "XX"
-    ):
-
+    if len(cc) != 2 or not cc.isalpha() or cc == "XX":
         return "🌐"
 
-    return "".join(
-        chr(0x1F1E6 + ord(char.upper()) - 65)
-        for char in cc
-    )
+    return "".join(chr(0x1F1E6 + ord(c.upper()) - 65) for c in cc)
 
 
 # ============================================================
@@ -499,34 +421,18 @@ def flag(cc):
 def rename(link, name):
 
     if link.startswith("vmess://"):
-
         try:
-
-            data = json.loads(
-                b64d(link[8:])
-            )
-
+            data = json.loads(b64d(link[8:]))
             data["ps"] = name
 
-            return (
-                "vmess://"
-                + b64e(
-                    json.dumps(
-                        data,
-                        ensure_ascii=False
-                    )
-                )
+            return "vmess://" + b64e(
+                json.dumps(data, ensure_ascii=False)
             )
 
         except Exception:
-
             return link
 
-    return (
-        link.split("#", 1)[0]
-        + "#"
-        + quote(name, safe="")
-    )
+    return link.split("#", 1)[0] + "#" + quote(name, safe="")
 
 
 # ============================================================
@@ -535,22 +441,12 @@ def rename(link, name):
 
 def write_file(path, content):
 
-    with open(
-        path,
-        "w",
-        encoding="utf-8",
-        newline="\n"
-    ) as file:
-
+    with open(path, "w", encoding="utf-8", newline="\n") as file:
         file.write(content)
 
 
 def write_subscription(path, nodes):
-
-    write_file(
-        path,
-        b64e("\n".join(nodes))
-    )
+    write_file(path, b64e("\n".join(nodes)))
 
 
 # ============================================================
@@ -561,12 +457,7 @@ def collect_sources(urls):
 
     seen = set()
     nodes = []
-
-    stats = {
-        "working": 0,
-        "empty": 0,
-        "failed": 0,
-    }
+    stats = {"working": 0, "empty": 0, "failed": 0}
 
     print("\n========== SOURCE HEALTH ==========")
 
@@ -575,54 +466,35 @@ def collect_sources(urls):
         content, status, error = fetch(url)
 
         if error:
-
             stats["failed"] += 1
-
-            print(
-                f"[FAILED] HTTP {status} | {url}"
-            )
-
-            print(
-                f"         Reason: {error}"
-            )
-
+            print(f"[FAILED] HTTP {status} | {url}")
+            print(f"         Reason: {error}")
             continue
 
         extracted = extract(content)
 
         if not extracted:
-
             stats["empty"] += 1
-
-            print(
-                f"[EMPTY]  HTTP {status} | {url}"
-            )
-
+            print(f"[EMPTY]  HTTP {status} | {url}")
             continue
 
         stats["working"] += 1
-
         new_count = 0
 
         for link in extracted:
-
             key = link.split("#", 1)[0]
 
             if key not in seen:
-
                 seen.add(key)
                 nodes.append(link)
-
                 new_count += 1
 
         print(
-            f"[OK] HTTP {status} | "
-            f"{len(extracted)} links | "
+            f"[OK] HTTP {status} | {len(extracted)} links | "
             f"{new_count} new | {url}"
         )
 
     print("\n========== SOURCE SUMMARY ==========")
-
     print(f"Working sources : {stats['working']}")
     print(f"Empty sources   : {stats['empty']}")
     print(f"Failed sources  : {stats['failed']}")
@@ -639,15 +511,8 @@ def test_nodes(nodes):
 
     print("\n========== NODE HEALTH CHECK ==========\n")
 
-    with ThreadPoolExecutor(
-        max_workers=MAX_WORKERS
-    ) as executor:
-
-        results = list(
-            executor.map(probe, nodes)
-        )
-
-    return results
+    with ThreadPoolExecutor(max_workers=MAX_WORKERS) as executor:
+        return list(executor.map(probe, nodes))
 
 
 # ============================================================
@@ -657,59 +522,56 @@ def test_nodes(nodes):
 def main():
 
     if not os.path.exists("sources.txt"):
-
         print("[ERROR] sources.txt not found")
-
         return
 
-    with open(
-        "sources.txt",
-        encoding="utf-8"
-    ) as file:
-
+    with open("sources.txt", encoding="utf-8") as file:
         urls = [
             line.strip()
             for line in file
-            if line.strip()
-            and not line.lstrip().startswith("#")
+            if line.strip() and not line.lstrip().startswith("#")
         ]
 
     if not urls:
-
         print("[ERROR] No source URLs found")
-
         return
 
     # --------------------------------------------------------
-    # COLLECT SOURCES
+    # GEOIP (FIX: checked up front so a missing DB can never
+    # wipe country/ and publish an empty COUNTRIES.md)
+    # --------------------------------------------------------
+
+    geo = load_geo()
+
+    if geo is None:
+        print(
+            "\nGeoIP database unavailable "
+            f"({GEO_DB}). Previous outputs preserved."
+        )
+        return
+
+    # --------------------------------------------------------
+    # COLLECT + TEST
     # --------------------------------------------------------
 
     nodes, source_stats = collect_sources(urls)
 
     if not nodes:
-
-        print(
-            "\nNo nodes collected. "
-            "Previous outputs preserved."
-        )
-
+        print("\nNo nodes collected. Previous outputs preserved.")
+        geo.close()
         return
-
-    # --------------------------------------------------------
-    # TEST NODES
-    # --------------------------------------------------------
 
     results = test_nodes(nodes)
 
-    geo = load_geo()
-
     by_cc = defaultdict(list)
     country_names = {}
+    seen_endpoints = set()
 
     healthy = 0
     measured = 0
     failed = 0
     udp_count = 0
+    duplicates = 0
 
     print("\n========== NODE RESULTS ==========\n")
 
@@ -718,25 +580,33 @@ def main():
         ok, ip, latency, error = result
 
         if not ok:
-
             failed += 1
             continue
+
+        proto = link.split("://", 1)[0].lower()
+
+        # FIX: dedupe on (protocol, host, port) so the same server
+        # with different names/params isn't listed repeatedly.
+        endpoint = host_port(link)
+
+        if endpoint:
+            key = (proto, endpoint[0].lower(), endpoint[1])
+
+            if key in seen_endpoints:
+                duplicates += 1
+                continue
+
+            seen_endpoints.add(key)
 
         healthy += 1
 
         if latency is not None:
-
             measured += 1
-
         else:
-
             udp_count += 1
 
         cc, name = country_of(geo, ip)
-
         country_names[cc] = name
-
-        proto = link.split("://", 1)[0].lower()
 
         by_cc[cc].append({
             "link": link,
@@ -744,23 +614,17 @@ def main():
             "latency": latency,
         })
 
-    if geo:
-
-        geo.close()
+    geo.close()
 
     print(f"Healthy nodes       : {healthy}")
     print(f"Failed nodes        : {failed}")
+    print(f"Duplicate endpoints : {duplicates}")
     print(f"TCP latency tested  : {measured}")
     print(f"UDP nodes           : {udp_count}")
     print(f"Countries detected  : {len(by_cc)}")
 
     if healthy == 0:
-
-        print(
-            "\nNo healthy nodes. "
-            "Previous outputs preserved."
-        )
-
+        print("\nNo healthy nodes. Previous outputs preserved.")
         return
 
     # --------------------------------------------------------
@@ -768,7 +632,7 @@ def main():
     # --------------------------------------------------------
 
     per_country = {}
-    all_nodes = []
+    pool = []  # (latency, link) across all countries
     ranked_candidates = []
 
     for cc in sorted(by_cc):
@@ -777,50 +641,34 @@ def main():
             by_cc[cc],
             key=lambda item: (
                 item["latency"] is None,
-                item["latency"]
-                if item["latency"] is not None
-                else float("inf")
-            )
-        )
-
-        country_nodes = country_nodes[
-            :MAX_PER_COUNTRY
-        ]
+                item["latency"] if item["latency"] is not None
+                else float("inf"),
+            ),
+        )[:MAX_PER_COUNTRY]
 
         tagged = []
 
-        for index, item in enumerate(
-            country_nodes,
-            1
-        ):
+        for index, item in enumerate(country_nodes, 1):
 
             proto = PROTOCOL_NAMES.get(
-                item["proto"],
-                item["proto"].upper()
+                item["proto"], item["proto"].upper()
             )
 
             latency = item["latency"]
 
             latency_label = (
-                f"{latency:.0f}ms"
-                if latency is not None
-                else "UDP"
+                f"{latency:.0f}ms" if latency is not None else "UDP"
             )
 
             node_name = (
-                f"{flag(cc)} {cc}-{index:03d} "
-                f"{proto} {latency_label}"
+                f"{flag(cc)} {cc}-{index:03d} {proto} {latency_label}"
             )
 
-            tagged_link = rename(
-                item["link"],
-                node_name
-            )
-
+            tagged_link = rename(item["link"], node_name)
             tagged.append(tagged_link)
+            pool.append((latency, tagged_link))
 
             if latency is not None:
-
                 ranked_candidates.append({
                     "link": tagged_link,
                     "latency": latency,
@@ -830,22 +678,26 @@ def main():
 
         per_country[cc] = tagged
 
-        all_nodes.extend(tagged)
-
     # --------------------------------------------------------
     # GLOBAL NODE LIMIT
+    # FIX: pick the fastest overall, not the alphabetically
+    # first countries (which dropped US, etc. from `sub`).
     # --------------------------------------------------------
 
-    all_nodes = all_nodes[:MAX_TOTAL]
-
-    # --------------------------------------------------------
-    # TOP 100 LATENCY RANKING
-    # --------------------------------------------------------
-
-    ranked_candidates.sort(
-        key=lambda item: item["latency"]
+    pool.sort(
+        key=lambda item: (
+            item[0] is None,
+            item[0] if item[0] is not None else float("inf"),
+        )
     )
 
+    all_nodes = [link for _, link in pool][:MAX_TOTAL]
+
+    # --------------------------------------------------------
+    # TOP N LATENCY RANKING
+    # --------------------------------------------------------
+
+    ranked_candidates.sort(key=lambda item: item["latency"])
     top_nodes = ranked_candidates[:TOP_N]
 
     # --------------------------------------------------------
@@ -854,58 +706,30 @@ def main():
 
     os.makedirs("country", exist_ok=True)
 
-    # Remove stale country files.
     for filename in os.listdir("country"):
-
-        filepath = os.path.join(
-            "country",
-            filename
-        )
+        filepath = os.path.join("country", filename)
 
         if os.path.isfile(filepath):
-
             os.remove(filepath)
 
-    # All nodes - plain text
-    write_file(
-        "nodes.txt",
-        "\n".join(all_nodes) + "\n"
-    )
+    write_file("nodes.txt", "\n".join(all_nodes) + "\n")
+    write_subscription("sub", all_nodes)
 
-    # All nodes - Base64
-    write_subscription(
-        "sub",
-        all_nodes
-    )
-
-    # Country subscriptions - Base64
     for cc, country_nodes in per_country.items():
 
         if cc == "XX":
             continue
 
-        write_subscription(
-            f"country/{cc}.txt",
-            country_nodes
-        )
+        write_subscription(f"country/{cc}.txt", country_nodes)
 
-    # Top 100 - Base64
-    top_links = [
-        item["link"]
-        for item in top_nodes
-    ]
-
-    write_subscription(
-        "top100.txt",
-        top_links
-    )
+    write_subscription("top100.txt", [item["link"] for item in top_nodes])
 
     # --------------------------------------------------------
-    # TOP 100 REPORT
+    # TOP REPORT
     # --------------------------------------------------------
 
     report = [
-        "# Top 100 Fastest Nodes",
+        f"# Top {TOP_N} Fastest Nodes",
         "",
         "> TCP connection latency measured from GitHub Actions.",
         "> This is not Myanmar ISP latency or ICMP ping.",
@@ -916,33 +740,21 @@ def main():
         "| ---: | --- | --- | ---: |",
     ]
 
-    for rank, item in enumerate(
-        top_nodes,
-        1
-    ):
-
+    for rank, item in enumerate(top_nodes, 1):
         cc = item["country"]
 
         report.append(
-            f"| {rank} "
-            f"| {flag(cc)} {cc} "
-            f"| {item['protocol']} "
-            f"| {item['latency']:.2f} |"
+            f"| {rank} | {flag(cc)} {cc} "
+            f"| {item['protocol']} | {item['latency']:.2f} |"
         )
 
-    write_file(
-        "TOP100.md",
-        "\n".join(report) + "\n"
-    )
+    write_file("TOP100.md", "\n".join(report) + "\n")
 
     # --------------------------------------------------------
     # COUNTRY INDEX
     # --------------------------------------------------------
 
-    base = (
-        f"https://raw.githubusercontent.com/"
-        f"{REPO}/{BRANCH}"
-    )
+    base = f"https://raw.githubusercontent.com/{REPO}/{BRANCH}"
 
     rows = [
         "# Subscription links",
@@ -958,19 +770,15 @@ def main():
     ]
 
     for cc, country_nodes in sorted(
-        per_country.items(),
-        key=lambda item: -len(item[1])
+        per_country.items(), key=lambda item: -len(item[1])
     ):
 
         if cc == "XX":
-
             continue
 
         rows.append(
-            f"| {flag(cc)} "
-            f"{country_names.get(cc, 'Unknown')} ({cc}) "
-            f"| {len(country_nodes)} "
-            f"| `{base}/country/{cc}.txt` |"
+            f"| {flag(cc)} {country_names.get(cc, 'Unknown')} ({cc}) "
+            f"| {len(country_nodes)} | `{base}/country/{cc}.txt` |"
         )
 
     rows.extend([
@@ -987,39 +795,27 @@ def main():
         "",
     ])
 
-    write_file(
-        "COUNTRIES.md",
-        "\n".join(rows)
-    )
+    write_file("COUNTRIES.md", "\n".join(rows))
 
     # --------------------------------------------------------
     # FINAL SUMMARY
     # --------------------------------------------------------
 
     print("\n========== OUTPUT SUMMARY ==========")
-
     print(f"All nodes       : {len(all_nodes)}")
     print(f"Top TCP nodes   : {len(top_nodes)}")
     print(f"Country files   : {len(per_country)}")
 
     print("\n========== FASTEST 10 ==========\n")
 
-    for rank, item in enumerate(
-        top_nodes[:10],
-        1
-    ):
-
+    for rank, item in enumerate(top_nodes[:10], 1):
         print(
-            f"{rank:02d}. "
-            f"{flag(item['country'])} "
-            f"{item['country']} "
-            f"{item['protocol']} "
-            f"{item['latency']:.2f} ms"
+            f"{rank:02d}. {flag(item['country'])} {item['country']} "
+            f"{item['protocol']} {item['latency']:.2f} ms"
         )
 
     print("\n[OK] Subscription generation completed.")
 
 
 if __name__ == "__main__":
-
     main()
