@@ -2,73 +2,79 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
 <title>MySub • Terminal Hub</title>
 <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <style>
-:root{--bg-dark:#030706;--card-bg:#060d0a;--border-color:#00ff6633;--primary:#00ff66;--text-main:#00ffcc;--text-muted:#9aa5b1;--success:#10b981;--warning:#f59e0b;--danger:#ef4444}
+:root{--bg:#f5f5f7;--card:#fff;--fill:#f5f5f7;--text:#1d1d1f;--text-muted:#6e6e73;--line:rgba(0,0,0,.1);--blue:#0071e3;--blue-hover:#0077ed;--green:#248a3d;--warning:#b25000;--red:#d70015;--nav:rgba(255,255,255,.72)}
+@media (prefers-color-scheme:dark){:root{--bg:#000;--card:#1d1d1f;--fill:#2c2c2e;--text:#f5f5f7;--text-muted:#a1a1a6;--line:rgba(255,255,255,.14);--blue:#2997ff;--blue-hover:#4aa8ff;--green:#30d158;--warning:#ff9f0a;--red:#ff453a;--nav:rgba(29,29,31,.72)}}
 *{box-sizing:border-box;margin:0;padding:0}
-body{font-family:"Courier New",Courier,"Noto Sans Myanmar","Myanmar Text","Myanmar Sangam MN",Padauk,monospace,sans-serif;background-color:var(--bg-dark);color:var(--text-main);line-height:1.6;padding:30px 15px}
-body::before{content:"";position:fixed;inset:0;z-index:-1;background:radial-gradient(circle at 15% 10%,rgba(0,255,102,.16),transparent 45%),radial-gradient(circle at 85% 35%,rgba(0,255,204,.12),transparent 45%),radial-gradient(circle at 30% 90%,rgba(16,185,129,.14),transparent 50%)}
-.container{max-width:800px;margin:0 auto}
-header{text-align:center;margin-bottom:30px;border-bottom:1px dashed var(--primary);padding-bottom:20px}
-header h1{font-size:1.8rem;font-weight:700;margin-bottom:6px;letter-spacing:-.5px;color:var(--primary);text-shadow:0 0 10px rgba(0,255,102,.3)}
-header p{color:var(--text-muted);font-size:.85rem}
-.card{background:rgba(8,24,17,.55);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border:1px solid rgba(0,255,102,.22);border-radius:14px;padding:20px;margin-bottom:20px;box-shadow:0 8px 32px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.06)}
-.card h2{font-size:.95rem;font-weight:600;margin-bottom:14px;display:flex;align-items:center;justify-content:space-between;color:var(--primary);flex-wrap:wrap;gap:10px;text-transform:uppercase;letter-spacing:1px}
-.card h2 span.title-group{display:flex;align-items:center;gap:8px}
+html{-webkit-text-size-adjust:100%}
+body{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","SF Pro Display","Helvetica Neue","Noto Sans Myanmar","Myanmar Text","Myanmar Sangam MN",Padauk,Arial,sans-serif;background:var(--bg);color:var(--text);line-height:1.47;-webkit-font-smoothing:antialiased}
+.nav{position:sticky;top:0;z-index:10;height:48px;display:flex;align-items:center;justify-content:space-between;padding:0 16px;background:var(--nav);-webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px);border-bottom:1px solid var(--line);font-size:.9rem}
+.nav b{font-weight:600}
+.nav a{color:var(--blue);text-decoration:none}
+.container{max-width:760px;margin:0 auto;padding:0 16px 40px}
+header{text-align:center;padding:48px 0 32px}
+header h1{font-size:clamp(2rem,8vw,3rem);line-height:1.1;font-weight:700;letter-spacing:-.025em}
+header p{color:var(--text-muted);font-size:1.05rem;margin-top:10px}
+header p.updated{font-size:.85rem;margin-top:6px}
+.updated.stale{color:var(--warning)}
+.card{background:var(--card);border-radius:24px;padding:24px;margin-bottom:16px}
+.card h2{font-size:1.3rem;font-weight:600;letter-spacing:-.01em;margin-bottom:16px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px}
+.title-group{display:flex;align-items:center;gap:8px}
 .header-actions{display:flex;gap:8px;align-items:center}
 .sub-box{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
-.sub-input,select{flex:1;min-width:200px;padding:8px 12px;border-radius:4px;border:1px solid var(--border-color);background:var(--bg-dark);color:var(--text-main);font-family:monospace;font-size:.8rem;outline:none;transition:border-color .2s}
-.sub-input:focus,select:focus{border-color:var(--primary);box-shadow:0 0 5px rgba(0,255,102,.2)}
+.sub-input,select{flex:1;min-width:200px;padding:11px 14px;border-radius:12px;border:1px solid var(--line);background:var(--fill);color:var(--text);font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.82rem;outline:none}
 select{font-family:inherit;cursor:pointer}
-.filter-note{font-size:.72rem;color:var(--warning);margin-top:8px;display:none}
-.btn{padding:8px 14px;border-radius:4px;border:1px solid var(--primary);background:rgba(0,255,102,.1);color:var(--primary);font-weight:600;font-size:.8rem;cursor:pointer;transition:all .2s;font-family:monospace}
-.btn:hover{background:var(--primary);color:var(--bg-dark)}
-.btn-outline{background:transparent;border:1px solid var(--border-color);color:var(--text-main)}
-.btn-outline:hover{background:var(--border-color);color:var(--primary)}
-.btn-sm{padding:4px 10px;font-size:.75rem}
-.btn-accent{background:rgba(16,185,129,.2);border-color:var(--success);color:var(--success)}
-.btn-accent:hover{background:var(--success);color:var(--bg-dark)}
-.qr-container{text-align:center;margin-top:15px;display:none}
-.qrhost{display:inline-block;background:#fff;padding:8px;border-radius:8px;line-height:0}
-.stats-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:20px}
-.stat-item{background:rgba(8,24,17,.55);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border:1px solid rgba(0,255,102,.22);padding:12px;border-radius:12px;text-align:center}
-.stat-val{font-size:1.2rem;font-weight:700;color:var(--primary)}
-.stat-label{font-size:.7rem;color:var(--text-muted);margin-top:2px;text-transform:uppercase}
-.search-bar{width:100%;margin-bottom:10px;padding:7px 10px;border-radius:4px;border:1px solid var(--border-color);background:var(--bg-dark);color:var(--text-main);font-family:monospace;font-size:.78rem;outline:none}
-.search-bar:focus{border-color:var(--primary)}
-.node-list{max-height:340px;overflow-y:auto;background:rgba(3,7,6,.45);border-radius:10px;padding:6px;border:1px solid var(--border-color)}
-.node-item{padding:8px 10px;border-bottom:1px dashed var(--border-color);font-size:.8rem;display:flex;justify-content:space-between;align-items:center;gap:10px;font-family:monospace}
+.sub-input:focus,select:focus,.search-bar:focus{border-color:var(--blue);box-shadow:0 0 0 3px rgba(0,113,227,.25)}
+.filter-note{font-size:.78rem;color:var(--warning);margin-top:10px;display:none}
+.btn{padding:9px 18px;border-radius:980px;border:none;background:var(--blue);color:#fff;font-weight:500;font-size:.85rem;cursor:pointer;font-family:inherit;transition:background .2s}
+.btn:hover{background:var(--blue-hover)}
+.btn:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+.btn-outline{background:transparent;color:var(--blue);box-shadow:inset 0 0 0 1px var(--blue)}
+.btn-outline:hover{background:var(--blue);color:#fff}
+.btn-accent{background:var(--fill);color:var(--blue)}
+.btn-accent:hover{background:var(--blue);color:#fff}
+.btn-sm{padding:6px 14px;font-size:.78rem}
+.import-row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:14px;font-size:.8rem;color:var(--text-muted)}
+.qr-container{text-align:center;margin-top:16px;display:none}
+.qrhost{display:inline-block;background:#fff;padding:10px;border-radius:14px;line-height:0}
+.stats-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:16px}
+.stat-item{background:var(--card);border-radius:20px;padding:18px 8px;text-align:center}
+.stat-val{font-size:1.9rem;font-weight:700;letter-spacing:-.02em;line-height:1.1}
+.stat-label{font-size:.72rem;color:var(--text-muted);margin-top:4px}
+.search-bar{width:100%;margin-bottom:12px;padding:10px 14px;border-radius:12px;border:1px solid var(--line);background:var(--fill);color:var(--text);font-family:inherit;font-size:.85rem;outline:none}
+.node-list{max-height:360px;overflow-y:auto;border-radius:14px;background:var(--fill);padding:2px 14px}
+.node-item{padding:11px 0;border-bottom:1px solid var(--line);font-size:.85rem;display:flex;justify-content:space-between;align-items:center;gap:10px}
 .node-item:last-child{border-bottom:none}
 .node-info{display:flex;align-items:center;gap:8px;overflow:hidden;flex:1}
-.node-name{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--text-main)}
-.node-actions{display:flex;align-items:center;gap:6px;flex-shrink:0}
-.proto-tag{background:rgba(0,255,102,.1);color:var(--primary);padding:2px 5px;border-radius:3px;font-size:.65rem;font-weight:700;text-transform:uppercase;flex-shrink:0;border:1px solid var(--border-color)}
-.badge{background:rgba(16,185,129,.1);color:var(--success);padding:2px 6px;border-radius:3px;font-size:.7rem;font-weight:600;flex-shrink:0;border:1px solid rgba(16,185,129,.3)}
-.badge.warn{background:rgba(245,158,11,.1);color:var(--warning);border-color:rgba(245,158,11,.3)}
-.badge.slow{background:rgba(239,68,68,.1);color:var(--danger);border-color:rgba(239,68,68,.3)}
-.guide-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px}
-.guide-item{background:rgba(3,7,6,.45);border:1px solid var(--border-color);padding:12px;border-radius:10px}
-.guide-item h3{font-size:.85rem;font-weight:600;color:var(--primary);margin-bottom:4px}
-.guide-item p,.guide-item li{font-size:.75rem;color:#b6c0cc}
-.guide-item ul{padding-left:14px;margin-top:2px}
-footer{text-align:center;color:var(--text-muted);font-size:.75rem;margin-top:25px;border-top:1px dashed var(--border-color);padding-top:15px}
-footer a{color:var(--primary);text-decoration:none}
+.node-name{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.node-actions{display:flex;align-items:center;gap:8px;flex-shrink:0}
+.proto-tag{background:var(--card);color:var(--text-muted);padding:2px 8px;border-radius:6px;font-size:.68rem;font-weight:600;flex-shrink:0}
+.badge{background:rgba(48,209,88,.15);color:var(--green);padding:3px 10px;border-radius:980px;font-size:.75rem;font-weight:600;flex-shrink:0}
+.badge.warn{background:rgba(255,159,10,.15);color:var(--warning)}
+.badge.slow{background:rgba(255,69,58,.15);color:var(--red)}
+.guide-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+.guide-item{background:var(--fill);border-radius:16px;padding:16px}
+.guide-item h3{font-size:.95rem;font-weight:600;margin-bottom:4px}
+.guide-item p,.guide-item li{font-size:.82rem;color:var(--text-muted)}
+.guide-item ul{padding-left:16px;margin-top:4px}
+footer{text-align:center;color:var(--text-muted);font-size:.78rem;margin-top:32px}
+footer a{color:var(--blue);text-decoration:none}
 footer a:hover{text-decoration:underline}
-@media (max-width:600px){.stats-grid{gap:6px}.stat-item{padding:8px 4px}.stat-val{font-size:1rem}.stat-label{font-size:.6rem}}
-.updated{margin-top:4px}
-.updated.stale{color:var(--warning)}
-.import-row{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-top:10px;font-size:.75rem;color:var(--text-muted)}
+@media (max-width:600px){.stats-grid{gap:8px}.stat-item{padding:14px 4px;border-radius:16px}.stat-val{font-size:1.35rem}.stat-label{font-size:.65rem}.card{padding:20px;border-radius:20px}}
 </style>
 </head>
 <body>
+<nav class="nav"><b>MySub</b><a href="https://github.com/ath1t/mysub" target="_blank" rel="noopener noreferrer">GitHub</a></nav>
 
 <div class="container">
     <header>
-        <h1>root@mysub:~# _</h1>
-        <p>[::] auto-updated low-latency proxy hub [::]</p>
+        <h1>Public proxy subscriptions.</h1>
+        <p>Updated automatically, sorted by country and latency.</p>
         <p class="updated" id="updatedAt"></p>
     </header>
 
@@ -80,7 +86,7 @@ footer a:hover{text-decoration:underline}
 
     <!-- Universal Subscription Card -->
     <div class="card">
-        <h2><span class="title-group">&gt; sys.sub.universal (Top 100)</span></h2>
+        <h2><span class="title-group">Top 100 subscription</span></h2>
         <div class="sub-box">
             <input type="text" id="mainSubUrl" class="sub-input" readonly>
             <button class="btn" onclick="copyText('mainSubUrl', this)">Copy</button>
@@ -92,12 +98,12 @@ footer a:hover{text-decoration:underline}
 
     <!-- Country-Specific Subscription Card -->
     <div class="card">
-        <h2><span class="title-group">&gt; sys.sub.filter</span></h2>
+        <h2><span class="title-group">Country subscriptions</span></h2>
         <div class="sub-box" style="margin-bottom: 10px;">
             <select id="countrySelect" onchange="onCountryChange()">
-                <option value="">-- All Countries (Default) --</option>
+                <option value="">All countries</option>
             </select>
-            <button class="btn btn-accent btn-sm" onclick="filterMyanmarBest()">[::] Myanmar Best (SG/TH)</button>
+            <button class="btn btn-accent btn-sm" onclick="filterMyanmarBest()">Myanmar best (SG/TH)</button>
         </div>
         <div class="sub-box">
             <input type="text" id="countrySubUrl" class="sub-input" readonly placeholder="Select a country above">
@@ -105,23 +111,23 @@ footer a:hover{text-decoration:underline}
             <button class="btn btn-outline" onclick="toggleQR('qrCountryBox', 'countrySubUrl')">QR</button>
         </div>
         <div class="filter-note" id="myanmarBestNote">
-            [i] Preview shows both SG &amp; TH nodes; subscription URL defaults to Singapore (SG.txt). Select TH from dropdown for Thailand-only link.
+            Preview shows both SG &amp; TH nodes; subscription URL defaults to Singapore (SG.txt). Select TH from dropdown for Thailand-only link.
         </div>
         <div class="qr-container" id="qrCountryBox"><div class="qrhost" id="qr_countrySubUrl"></div></div>
     </div>
 
     <!-- Latency Distribution Chart Card -->
     <div class="card">
-        <h2><span class="title-group">&gt; analytics.latency_dist</span></h2>
+        <h2><span class="title-group">Latency distribution</span></h2>
         <div style="position: relative; height: 160px; width: 100%;"><canvas id="latencyChart"></canvas></div>
     </div>
 
     <!-- How to Use Guide Card -->
     <div class="card">
-        <h2><span class="title-group">&gt; sys.docs.multi_platform_guide</span></h2>
+        <h2><span class="title-group">How to connect</span></h2>
         <div class="guide-grid">
             <div class="guide-item">
-                <h3>[ Universal Client ]</h3>
+                <h3>Any device</h3>
                 <p>App: <b>Hiddify</b> (Recommended)</p>
                 <ul>
                     <li>Supports: Windows, macOS, Linux, Android, iOS</li>
@@ -129,12 +135,12 @@ footer a:hover{text-decoration:underline}
                 </ul>
             </div>
             <div class="guide-item">
-                <h3>[ Android ]</h3>
+                <h3>Android</h3>
                 <p>App: <b>v2rayNG</b> / <b>NekoBox</b></p>
                 <ul><li>Link ကူးပါ။ App ထဲတွင် Add ပါ။</li></ul>
             </div>
             <div class="guide-item">
-                <h3>[ iOS &amp; PC ]</h3>
+                <h3>iOS and PC</h3>
                 <p>App: <b>Shadowrocket</b> / <b>Clash</b></p>
                 <ul><li>Sub Link သို့မဟုတ် QR Scan သုံးပါ။</li></ul>
             </div>
@@ -144,12 +150,12 @@ footer a:hover{text-decoration:underline}
     <!-- Live Node Preview Card -->
     <div class="card">
         <h2>
-            <span class="title-group">&gt; nodes.live_preview</span>
+            <span class="title-group">Nodes</span>
             <div class="header-actions">
-                <button class="btn btn-outline btn-sm" onclick="loadData()">↻ Sync</button>
+                <button class="btn btn-outline btn-sm" onclick="loadData()">Refresh</button>
             </div>
         </h2>
-        <input type="text" id="nodeSearchInput" class="search-bar" placeholder="Filter by node name, country (SG, JP), or protocol (VLESS, VMESS, TROJAN)..." oninput="renderNodeList()">
+        <input type="text" id="nodeSearchInput" class="search-bar" placeholder="Search by country or protocol (SG, JP, VLESS…)" oninput="renderNodeList()">
         <div class="node-list" id="nodePreviewList">
             <div style="text-align: center; color: var(--text-muted); padding: 20px;">Fetching nodes...</div>
         </div>
@@ -199,8 +205,8 @@ footer a:hover{text-decoration:underline}
         if (copied && btnElement) {
             const originalText = btnElement.innerText;
             btnElement.innerText = "OK ✓";
-            btnElement.style.background = "#00ff66";
-            btnElement.style.color = "#030706";
+            btnElement.style.background = "#30d158";
+            btnElement.style.color = "#fff";
             setTimeout(() => {
                 btnElement.innerText = originalText;
                 btnElement.style.background = "";
@@ -268,8 +274,8 @@ footer a:hover{text-decoration:underline}
                 labels: ['< 50ms', '50-100ms', '100-200ms', '200-500ms', '> 500ms / N/A'],
                 datasets: [{
                     data: [brackets.l50, brackets.l100, brackets.l200, brackets.l500, brackets.gt500],
-                    backgroundColor: ['#00ff66', '#3b82f6', '#f59e0b', '#ef4444', '#374151'],
-                    borderRadius: 2
+                    backgroundColor: ['#30d158', '#0a84ff', '#ff9f0a', '#ff453a', '#8e8e93'],
+                    borderRadius: 6
                 }]
             },
             options: {
@@ -277,8 +283,8 @@ footer a:hover{text-decoration:underline}
                 maintainAspectRatio: false,
                 plugins: { legend: { display: false } },
                 scales: {
-                    y: { beginAtZero: true, grid: { color: '#00ff6611' }, ticks: { color: '#6b7280', font: { size: 10 } } },
-                    x: { grid: { display: false }, ticks: { color: '#6b7280', font: { size: 10 } } }
+                    y: { beginAtZero: true, grid: { color: 'rgba(128,128,128,.18)' }, ticks: { color: '#86868b', font: { size: 10 } } },
+                    x: { grid: { display: false }, ticks: { color: '#86868b', font: { size: 10 } } }
                 }
             }
         });
@@ -369,7 +375,7 @@ footer a:hover{text-decoration:underline}
         const nodes = getFilteredNodes().slice(0, 50);
 
         if (nodes.length === 0) {
-            listContainer.innerHTML = '<div style="text-align: center; color: var(--text-muted); padding: 20px;">[!] No nodes found.</div>';
+            listContainer.innerHTML = '<div style="text-align: center; color: var(--text-muted); padding: 20px;">No nodes found.</div>';
             return;
         }
 
@@ -424,7 +430,7 @@ footer a:hover{text-decoration:underline}
             }
 
             if (countries.length > 0) {
-                select.innerHTML = '<option value="">-- All Countries (Default) --</option>';
+                select.innerHTML = '<option value="">All countries</option>';
                 countries.forEach(c => {
                     const opt = document.createElement('option');
                     opt.value = c.code;
@@ -485,7 +491,7 @@ footer a:hover{text-decoration:underline}
 
             if (!mdLoaded) {
                 const select = document.getElementById('countrySelect');
-                select.innerHTML = '<option value="">-- All Countries (Default) --</option>';
+                select.innerHTML = '<option value="">All countries</option>';
                 Array.from(countriesSet).sort().forEach(cc => {
                     const opt = document.createElement('option');
                     opt.value = cc;
@@ -501,8 +507,8 @@ footer a:hover{text-decoration:underline}
 
         } catch (err) {
             listContainer.innerHTML = `
-                <div style="text-align: center; color: #ef4444; padding: 20px;">
-                    <p style="margin-bottom: 10px;">[!] Failed to load nodes (${err.message}).</p>
+                <div style="text-align: center; color: var(--red); padding: 20px;">
+                    <p style="margin-bottom: 10px;">Couldn’t load nodes (${err.message}).</p>
                     <button class="btn btn-outline btn-sm" onclick="loadData()">Try Again</button>
                 </div>`;
         }
