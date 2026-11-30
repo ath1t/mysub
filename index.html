@@ -1,57 +1,59 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="light">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<meta name="color-scheme" content="light dark">
-<title>MySub • Terminal Hub</title>
+<title>MySub • Free proxy subscriptions</title>
+<script>
+  // Apply the saved or system theme before first paint to avoid a flash.
+  (function () {
+    var mode = null;
+    try { mode = localStorage.getItem('mysub-theme'); } catch (e) {}
+    if (mode !== 'light' && mode !== 'dark') {
+      mode = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+    }
+    document.documentElement.setAttribute('data-theme', mode);
+  })();
+</script>
 <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <style>
 :root{
-  --bg:#e9ebf0;
-  --card:rgba(255,255,255,.42);
-  --card-edge:rgba(255,255,255,.75);
-  --fill:rgba(255,255,255,.55);
+  --bg:#ffffff;
+  --tile:#f5f5f7;
   --text:#1d1d1f;
   --text-muted:#6e6e73;
-  --line:rgba(0,0,0,.09);
-  --blue:#0071e3;
-  --blue-hover:#0077ed;
+  --link:#0066cc;
+  --btn:#0071e3;
+  --btn-hover:#0077ed;
+  --line:rgba(0,0,0,.12);
+  --fill:#ffffff;
+  --nav-bg:rgba(251,251,253,.8);
   --green:#248a3d;
   --switch-on:#34c759;
   --warning:#b25000;
   --red:#d70015;
-  --nav:rgba(255,255,255,.35);
-  --shadow:0 10px 40px rgba(20,30,60,.10);
-  --orb-a:#b9d7ff;
-  --orb-b:#d9c4ff;
-  --orb-c:#bff3e0;
+  --ease:cubic-bezier(.28,.11,.32,1);
   --spring:cubic-bezier(.34,1.56,.64,1);
-  --ease:cubic-bezier(.2,.8,.2,1);
+  color-scheme:light;
 }
-@media (prefers-color-scheme:dark){
-  :root{
-    --bg:#07080c;
-    --card:rgba(40,42,50,.38);
-    --card-edge:rgba(255,255,255,.16);
-    --fill:rgba(255,255,255,.07);
-    --text:#f5f5f7;
-    --text-muted:#a1a1a6;
-    --line:rgba(255,255,255,.12);
-    --blue:#2997ff;
-    --blue-hover:#4aa8ff;
-    --green:#30d158;
-    --switch-on:#30d158;
-    --warning:#ff9f0a;
-    --red:#ff453a;
-    --nav:rgba(30,32,40,.35);
-    --shadow:0 12px 44px rgba(0,0,0,.45);
-    --orb-a:#1d3a6e;
-    --orb-b:#3b2a6b;
-    --orb-c:#144d3d;
-  }
+:root[data-theme="dark"]{
+  --bg:#000000;
+  --tile:#161617;
+  --text:#f5f5f7;
+  --text-muted:#86868b;
+  --link:#2997ff;
+  --btn:#0071e3;
+  --btn-hover:#0077ed;
+  --line:rgba(255,255,255,.14);
+  --fill:#1d1d1f;
+  --nav-bg:rgba(22,22,23,.8);
+  --green:#30d158;
+  --switch-on:#30d158;
+  --warning:#ff9f0a;
+  --red:#ff453a;
+  color-scheme:dark;
 }
+
 *{box-sizing:border-box;margin:0;padding:0}
 html{-webkit-text-size-adjust:100%}
 body{
@@ -59,381 +61,327 @@ body{
   background:var(--bg);
   color:var(--text);
   line-height:1.47;
+  letter-spacing:-.01em;
   -webkit-font-smoothing:antialiased;
-  min-height:100vh;
-  position:relative;
+  transition:background .4s ease, color .4s ease;
   overflow-x:hidden;
 }
-body::before{
-  content:"";
-  position:fixed;
-  inset:-10%;
-  z-index:-1;
-  background:
-    radial-gradient(40% 35% at 15% 20%, var(--orb-a) 0%, transparent 70%),
-    radial-gradient(35% 30% at 85% 35%, var(--orb-b) 0%, transparent 70%),
-    radial-gradient(45% 40% at 50% 90%, var(--orb-c) 0%, transparent 70%);
-  opacity:.9;
-  filter:blur(20px);
-}
+a{color:var(--link);text-decoration:none}
+a:hover{text-decoration:underline}
 
-/* Floating glass lens: glides to whichever control the pointer is on */
+/* Floating lens: glides to whichever control the pointer is on */
 .lens{
-  position:fixed;
-  top:0;left:0;
-  z-index:5;
-  pointer-events:none;
-  border-radius:999px;
-  opacity:0;
-  background:linear-gradient(180deg, rgba(255,255,255,.28), rgba(255,255,255,.08));
+  position:fixed;top:0;left:0;z-index:50;pointer-events:none;
+  border-radius:999px;opacity:0;
+  background:linear-gradient(180deg, rgba(255,255,255,.3), rgba(255,255,255,.08));
   -webkit-backdrop-filter:blur(3px) saturate(170%);
   backdrop-filter:blur(3px) saturate(170%);
   border:1px solid rgba(255,255,255,.7);
-  box-shadow:inset 0 1px 0 rgba(255,255,255,.95), inset 0 -1px 0 rgba(255,255,255,.3), 0 10px 26px rgba(0,0,0,.12);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.95), 0 10px 26px rgba(0,0,0,.12);
   transition:transform .5s var(--ease), width .5s var(--ease), height .5s var(--ease), opacity .25s ease;
 }
 .lens.show{opacity:1}
 
-.nav{
-  position:sticky;top:0;z-index:10;height:48px;
+/* Global nav: slim, translucent, like apple.com */
+.gnav{
+  position:sticky;top:0;z-index:20;height:44px;
+  background:var(--nav-bg);
+  -webkit-backdrop-filter:saturate(180%) blur(20px);
+  backdrop-filter:saturate(180%) blur(20px);
+}
+.gnav-inner{
+  max-width:980px;height:100%;margin:0 auto;padding:0 22px;
   display:flex;align-items:center;justify-content:space-between;
-  padding:0 16px;
-  background:var(--nav);
-  -webkit-backdrop-filter:saturate(180%) blur(24px);
-  backdrop-filter:saturate(180%) blur(24px);
-  border-bottom:1px solid var(--card-edge);
-  box-shadow:inset 0 1px 0 var(--card-edge);
-  font-size:.9rem;
+  font-size:12px;
 }
-.nav b{font-weight:600}
-.nav a{color:var(--blue);text-decoration:none}
+.gnav-brand{font-size:17px;font-weight:600;color:var(--text);letter-spacing:-.02em}
+.gnav-brand:hover{text-decoration:none}
+.gnav-right{display:flex;align-items:center;gap:18px}
+.gnav-right a{color:var(--text);opacity:.8}
+.gnav-right a:hover{opacity:1;text-decoration:none}
 
-.container{max-width:760px;margin:0 auto;padding:0 16px 40px}
-header{text-align:center;padding:48px 0 32px}
-header h1{font-size:clamp(2rem,8vw,3rem);line-height:1.1;font-weight:700;letter-spacing:-.025em}
-header p{color:var(--text-muted);font-size:1.05rem;margin-top:10px}
-header p.updated{font-size:.85rem;margin-top:6px}
+/* Light / Dark segmented control */
+.seg{display:inline-flex;padding:2px;border-radius:980px;background:var(--tile);box-shadow:inset 0 0 0 1px var(--line)}
+.seg-btn{
+  border:none;background:transparent;padding:2px 10px;border-radius:980px;
+  font-family:inherit;font-size:11px;font-weight:500;color:var(--text-muted);cursor:pointer;
+  transition:background .3s var(--ease), color .3s ease;
+}
+.seg-btn[aria-checked="true"]{background:var(--fill);color:var(--text);box-shadow:0 1px 3px rgba(0,0,0,.14)}
+.seg-btn:focus-visible{outline:2px solid var(--btn);outline-offset:1px}
+
+/* Hero, like the apple.com product headers */
+.hero{text-align:center;padding:56px 20px 44px}
+.hero h1{font-size:clamp(40px,7vw,64px);line-height:1.05;font-weight:600;letter-spacing:-.025em}
+.hero .sub{font-size:clamp(19px,2.4vw,24px);color:var(--text-muted);margin-top:10px;font-weight:400}
+.hero .updated{font-size:13px;color:var(--text-muted);margin-top:10px;min-height:1em}
 .updated.stale{color:var(--warning)}
+.hero-links{display:flex;justify-content:center;align-items:center;gap:22px;margin-top:22px;flex-wrap:wrap}
 
-.card{
-  background:var(--card);
-  -webkit-backdrop-filter:saturate(180%) blur(24px);
-  backdrop-filter:saturate(180%) blur(24px);
-  border:1px solid var(--card-edge);
-  box-shadow:inset 0 1px 0 var(--card-edge), inset 1px 0 0 rgba(255,255,255,.2), var(--shadow);
-  border-radius:24px;
-  padding:24px;
-  margin-bottom:16px;
-  animation:glassRise .6s var(--ease) both;
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;
+  padding:10px 22px;border-radius:980px;border:none;
+  background:var(--btn);color:#fff;font-family:inherit;font-size:16px;font-weight:400;
+  cursor:pointer;
+  transition:transform .45s var(--spring), background .2s ease;
 }
-.card:nth-of-type(2){animation-delay:.04s}
-.card:nth-of-type(3){animation-delay:.08s}
-.card:nth-of-type(4){animation-delay:.12s}
-.card:nth-of-type(5){animation-delay:.16s}
-.card:nth-of-type(6){animation-delay:.2s}
-@keyframes glassRise{
-  from{opacity:0;transform:translateY(12px) scale(.985);filter:blur(4px)}
-  to{opacity:1;transform:none;filter:none}
+.btn:hover{background:var(--btn-hover)}
+.btn:active{transform:scale(1.07,.9);transition-duration:.12s}
+.btn:focus-visible{outline:2px solid var(--link);outline-offset:3px}
+.btn-sm{padding:6px 14px;font-size:14px}
+.btn-ghost{background:transparent;color:var(--link);padding:6px 4px}
+.btn-ghost:hover{background:transparent;text-decoration:underline}
+.btn-ghost:active{transform:scale(1.04,.96)}
+.text-link{font-size:17px;color:var(--link)}
+.text-link::after{content:" ›"}
+
+/* Stats strip */
+.stats{
+  max-width:980px;margin:0 auto;padding:0 20px 56px;
+  display:grid;grid-template-columns:repeat(3,1fr);gap:16px;text-align:center;
+}
+.stat-val{font-size:clamp(32px,5vw,48px);font-weight:600;letter-spacing:-.02em;line-height:1.1}
+.stat-label{font-size:14px;color:var(--text-muted);margin-top:6px}
+
+/* Full-bleed tile bands */
+.band{padding:0 20px 20px}
+.band-inner{max-width:980px;margin:0 auto}
+.tile{
+  background:var(--tile);
+  border-radius:28px;
+  padding:44px 36px;
+  margin-bottom:20px;
+  animation:rise .7s var(--ease) both;
+}
+.tile.plain{background:var(--tile)}
+.tile h2{font-size:clamp(28px,4vw,40px);font-weight:600;letter-spacing:-.02em;line-height:1.1}
+.tile .lede{font-size:17px;color:var(--text-muted);margin-top:8px}
+.tile .actions{margin-top:18px;display:flex;gap:18px;align-items:center;flex-wrap:wrap}
+.tile-body{margin-top:26px}
+
+@keyframes rise{
+  from{opacity:0;transform:translateY(16px)}
+  to{opacity:1;transform:none}
 }
 
-.card h2{font-size:1.3rem;font-weight:600;letter-spacing:-.01em;margin-bottom:16px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px}
-.title-group{display:flex;align-items:center;gap:8px}
-.header-actions{display:flex;gap:8px;align-items:center}
-.sub-box{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
-
+/* Inputs */
+.sub-box{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
 .sub-input,select{
-  flex:1;min-width:200px;
-  padding:11px 14px;
-  border-radius:14px;
-  border:1px solid var(--card-edge);
-  background:var(--fill);
-  color:var(--text);
-  font-family:ui-monospace,SFMono-Regular,Menlo,monospace;
-  font-size:.82rem;
-  outline:none;
-  box-shadow:inset 0 1px 2px rgba(0,0,0,.06), inset 0 1px 0 var(--card-edge);
-  -webkit-backdrop-filter:blur(12px);
-  backdrop-filter:blur(12px);
+  flex:1;min-width:200px;padding:12px 16px;border-radius:12px;
+  border:1px solid var(--line);background:var(--fill);color:var(--text);
+  font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:13px;outline:none;
   transition:border-color .2s, box-shadow .2s;
 }
-select{font-family:inherit;cursor:pointer}
-.sub-input:focus,select:focus,.search-bar:focus{
-  border-color:var(--blue);
-  box-shadow:0 0 0 3px rgba(0,113,227,.25), inset 0 1px 0 var(--card-edge);
-}
-.filter-note{font-size:.78rem;color:var(--warning);margin-top:10px;display:none}
+select{font-family:inherit;font-size:15px;cursor:pointer}
+.sub-input:focus,select:focus,.search-bar:focus{border-color:var(--btn);box-shadow:0 0 0 3px rgba(0,113,227,.25)}
+.filter-note{font-size:13px;color:var(--warning);margin-top:12px;display:none}
 
-/* Buttons: spring-stretch on press, like the morphing glass controls in the reference */
-.btn{
-  padding:9px 18px;
-  border-radius:980px;
-  border:1px solid rgba(255,255,255,.25);
-  background:linear-gradient(180deg, rgba(120,180,255,.95), var(--blue));
-  color:#fff;
-  font-weight:500;
-  font-size:.85rem;
-  cursor:pointer;
-  font-family:inherit;
-  box-shadow:inset 0 1px 0 rgba(255,255,255,.45), 0 4px 14px rgba(0,113,227,.25);
-  transition:transform .45s var(--spring), box-shadow .25s ease, background .2s;
-  will-change:transform;
-}
-.btn:hover{box-shadow:inset 0 1px 0 rgba(255,255,255,.5), 0 6px 18px rgba(0,113,227,.32)}
-.btn:active{transform:scale(1.07,.9);transition-duration:.12s}
-.btn:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
-.btn-outline{
-  background:var(--fill);
-  color:var(--blue);
-  border:1px solid var(--card-edge);
-  box-shadow:inset 0 1px 0 var(--card-edge), 0 2px 8px rgba(0,0,0,.04);
-  -webkit-backdrop-filter:blur(12px);
-  backdrop-filter:blur(12px);
-}
-.btn-outline:hover{background:var(--blue);color:#fff;border-color:transparent}
-.btn-accent{background:var(--fill);color:var(--blue)}
-.btn-accent:hover{background:var(--blue);color:#fff}
-.btn-sm{padding:6px 14px;font-size:.78rem}
-
-/* Green switch replacing the old Myanmar button */
-.switch-row{display:flex;align-items:center;gap:10px;font-size:.82rem;color:var(--text-muted)}
+.filter-row{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:14px}
+.switch-row{display:flex;align-items:center;gap:12px;font-size:15px;color:var(--text)}
 .switch{
-  position:relative;
-  width:51px;height:31px;
-  border-radius:999px;
-  border:none;
-  background:var(--fill);
-  box-shadow:inset 0 1px 3px rgba(0,0,0,.18), inset 0 0 0 1px var(--line);
-  cursor:pointer;
-  flex-shrink:0;
-  transition:background .35s ease;
+  position:relative;width:51px;height:31px;border-radius:999px;border:none;background:var(--line);
+  cursor:pointer;flex-shrink:0;transition:background .35s ease;
 }
 .switch::after{
-  content:"";
-  position:absolute;
-  top:2px;left:2px;
-  width:27px;height:27px;
-  border-radius:50%;
-  background:#fff;
-  box-shadow:0 2px 6px rgba(0,0,0,.25), inset 0 1px 0 #fff;
+  content:"";position:absolute;top:2px;left:2px;width:27px;height:27px;border-radius:50%;
+  background:#fff;box-shadow:0 2px 6px rgba(0,0,0,.25);
   transition:transform .5s var(--spring), width .3s var(--ease);
 }
 .switch[aria-checked="true"]{background:var(--switch-on)}
 .switch[aria-checked="true"]::after{transform:translateX(20px)}
 .switch:active::after{width:34px}
 .switch[aria-checked="true"]:active::after{transform:translateX(13px)}
-.switch:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+.switch:focus-visible{outline:2px solid var(--btn);outline-offset:3px}
 
-/* Blue latency slider with a glass thumb */
-.slider-wrap{margin-top:14px}
-.slider-head{display:flex;justify-content:space-between;font-size:.8rem;color:var(--text-muted);margin-bottom:8px}
-.slider{
-  --p:100%;
-  -webkit-appearance:none;appearance:none;
-  width:100%;height:6px;border-radius:999px;outline:none;cursor:pointer;
-  background:linear-gradient(to right, var(--blue) var(--p), var(--fill) var(--p));
-  box-shadow:inset 0 1px 2px rgba(0,0,0,.12);
-}
-.slider::-webkit-slider-thumb{
-  -webkit-appearance:none;appearance:none;
-  width:28px;height:28px;border-radius:50%;
-  background:linear-gradient(180deg,#fff,#eef2f8);
-  border:1px solid rgba(0,0,0,.08);
-  box-shadow:0 2px 8px rgba(0,0,0,.25), inset 0 1px 0 #fff;
-  transition:transform .4s var(--spring);
-}
-.slider::-moz-range-thumb{
-  width:28px;height:28px;border-radius:50%;
-  background:linear-gradient(180deg,#fff,#eef2f8);
-  border:1px solid rgba(0,0,0,.08);
-  box-shadow:0 2px 8px rgba(0,0,0,.25), inset 0 1px 0 #fff;
-}
-.slider:active::-webkit-slider-thumb{transform:scale(1.2)}
-.slider:focus-visible{outline:2px solid var(--blue);outline-offset:4px}
+/* Import row */
+.import-row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:18px;font-size:14px;color:var(--text-muted)}
 
-.import-row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:14px;font-size:.8rem;color:var(--text-muted)}
-.qr-container{text-align:center;margin-top:16px;display:none}
-.qrhost{display:inline-block;background:#fff;padding:10px;border-radius:14px;line-height:0;box-shadow:inset 0 1px 0 rgba(255,255,255,.9), 0 4px 16px rgba(0,0,0,.08)}
+/* Chart + slider */
+.chart-box{position:relative;height:200px;width:100%;background:var(--fill);border-radius:18px;padding:12px}
 
-.stats-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:16px}
-.stat-item{
-  background:var(--card);
-  -webkit-backdrop-filter:saturate(180%) blur(24px);
-  backdrop-filter:saturate(180%) blur(24px);
-  border:1px solid var(--card-edge);
-  box-shadow:inset 0 1px 0 var(--card-edge), var(--shadow);
-  border-radius:20px;
-  padding:18px 8px;
-  text-align:center;
-}
-.stat-val{font-size:1.9rem;font-weight:700;letter-spacing:-.02em;line-height:1.1}
-.stat-label{font-size:.72rem;color:var(--text-muted);margin-top:4px}
+/* Guides */
+.guide-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px}
+.guide-item{background:var(--fill);border-radius:18px;padding:22px}
+.guide-item h3{font-size:19px;font-weight:600;letter-spacing:-.01em}
+.guide-item p{font-size:15px;color:var(--text-muted);margin-top:4px}
+.guide-item ul{padding-left:18px;margin-top:8px;font-size:14px;color:var(--text-muted)}
+.guide-item li{margin-top:4px}
 
+/* Nodes */
 .search-bar{
-  width:100%;margin-bottom:12px;padding:10px 14px;
-  border-radius:14px;
-  border:1px solid var(--card-edge);
-  background:var(--fill);
-  color:var(--text);
-  font-family:inherit;font-size:.85rem;outline:none;
-  box-shadow:inset 0 1px 2px rgba(0,0,0,.06), inset 0 1px 0 var(--card-edge);
+  width:100%;margin-bottom:14px;padding:12px 16px;border-radius:12px;
+  border:1px solid var(--line);background:var(--fill);color:var(--text);
+  font-family:inherit;font-size:15px;outline:none;
 }
-.node-list{
-  max-height:360px;overflow-y:auto;border-radius:16px;
-  background:var(--fill);
-  border:1px solid var(--card-edge);
-  box-shadow:inset 0 1px 0 var(--card-edge);
-  padding:2px 14px;
-}
-.node-item{padding:11px 0;border-bottom:1px solid var(--line);font-size:.85rem;display:flex;justify-content:space-between;align-items:center;gap:10px}
+.node-list{max-height:380px;overflow-y:auto;border-radius:18px;background:var(--fill);padding:2px 16px}
+.node-item{padding:13px 0;border-bottom:1px solid var(--line);font-size:14px;display:flex;justify-content:space-between;align-items:center;gap:12px}
 .node-item:last-child{border-bottom:none}
-.node-info{display:flex;align-items:center;gap:8px;overflow:hidden;flex:1}
+.node-info{display:flex;align-items:center;gap:10px;overflow:hidden;flex:1}
 .node-name{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.node-actions{display:flex;align-items:center;gap:8px;flex-shrink:0}
-.proto-tag{
-  background:var(--fill);
-  border:1px solid var(--card-edge);
-  color:var(--text-muted);
-  padding:2px 8px;border-radius:8px;font-size:.68rem;font-weight:600;flex-shrink:0;
-}
-.badge{background:rgba(48,209,88,.16);color:var(--green);padding:3px 10px;border-radius:980px;font-size:.75rem;font-weight:600;flex-shrink:0;box-shadow:inset 0 1px 0 rgba(255,255,255,.3)}
+.node-actions{display:flex;align-items:center;gap:10px;flex-shrink:0}
+.proto-tag{background:var(--tile);color:var(--text-muted);padding:2px 8px;border-radius:6px;font-size:11px;font-weight:600;flex-shrink:0}
+.badge{background:rgba(48,209,88,.16);color:var(--green);padding:3px 10px;border-radius:980px;font-size:12px;font-weight:600;flex-shrink:0}
 .badge.warn{background:rgba(255,159,10,.16);color:var(--warning)}
 .badge.slow{background:rgba(255,69,58,.16);color:var(--red)}
+.empty{text-align:center;color:var(--text-muted);padding:20px;font-size:15px}
 
-.guide-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
-.guide-item{
-  background:var(--fill);
-  border:1px solid var(--card-edge);
-  box-shadow:inset 0 1px 0 var(--card-edge);
-  border-radius:18px;
-  padding:16px;
-}
-.guide-item h3{font-size:.95rem;font-weight:600;margin-bottom:4px}
-.guide-item p,.guide-item li{font-size:.82rem;color:var(--text-muted)}
-.guide-item ul{padding-left:16px;margin-top:4px}
-
-footer{text-align:center;color:var(--text-muted);font-size:.78rem;margin-top:32px}
-footer a{color:var(--blue);text-decoration:none}
-footer a:hover{text-decoration:underline}
+/* Footer, like apple.com */
+.foot{background:var(--tile);padding:22px 20px 34px;font-size:12px;color:var(--text-muted)}
+.foot-inner{max-width:980px;margin:0 auto}
+.foot p + p{margin-top:10px}
+.foot-links{margin-top:14px;padding-top:12px;border-top:1px solid var(--line);display:flex;flex-wrap:wrap;gap:14px}
+.foot a{color:var(--text-muted)}
+.foot a:hover{text-decoration:underline}
 
 @media (max-width:600px){
-  .stats-grid{gap:8px}
-  .stat-item{padding:14px 4px;border-radius:16px}
-  .stat-val{font-size:1.35rem}
-  .stat-label{font-size:.65rem}
-  .card{padding:20px;border-radius:20px}
+  .stats{gap:10px}
+  .tile{padding:30px 22px;border-radius:22px}
+  .gnav-right{gap:12px}
 }
 
 @media (prefers-reduced-motion:reduce){
-  .card,.lens,.btn,.switch::after,.slider::-webkit-slider-thumb{animation:none;transition:none}
+  .tile,.lens,.btn,.switch::after,.slider::-webkit-slider-thumb{animation:none;transition:none}
   .btn:active{transform:none}
 }
 </style>
 </head>
 <body>
 <div class="lens" id="lens" aria-hidden="true"></div>
-<nav class="nav"><b>MySub</b><a href="https://github.com/ath1t/mysub" target="_blank" rel="noopener noreferrer">GitHub</a></nav>
 
-<div class="container">
-    <header>
-        <h1>Free proxy subscriptions.</h1>
-        <p>Updated automatically, sorted by country and latency.</p>
-        <p class="updated" id="updatedAt"></p>
-    </header>
-
-    <div class="stats-grid">
-        <div class="stat-item"><div class="stat-val" id="totalNodes">--</div><div class="stat-label">Active Nodes</div></div>
-        <div class="stat-item"><div class="stat-val" id="fastestPing">--</div><div class="stat-label">Fastest (GitHub)</div></div>
-        <div class="stat-item"><div class="stat-val" id="totalCountries">--</div><div class="stat-label">Countries</div></div>
-    </div>
-
-    <!-- Universal Subscription Card -->
-    <div class="card">
-        <h2><span class="title-group">Top 100 subscription</span></h2>
-        <div class="sub-box">
-            <input type="text" id="mainSubUrl" class="sub-input" readonly>
-            <button class="btn" onclick="copyText('mainSubUrl', this)">Copy</button>
-            <button class="btn btn-outline" onclick="toggleQR('qrBox', 'mainSubUrl')">QR</button>
-        </div>
-        <div class="import-row"><span>Open in:</span><button class="btn btn-outline btn-sm" onclick="importTo('hiddify')">Hiddify</button><button class="btn btn-outline btn-sm" onclick="importTo('v2rayng')">v2rayNG</button><button class="btn btn-outline btn-sm" onclick="importTo('shadowrocket')">Shadowrocket</button></div>
-        <div class="qr-container" id="qrBox"><div class="qrhost" id="qr_mainSubUrl"></div></div>
-    </div>
-
-    <!-- Country-Specific Subscription Card -->
-    <div class="card">
-        <h2><span class="title-group">Country subscriptions</span></h2>
-        <div class="sub-box" style="margin-bottom: 12px;">
-            <select id="countrySelect" onchange="onCountryChange()">
-                <option value="">All countries</option>
-            </select>
-            <label class="switch-row">
-                <span>Myanmar best (SG/TH)</span>
-                <button class="switch" role="switch" aria-checked="false" id="myanmarSwitch" onclick="toggleMyanmarBest()" aria-label="Myanmar best, Singapore and Thailand"></button>
-            </label>
-        </div>
-        <div class="sub-box">
-            <input type="text" id="countrySubUrl" class="sub-input" readonly placeholder="Select a country above">
-            <button class="btn" onclick="copyText('countrySubUrl', this)">Copy</button>
-            <button class="btn btn-outline" onclick="toggleQR('qrCountryBox', 'countrySubUrl')">QR</button>
-        </div>
-        <div class="filter-note" id="myanmarBestNote">
-            Preview shows both SG &amp; TH nodes; subscription URL defaults to Singapore (SG.txt). Select TH from dropdown for Thailand-only link.
-        </div>
-        <div class="qr-container" id="qrCountryBox"><div class="qrhost" id="qr_countrySubUrl"></div></div>
-    </div>
-
-    <!-- Latency Distribution Chart Card -->
-    <div class="card">
-        <h2><span class="title-group">Latency distribution</span></h2>
-        <div style="position: relative; height: 160px; width: 100%;"><canvas id="latencyChart"></canvas></div>
-        <div class="slider-wrap">
-            <div class="slider-head"><span>Max latency in node list</span><span id="latencyMaxVal">All</span></div>
-            <input type="range" id="latencyMax" class="slider" min="50" max="1000" step="50" value="1000" oninput="onLatencyMax()" aria-label="Maximum latency">
-        </div>
-    </div>
-
-    <!-- How to Use Guide Card -->
-    <div class="card">
-        <h2><span class="title-group">How to connect</span></h2>
-        <div class="guide-grid">
-            <div class="guide-item">
-                <h3>Any device</h3>
-                <p>App: <b>Hiddify</b> (Recommended)</p>
-                <ul>
-                    <li>Supports: Windows, macOS, Linux, Android, iOS</li>
-                    <li>Sub Link ကို Add ပြီး Platform အစုံမှာ သုံးနိုင်ပါတယ်။</li>
-                </ul>
+<nav class="gnav">
+    <div class="gnav-inner">
+        <a class="gnav-brand" href="#top">MySub</a>
+        <div class="gnav-right">
+            <div class="seg" role="radiogroup" aria-label="Theme">
+                <button class="seg-btn" role="radio" data-mode="light" aria-checked="false">Light</button>
+                <button class="seg-btn" role="radio" data-mode="dark" aria-checked="false">Dark</button>
             </div>
-            <div class="guide-item">
-                <h3>Android</h3>
-                <p>App: <b>v2rayNG</b> / <b>NekoBox</b></p>
-                <ul><li>Link ကိုကူးပါ။ App ထဲတွင် ထည့်ပါ။</li></ul>
+            <a href="https://github.com/ath1t/mysub" target="_blank" rel="noopener noreferrer">GitHub</a>
+        </div>
+    </div>
+</nav>
+
+<header class="hero" id="top">
+    <h1>Free proxy subscriptions.</h1>
+    <p class="sub">Updated automatically, sorted by country and latency.</p>
+    <p class="updated" id="updatedAt"></p>
+    <div class="hero-links">
+        <button class="btn" onclick="copyText('mainSubUrl', this)">Copy Top 100</button>
+        <a class="text-link" href="#countries">Choose a country</a>
+    </div>
+</header>
+
+<section class="stats" aria-label="Summary">
+    <div><div class="stat-val" id="totalNodes">--</div><div class="stat-label">Active nodes</div></div>
+    <div><div class="stat-val" id="fastestPing">--</div><div class="stat-label">Fastest (GitHub)</div></div>
+    <div><div class="stat-val" id="totalCountries">--</div><div class="stat-label">Countries</div></div>
+</section>
+
+<div class="band"><div class="band-inner">
+
+    <!-- Universal subscription -->
+    <section class="tile">
+        <h2>Top 100 subscription.</h2>
+        <p class="lede">One link with the fastest nodes from every country.</p>
+        <div class="tile-body">
+            <div class="sub-box">
+                <input type="text" id="mainSubUrl" class="sub-input" readonly>
+                <button class="btn btn-sm" onclick="copyText('mainSubUrl', this)">Copy</button>
             </div>
-            <div class="guide-item">
-                <h3>iOS and PC</h3>
-                <p>App: <b>Shadowrocket</b> / <b>Clash</b></p>
-                <ul><li>Sub Link သို့မဟုတ် QR Scan ပြီးသုံးပါ။</li></ul>
+            <div class="import-row">
+                <span>Open in</span>
+                <button class="btn btn-sm" onclick="importTo('hiddify')">Hiddify</button>
+                <button class="btn btn-sm" onclick="importTo('v2rayng')">v2rayNG</button>
+                <button class="btn btn-sm" onclick="importTo('shadowrocket')">Shadowrocket</button>
             </div>
         </div>
-    </div>
+    </section>
 
-    <!-- Live Node Preview Card -->
-    <div class="card">
-        <h2>
-            <span class="title-group">Nodes</span>
-            <div class="header-actions">
-                <button class="btn btn-outline btn-sm" onclick="loadData()">Refresh</button>
+    <!-- Country subscriptions -->
+    <section class="tile" id="countries">
+        <h2>Country subscriptions.</h2>
+        <p class="lede">Pick a country, or use the Myanmar shortcut for Singapore and Thailand.</p>
+        <div class="tile-body">
+            <div class="filter-row">
+                <select id="countrySelect" onchange="onCountryChange()" aria-label="Country">
+                    <option value="">All countries</option>
+                </select>
+                <label class="switch-row">
+                    <span>Myanmar best (SG/TH)</span>
+                    <button class="switch" role="switch" aria-checked="false" id="myanmarSwitch" onclick="toggleMyanmarBest()" aria-label="Myanmar best, Singapore and Thailand"></button>
+                </label>
             </div>
-        </h2>
-        <input type="text" id="nodeSearchInput" class="search-bar" placeholder="Search by country or protocol (SG, JP, VLESS…)" oninput="renderNodeList()">
-        <div class="node-list" id="nodePreviewList">
-            <div style="text-align: center; color: var(--text-muted); padding: 20px;">Fetching nodes...</div>
+            <div class="sub-box">
+                <input type="text" id="countrySubUrl" class="sub-input" readonly placeholder="Select a country above">
+                <button class="btn btn-sm" onclick="copyText('countrySubUrl', this)">Copy</button>
+            </div>
+            <div class="filter-note" id="myanmarBestNote">
+                Preview shows both SG &amp; TH nodes; subscription URL defaults to Singapore (SG.txt). Select TH from dropdown for Thailand-only link.
+            </div>
         </div>
-    </div>
+    </section>
 
-    <footer>
-        powered by <a href="https://github.com/ath1t" target="_blank" rel="noopener noreferrer">thio’s project</a>
-    </footer>
-</div>
+    <!-- Latency -->
+    <section class="tile">
+        <h2>Latency distribution.</h2>
+        <p class="lede">See how many nodes fall into each speed range, then filter the list below.</p>
+        <div class="tile-body">
+            <div class="chart-box"><canvas id="latencyChart"></canvas></div>
+        </div>
+    </section>
+
+    <!-- How to connect -->
+    <section class="tile">
+        <h2>How to connect.</h2>
+        <div class="tile-body">
+            <div class="guide-grid">
+                <div class="guide-item">
+                    <h3>Any device</h3>
+                    <p>App: <b>Hiddify</b> (Recommended)</p>
+                    <ul>
+                        <li>Supports: Windows, macOS, Linux, Android, iOS</li>
+                        <li>Sub Link ကို Add ပြီး Platform အစုံမှာ သုံးနိုင်ပါတယ်။</li>
+                    </ul>
+                </div>
+                <div class="guide-item">
+                    <h3>Android</h3>
+                    <p>App: <b>v2rayNG</b> / <b>NekoBox</b></p>
+                    <ul><li>Link ကိုကူးပါ။ App ထဲတွင် ထည့်ပါ။</li></ul>
+                </div>
+                <div class="guide-item">
+                    <h3>iOS and PC</h3>
+                    <p>App: <b>Shadowrocket</b> / <b>Clash</b></p>
+                    <ul><li>Sub Link သို့မဟုတ် QR Scan ပြီးသုံးပါ။</li></ul>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Nodes -->
+    <section class="tile">
+        <h2>Nodes.</h2>
+        <p class="lede">The 50 fastest nodes matching your filters.</p>
+        <div class="tile-body">
+            <input type="text" id="nodeSearchInput" class="search-bar" placeholder="Search by country or protocol (SG, JP, VLESS…)" oninput="renderNodeList()">
+            <div class="node-list" id="nodePreviewList">
+                <div class="empty">Fetching nodes...</div>
+            </div>
+        </div>
+    </section>
+
+</div></div>
+
+<footer class="foot">
+    <div class="foot-inner">
+        <p>MySub collects public proxy nodes and sorts them automatically. Node availability and speed change often, so check results before you rely on one.</p>
+        <p>Powered by <a href="https://github.com/ath1t" target="_blank" rel="noopener noreferrer">thio’s project</a>.</p>
+        <div class="foot-links">
+            <a href="https://github.com/ath1t/mysub" target="_blank" rel="noopener noreferrer">Source on GitHub</a>
+            <a href="https://github.com/ath1t" target="_blank" rel="noopener noreferrer">Profile</a>
+        </div>
+        <p style="margin-top:14px">Copyright © 2026 MySub. All rights reserved.</p>
+    </div>
+</footer>
 
 <script>
     // Raw GitHub caches ~5 min (jsDelivr @main caches up to 12 h).
@@ -447,9 +395,27 @@ footer a:hover{text-decoration:underline}
     let myChart = null;
     let isMyanmarBestActive = false;
 
-    /* ---------- Glass lens: glides to the control under the pointer ---------- */
+    /* ---------- Light / Dark ---------- */
+    const THEME_KEY = 'mysub-theme';
+
+    function applyTheme(mode) {
+        document.documentElement.setAttribute('data-theme', mode);
+        document.querySelectorAll('.seg-btn').forEach((b) => {
+            b.setAttribute('aria-checked', b.dataset.mode === mode ? 'true' : 'false');
+        });
+        try { localStorage.setItem(THEME_KEY, mode); } catch (e) {}
+        if (myChart) renderChartColors();
+    }
+
+    document.querySelectorAll('.seg-btn').forEach((b) => {
+        b.addEventListener('click', () => applyTheme(b.dataset.mode));
+    });
+
+    applyTheme(document.documentElement.getAttribute('data-theme') || 'light');
+
+    /* ---------- Floating lens ---------- */
     const lens = document.getElementById('lens');
-    const LENS_TARGETS = '.btn, .sub-input, select, .search-bar, .switch, .slider';
+    const LENS_TARGETS = '.btn, .sub-input, select, .search-bar, .switch, .slider, .seg-btn, .text-link';
 
     function moveLensTo(el) {
         const r = el.getBoundingClientRect();
@@ -469,20 +435,6 @@ footer a:hover{text-decoration:underline}
         if (!e.relatedTarget || !(e.relatedTarget.closest && e.relatedTarget.closest(LENS_TARGETS))) hideLens();
     });
     window.addEventListener('scroll', hideLens, { passive: true });
-
-    /* ---------- Slider fill ---------- */
-    function paintSlider() {
-        const s = document.getElementById('latencyMax');
-        const pct = ((s.value - s.min) / (s.max - s.min)) * 100;
-        s.style.setProperty('--p', pct + '%');
-    }
-
-    function onLatencyMax() {
-        const v = +document.getElementById('latencyMax').value;
-        document.getElementById('latencyMaxVal').textContent = v >= 1000 ? 'All' : v + ' ms';
-        paintSlider();
-        renderNodeList();
-    }
 
     /* ---------- Myanmar switch ---------- */
     function setMyanmarSwitch(on) {
@@ -544,33 +496,11 @@ footer a:hover{text-decoration:underline}
         safeCopy(input.value, btnElement, 2000);
     }
 
-    function toggleQR(boxId, inputId) {
-        const qrBox = document.getElementById(boxId);
-        const value = document.getElementById(inputId).value;
-        if (!value) return;
-        if (qrBox.style.display === 'block') { qrBox.style.display = 'none'; return; }
-        const host = document.getElementById('qr_' + inputId);
-        host.innerHTML = '';
-        if (typeof QRCode === 'undefined') {
-            host.style.cssText = 'color:#030706;font-size:.75rem;line-height:1.4';
-            host.textContent = 'QR unavailable';
-        } else {
-            new QRCode(host, { text: value, width: 160, height: 160, correctLevel: QRCode.CorrectLevel.L });
-        }
-        qrBox.style.display = 'block';
-    }
-
     function updateCountryLink() {
         const cc = document.getElementById('countrySelect').value;
         const input = document.getElementById('countrySubUrl');
         document.getElementById('myanmarBestNote').style.display = 'none';
-
-        if (cc) {
-            input.value = `${BASE}country/${cc}.txt`;
-        } else {
-            input.value = '';
-            document.getElementById('qrCountryBox').style.display = 'none';
-        }
+        input.value = cc ? `${BASE}country/${cc}.txt` : '';
     }
 
     function onCountryChange() {
@@ -589,9 +519,31 @@ footer a:hover{text-decoration:underline}
         renderNodeList();
     }
 
+    /* ---------- Chart ---------- */
+    let lastBrackets = null;
+
+    function chartColors() {
+        const dark = document.documentElement.getAttribute('data-theme') === 'dark';
+        return {
+            grid: dark ? 'rgba(255,255,255,.1)' : 'rgba(0,0,0,.06)',
+            tick: dark ? '#86868b' : '#6e6e73'
+        };
+    }
+
+    function renderChartColors() {
+        if (!myChart) return;
+        const c = chartColors();
+        myChart.options.scales.y.grid.color = c.grid;
+        myChart.options.scales.y.ticks.color = c.tick;
+        myChart.options.scales.x.ticks.color = c.tick;
+        myChart.update();
+    }
+
     function renderChart(brackets) {
+        lastBrackets = brackets;
         const ctx = document.getElementById('latencyChart').getContext('2d');
         if (myChart) myChart.destroy();
+        const c = chartColors();
         myChart = new Chart(ctx, {
             type: 'bar',
             data: {
@@ -599,7 +551,7 @@ footer a:hover{text-decoration:underline}
                 datasets: [{
                     data: [brackets.l50, brackets.l100, brackets.l200, brackets.l500, brackets.gt500],
                     backgroundColor: ['#30d158', '#0a84ff', '#ff9f0a', '#ff453a', '#8e8e93'],
-                    borderRadius: 6
+                    borderRadius: 8
                 }]
             },
             options: {
@@ -607,13 +559,14 @@ footer a:hover{text-decoration:underline}
                 maintainAspectRatio: false,
                 plugins: { legend: { display: false } },
                 scales: {
-                    y: { beginAtZero: true, grid: { color: 'rgba(128,128,128,.18)' }, ticks: { color: '#86868b', font: { size: 10 } } },
-                    x: { grid: { display: false }, ticks: { color: '#86868b', font: { size: 10 } } }
+                    y: { beginAtZero: true, grid: { color: c.grid }, ticks: { color: c.tick, font: { size: 11 } } },
+                    x: { grid: { display: false }, ticks: { color: c.tick, font: { size: 11 } } }
                 }
             }
         });
     }
 
+    /* ---------- Parsing ---------- */
     function decodeBase64UTF8(str) {
         try {
             const cleanStr = str.trim().replace(/-/g, '+').replace(/_/g, '/');
@@ -669,10 +622,10 @@ footer a:hover{text-decoration:underline}
         return { raw: link, protocol, name: name.trim() || "Unknown Node", countryCode, pingVal, pingText, badgeClass };
     }
 
+    /* ---------- Node list ---------- */
     function getFilteredNodes() {
         const selectedCC = document.getElementById('countrySelect').value;
         const searchTerm = (document.getElementById('nodeSearchInput')?.value || '').trim().toLowerCase();
-        const maxPing = +document.getElementById('latencyMax').value;
 
         let filtered = allParsedNodes;
 
@@ -680,10 +633,6 @@ footer a:hover{text-decoration:underline}
             filtered = filtered.filter(n => n.countryCode === 'SG' || n.countryCode === 'TH');
         } else if (selectedCC) {
             filtered = filtered.filter(n => n.countryCode === selectedCC);
-        }
-
-        if (maxPing < 1000) {
-            filtered = filtered.filter(n => n.pingVal <= maxPing);
         }
 
         if (searchTerm) {
@@ -704,7 +653,7 @@ footer a:hover{text-decoration:underline}
         const nodes = getFilteredNodes().slice(0, 50);
 
         if (nodes.length === 0) {
-            listContainer.innerHTML = '<div style="text-align: center; color: var(--text-muted); padding: 20px;">No nodes found.</div>';
+            listContainer.innerHTML = '<div class="empty">No nodes found.</div>';
             return;
         }
 
@@ -734,7 +683,7 @@ footer a:hover{text-decoration:underline}
             badgeSpan.textContent = node.pingText;
 
             const copyBtn = document.createElement('button');
-            copyBtn.className = 'btn btn-outline btn-sm';
+            copyBtn.className = 'btn btn-sm';
             copyBtn.textContent = 'Copy';
             copyBtn.onclick = () => safeCopy(node.raw, copyBtn, 1500);
 
@@ -744,6 +693,7 @@ footer a:hover{text-decoration:underline}
         });
     }
 
+    /* ---------- Loading ---------- */
     async function loadCountriesFromMarkdown() {
         const select = document.getElementById('countrySelect');
         try {
@@ -775,7 +725,7 @@ footer a:hover{text-decoration:underline}
 
     async function loadData() {
         const listContainer = document.getElementById('nodePreviewList');
-        listContainer.innerHTML = '<div style="text-align: center; color: var(--text-muted); padding: 20px;">Loading nodes...</div>';
+        listContainer.innerHTML = '<div class="empty">Loading nodes...</div>';
 
         const mdLoaded = await loadCountriesFromMarkdown();
 
@@ -836,9 +786,9 @@ footer a:hover{text-decoration:underline}
 
         } catch (err) {
             listContainer.innerHTML = `
-                <div style="text-align: center; color: var(--red); padding: 20px;">
-                    <p style="margin-bottom: 10px;">Couldn’t load nodes (${err.message}).</p>
-                    <button class="btn btn-outline btn-sm" onclick="loadData()">Try Again</button>
+                <div class="empty" style="color:var(--red)">
+                    <p style="margin-bottom:12px">Couldn’t load nodes (${err.message}).</p>
+                    <button class="btn btn-sm" onclick="loadData()">Try Again</button>
                 </div>`;
         }
     }
@@ -861,12 +811,11 @@ footer a:hover{text-decoration:underline}
             const date = new Date((await res.json())[0].commit.committer.date);
             const mins = Math.max(0, Math.round((Date.now() - date) / 60000));
             const ago = mins < 60 ? `${mins} min` : mins < 2880 ? `${Math.round(mins / 60)} h` : `${Math.round(mins / 1440)} d`;
-            el.textContent = `data updated ${ago} ago`;
+            el.textContent = `Data updated ${ago} ago`;
             el.className = 'updated' + (mins > 480 ? ' stale' : '');
         } catch (e) { el.textContent = ''; }
     }
 
-    paintSlider();
     loadData();
     loadUpdatedAt();
 </script>
