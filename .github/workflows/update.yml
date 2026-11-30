@@ -1,4 +1,3 @@
-
 name: update-subscriptions
 
 on:
@@ -16,7 +15,7 @@ concurrency:
 jobs:
   update:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 45
 
     env:
       CHECK: "1"
@@ -79,6 +78,8 @@ jobs:
         run: |
           set -e
 
+          rm -f geo.mmdb
+
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
 
@@ -94,16 +95,20 @@ jobs:
           for attempt in 1 2 3; do
             echo "Push attempt $attempt/3"
 
-            if git pull --rebase origin "${GITHUB_REF_NAME}"; then
-              if git push origin "HEAD:${GITHUB_REF_NAME}"; then
-                echo "Changes pushed successfully."
-                exit 0
-              fi
-            else
-              git rebase --abort || true
+            if git push origin "HEAD:${GITHUB_REF_NAME}"; then
+              echo "Changes pushed successfully."
+              exit 0
             fi
 
-            echo "Push failed. Retrying in 5 seconds..."
+            echo "Push rejected. Rebasing onto remote..."
+            if ! git pull --rebase origin "${GITHUB_REF_NAME}"; then
+              git rebase --abort || true
+              git fetch origin "${GITHUB_REF_NAME}"
+              git reset --soft "origin/${GITHUB_REF_NAME}"
+              git add sub nodes.txt country/ COUNTRIES.md top100.txt TOP100.md
+              git commit --amend --no-edit || true
+            fi
+
             sleep 5
           done
 
