@@ -1,15 +1,16 @@
+
 name: update-subscriptions
 
 on:
   schedule:
-    - cron: "17 */3 * * *" # every 3 hours at :17 (UTC); avoids the busy top-of-hour slot
+    - cron: "17 */3 * * *"
   workflow_dispatch:
 
 permissions:
   contents: write
 
 concurrency:
-  group: update-subscriptions
+  group: update-subscriptions-${{ github.ref }}
   cancel-in-progress: false
 
 jobs:
@@ -30,21 +31,27 @@ jobs:
 
     steps:
       - name: Checkout Repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          fetch-depth: 0
 
       - name: Set up Python
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@42375524e23c412d93fb67b49958b491fce71c38
         with:
           python-version: "3.12"
 
       - name: Install Dependencies
         run: |
           python -m pip install --upgrade pip
-          pip install maxminddb
+          python -m pip install maxminddb
 
       - name: Download GeoIP Database
         run: |
-          curl -fSL --retry 3 \
+          curl -fSL \
+            --retry 5 \
+            --retry-all-errors \
+            --retry-delay 3 \
+            --retry-max-time 120 \
             -o geo.mmdb \
             https://github.com/P3TERX/GeoLite.mmdb/releases/latest/download/GeoLite2-Country.mmdb
 
@@ -55,14 +62,23 @@ jobs:
 
       - name: Verify Generated Files
         run: |
+          set -e
+
           test -s sub
           test -s nodes.txt
           test -s COUNTRIES.md
           test -s top100.txt
           test -s TOP100.md
 
+          git diff --check
+
+          echo "All generated files verified successfully."
+
       - name: Commit and Push Changes
+        shell: bash
         run: |
+          set -e
+
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
 
@@ -70,9 +86,26 @@ jobs:
 
           if git diff --cached --quiet; then
             echo "No changes detected."
-          else
-            git commit -m "Auto-update subscriptions $(date -u +'%Y-%m-%d %H:%M UTC')"
-            # You may have pushed (e.g. index.html) while this ran
-            git pull --rebase origin "${GITHUB_REF_NAME}"
-            git push
+            exit 0
           fi
+
+          git commit -m "Auto-update subscriptions $(date -u +'%Y-%m-%d %H:%M UTC')"
+
+          for attempt in 1 2 3; do
+            echo "Push attempt $attempt/3"
+
+            if git pull --rebase origin "${GITHUB_REF_NAME}"; then
+              if git push origin "HEAD:${GITHUB_REF_NAME}"; then
+                echo "Changes pushed successfully."
+                exit 0
+              fi
+            else
+              git rebase --abort || true
+            fi
+
+            echo "Push failed. Retrying in 5 seconds..."
+            sleep 5
+          done
+
+          echo "Failed to push after 3 attempts."
+          exit 1
