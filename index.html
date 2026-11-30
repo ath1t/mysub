@@ -8,67 +8,329 @@
 <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <style>
-:root{--bg:#f5f5f7;--card:#fff;--fill:#f5f5f7;--text:#1d1d1f;--text-muted:#6e6e73;--line:rgba(0,0,0,.1);--blue:#0071e3;--blue-hover:#0077ed;--green:#248a3d;--warning:#b25000;--red:#d70015;--nav:rgba(255,255,255,.72)}
-@media (prefers-color-scheme:dark){:root{--bg:#000;--card:#1d1d1f;--fill:#2c2c2e;--text:#f5f5f7;--text-muted:#a1a1a6;--line:rgba(255,255,255,.14);--blue:#2997ff;--blue-hover:#4aa8ff;--green:#30d158;--warning:#ff9f0a;--red:#ff453a;--nav:rgba(29,29,31,.72)}}
+:root{
+  --bg:#e9ebf0;
+  --card:rgba(255,255,255,.42);
+  --card-edge:rgba(255,255,255,.75);
+  --fill:rgba(255,255,255,.55);
+  --text:#1d1d1f;
+  --text-muted:#6e6e73;
+  --line:rgba(0,0,0,.09);
+  --blue:#0071e3;
+  --blue-hover:#0077ed;
+  --green:#248a3d;
+  --switch-on:#34c759;
+  --warning:#b25000;
+  --red:#d70015;
+  --nav:rgba(255,255,255,.35);
+  --shadow:0 10px 40px rgba(20,30,60,.10);
+  --orb-a:#b9d7ff;
+  --orb-b:#d9c4ff;
+  --orb-c:#bff3e0;
+  --spring:cubic-bezier(.34,1.56,.64,1);
+  --ease:cubic-bezier(.2,.8,.2,1);
+}
+@media (prefers-color-scheme:dark){
+  :root{
+    --bg:#07080c;
+    --card:rgba(40,42,50,.38);
+    --card-edge:rgba(255,255,255,.16);
+    --fill:rgba(255,255,255,.07);
+    --text:#f5f5f7;
+    --text-muted:#a1a1a6;
+    --line:rgba(255,255,255,.12);
+    --blue:#2997ff;
+    --blue-hover:#4aa8ff;
+    --green:#30d158;
+    --switch-on:#30d158;
+    --warning:#ff9f0a;
+    --red:#ff453a;
+    --nav:rgba(30,32,40,.35);
+    --shadow:0 12px 44px rgba(0,0,0,.45);
+    --orb-a:#1d3a6e;
+    --orb-b:#3b2a6b;
+    --orb-c:#144d3d;
+  }
+}
 *{box-sizing:border-box;margin:0;padding:0}
 html{-webkit-text-size-adjust:100%}
-body{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","SF Pro Display","Helvetica Neue","Noto Sans Myanmar","Myanmar Text","Myanmar Sangam MN",Padauk,Arial,sans-serif;background:var(--bg);color:var(--text);line-height:1.47;-webkit-font-smoothing:antialiased}
-.nav{position:sticky;top:0;z-index:10;height:48px;display:flex;align-items:center;justify-content:space-between;padding:0 16px;background:var(--nav);-webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px);border-bottom:1px solid var(--line);font-size:.9rem}
+body{
+  font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","SF Pro Display","Helvetica Neue","Noto Sans Myanmar","Myanmar Text","Myanmar Sangam MN",Padauk,Arial,sans-serif;
+  background:var(--bg);
+  color:var(--text);
+  line-height:1.47;
+  -webkit-font-smoothing:antialiased;
+  min-height:100vh;
+  position:relative;
+  overflow-x:hidden;
+}
+body::before{
+  content:"";
+  position:fixed;
+  inset:-10%;
+  z-index:-1;
+  background:
+    radial-gradient(40% 35% at 15% 20%, var(--orb-a) 0%, transparent 70%),
+    radial-gradient(35% 30% at 85% 35%, var(--orb-b) 0%, transparent 70%),
+    radial-gradient(45% 40% at 50% 90%, var(--orb-c) 0%, transparent 70%);
+  opacity:.9;
+  filter:blur(20px);
+}
+
+/* Floating glass lens: glides to whichever control the pointer is on */
+.lens{
+  position:fixed;
+  top:0;left:0;
+  z-index:5;
+  pointer-events:none;
+  border-radius:999px;
+  opacity:0;
+  background:linear-gradient(180deg, rgba(255,255,255,.28), rgba(255,255,255,.08));
+  -webkit-backdrop-filter:blur(3px) saturate(170%);
+  backdrop-filter:blur(3px) saturate(170%);
+  border:1px solid rgba(255,255,255,.7);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.95), inset 0 -1px 0 rgba(255,255,255,.3), 0 10px 26px rgba(0,0,0,.12);
+  transition:transform .5s var(--ease), width .5s var(--ease), height .5s var(--ease), opacity .25s ease;
+}
+.lens.show{opacity:1}
+
+.nav{
+  position:sticky;top:0;z-index:10;height:48px;
+  display:flex;align-items:center;justify-content:space-between;
+  padding:0 16px;
+  background:var(--nav);
+  -webkit-backdrop-filter:saturate(180%) blur(24px);
+  backdrop-filter:saturate(180%) blur(24px);
+  border-bottom:1px solid var(--card-edge);
+  box-shadow:inset 0 1px 0 var(--card-edge);
+  font-size:.9rem;
+}
 .nav b{font-weight:600}
 .nav a{color:var(--blue);text-decoration:none}
+
 .container{max-width:760px;margin:0 auto;padding:0 16px 40px}
 header{text-align:center;padding:48px 0 32px}
 header h1{font-size:clamp(2rem,8vw,3rem);line-height:1.1;font-weight:700;letter-spacing:-.025em}
 header p{color:var(--text-muted);font-size:1.05rem;margin-top:10px}
 header p.updated{font-size:.85rem;margin-top:6px}
 .updated.stale{color:var(--warning)}
-.card{background:var(--card);border-radius:24px;padding:24px;margin-bottom:16px}
+
+.card{
+  background:var(--card);
+  -webkit-backdrop-filter:saturate(180%) blur(24px);
+  backdrop-filter:saturate(180%) blur(24px);
+  border:1px solid var(--card-edge);
+  box-shadow:inset 0 1px 0 var(--card-edge), inset 1px 0 0 rgba(255,255,255,.2), var(--shadow);
+  border-radius:24px;
+  padding:24px;
+  margin-bottom:16px;
+  animation:glassRise .6s var(--ease) both;
+}
+.card:nth-of-type(2){animation-delay:.04s}
+.card:nth-of-type(3){animation-delay:.08s}
+.card:nth-of-type(4){animation-delay:.12s}
+.card:nth-of-type(5){animation-delay:.16s}
+.card:nth-of-type(6){animation-delay:.2s}
+@keyframes glassRise{
+  from{opacity:0;transform:translateY(12px) scale(.985);filter:blur(4px)}
+  to{opacity:1;transform:none;filter:none}
+}
+
 .card h2{font-size:1.3rem;font-weight:600;letter-spacing:-.01em;margin-bottom:16px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px}
 .title-group{display:flex;align-items:center;gap:8px}
 .header-actions{display:flex;gap:8px;align-items:center}
 .sub-box{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
-.sub-input,select{flex:1;min-width:200px;padding:11px 14px;border-radius:12px;border:1px solid var(--line);background:var(--fill);color:var(--text);font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.82rem;outline:none}
+
+.sub-input,select{
+  flex:1;min-width:200px;
+  padding:11px 14px;
+  border-radius:14px;
+  border:1px solid var(--card-edge);
+  background:var(--fill);
+  color:var(--text);
+  font-family:ui-monospace,SFMono-Regular,Menlo,monospace;
+  font-size:.82rem;
+  outline:none;
+  box-shadow:inset 0 1px 2px rgba(0,0,0,.06), inset 0 1px 0 var(--card-edge);
+  -webkit-backdrop-filter:blur(12px);
+  backdrop-filter:blur(12px);
+  transition:border-color .2s, box-shadow .2s;
+}
 select{font-family:inherit;cursor:pointer}
-.sub-input:focus,select:focus,.search-bar:focus{border-color:var(--blue);box-shadow:0 0 0 3px rgba(0,113,227,.25)}
+.sub-input:focus,select:focus,.search-bar:focus{
+  border-color:var(--blue);
+  box-shadow:0 0 0 3px rgba(0,113,227,.25), inset 0 1px 0 var(--card-edge);
+}
 .filter-note{font-size:.78rem;color:var(--warning);margin-top:10px;display:none}
-.btn{padding:9px 18px;border-radius:980px;border:none;background:var(--blue);color:#fff;font-weight:500;font-size:.85rem;cursor:pointer;font-family:inherit;transition:background .2s}
-.btn:hover{background:var(--blue-hover)}
+
+/* Buttons: spring-stretch on press, like the morphing glass controls in the reference */
+.btn{
+  padding:9px 18px;
+  border-radius:980px;
+  border:1px solid rgba(255,255,255,.25);
+  background:linear-gradient(180deg, rgba(120,180,255,.95), var(--blue));
+  color:#fff;
+  font-weight:500;
+  font-size:.85rem;
+  cursor:pointer;
+  font-family:inherit;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.45), 0 4px 14px rgba(0,113,227,.25);
+  transition:transform .45s var(--spring), box-shadow .25s ease, background .2s;
+  will-change:transform;
+}
+.btn:hover{box-shadow:inset 0 1px 0 rgba(255,255,255,.5), 0 6px 18px rgba(0,113,227,.32)}
+.btn:active{transform:scale(1.07,.9);transition-duration:.12s}
 .btn:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
-.btn-outline{background:transparent;color:var(--blue);box-shadow:inset 0 0 0 1px var(--blue)}
-.btn-outline:hover{background:var(--blue);color:#fff}
+.btn-outline{
+  background:var(--fill);
+  color:var(--blue);
+  border:1px solid var(--card-edge);
+  box-shadow:inset 0 1px 0 var(--card-edge), 0 2px 8px rgba(0,0,0,.04);
+  -webkit-backdrop-filter:blur(12px);
+  backdrop-filter:blur(12px);
+}
+.btn-outline:hover{background:var(--blue);color:#fff;border-color:transparent}
 .btn-accent{background:var(--fill);color:var(--blue)}
 .btn-accent:hover{background:var(--blue);color:#fff}
 .btn-sm{padding:6px 14px;font-size:.78rem}
+
+/* Green switch replacing the old Myanmar button */
+.switch-row{display:flex;align-items:center;gap:10px;font-size:.82rem;color:var(--text-muted)}
+.switch{
+  position:relative;
+  width:51px;height:31px;
+  border-radius:999px;
+  border:none;
+  background:var(--fill);
+  box-shadow:inset 0 1px 3px rgba(0,0,0,.18), inset 0 0 0 1px var(--line);
+  cursor:pointer;
+  flex-shrink:0;
+  transition:background .35s ease;
+}
+.switch::after{
+  content:"";
+  position:absolute;
+  top:2px;left:2px;
+  width:27px;height:27px;
+  border-radius:50%;
+  background:#fff;
+  box-shadow:0 2px 6px rgba(0,0,0,.25), inset 0 1px 0 #fff;
+  transition:transform .5s var(--spring), width .3s var(--ease);
+}
+.switch[aria-checked="true"]{background:var(--switch-on)}
+.switch[aria-checked="true"]::after{transform:translateX(20px)}
+.switch:active::after{width:34px}
+.switch[aria-checked="true"]:active::after{transform:translateX(13px)}
+.switch:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+
+/* Blue latency slider with a glass thumb */
+.slider-wrap{margin-top:14px}
+.slider-head{display:flex;justify-content:space-between;font-size:.8rem;color:var(--text-muted);margin-bottom:8px}
+.slider{
+  --p:100%;
+  -webkit-appearance:none;appearance:none;
+  width:100%;height:6px;border-radius:999px;outline:none;cursor:pointer;
+  background:linear-gradient(to right, var(--blue) var(--p), var(--fill) var(--p));
+  box-shadow:inset 0 1px 2px rgba(0,0,0,.12);
+}
+.slider::-webkit-slider-thumb{
+  -webkit-appearance:none;appearance:none;
+  width:28px;height:28px;border-radius:50%;
+  background:linear-gradient(180deg,#fff,#eef2f8);
+  border:1px solid rgba(0,0,0,.08);
+  box-shadow:0 2px 8px rgba(0,0,0,.25), inset 0 1px 0 #fff;
+  transition:transform .4s var(--spring);
+}
+.slider::-moz-range-thumb{
+  width:28px;height:28px;border-radius:50%;
+  background:linear-gradient(180deg,#fff,#eef2f8);
+  border:1px solid rgba(0,0,0,.08);
+  box-shadow:0 2px 8px rgba(0,0,0,.25), inset 0 1px 0 #fff;
+}
+.slider:active::-webkit-slider-thumb{transform:scale(1.2)}
+.slider:focus-visible{outline:2px solid var(--blue);outline-offset:4px}
+
 .import-row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:14px;font-size:.8rem;color:var(--text-muted)}
 .qr-container{text-align:center;margin-top:16px;display:none}
-.qrhost{display:inline-block;background:#fff;padding:10px;border-radius:14px;line-height:0}
+.qrhost{display:inline-block;background:#fff;padding:10px;border-radius:14px;line-height:0;box-shadow:inset 0 1px 0 rgba(255,255,255,.9), 0 4px 16px rgba(0,0,0,.08)}
+
 .stats-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:16px}
-.stat-item{background:var(--card);border-radius:20px;padding:18px 8px;text-align:center}
+.stat-item{
+  background:var(--card);
+  -webkit-backdrop-filter:saturate(180%) blur(24px);
+  backdrop-filter:saturate(180%) blur(24px);
+  border:1px solid var(--card-edge);
+  box-shadow:inset 0 1px 0 var(--card-edge), var(--shadow);
+  border-radius:20px;
+  padding:18px 8px;
+  text-align:center;
+}
 .stat-val{font-size:1.9rem;font-weight:700;letter-spacing:-.02em;line-height:1.1}
 .stat-label{font-size:.72rem;color:var(--text-muted);margin-top:4px}
-.search-bar{width:100%;margin-bottom:12px;padding:10px 14px;border-radius:12px;border:1px solid var(--line);background:var(--fill);color:var(--text);font-family:inherit;font-size:.85rem;outline:none}
-.node-list{max-height:360px;overflow-y:auto;border-radius:14px;background:var(--fill);padding:2px 14px}
+
+.search-bar{
+  width:100%;margin-bottom:12px;padding:10px 14px;
+  border-radius:14px;
+  border:1px solid var(--card-edge);
+  background:var(--fill);
+  color:var(--text);
+  font-family:inherit;font-size:.85rem;outline:none;
+  box-shadow:inset 0 1px 2px rgba(0,0,0,.06), inset 0 1px 0 var(--card-edge);
+}
+.node-list{
+  max-height:360px;overflow-y:auto;border-radius:16px;
+  background:var(--fill);
+  border:1px solid var(--card-edge);
+  box-shadow:inset 0 1px 0 var(--card-edge);
+  padding:2px 14px;
+}
 .node-item{padding:11px 0;border-bottom:1px solid var(--line);font-size:.85rem;display:flex;justify-content:space-between;align-items:center;gap:10px}
 .node-item:last-child{border-bottom:none}
 .node-info{display:flex;align-items:center;gap:8px;overflow:hidden;flex:1}
 .node-name{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .node-actions{display:flex;align-items:center;gap:8px;flex-shrink:0}
-.proto-tag{background:var(--card);color:var(--text-muted);padding:2px 8px;border-radius:6px;font-size:.68rem;font-weight:600;flex-shrink:0}
-.badge{background:rgba(48,209,88,.15);color:var(--green);padding:3px 10px;border-radius:980px;font-size:.75rem;font-weight:600;flex-shrink:0}
-.badge.warn{background:rgba(255,159,10,.15);color:var(--warning)}
-.badge.slow{background:rgba(255,69,58,.15);color:var(--red)}
+.proto-tag{
+  background:var(--fill);
+  border:1px solid var(--card-edge);
+  color:var(--text-muted);
+  padding:2px 8px;border-radius:8px;font-size:.68rem;font-weight:600;flex-shrink:0;
+}
+.badge{background:rgba(48,209,88,.16);color:var(--green);padding:3px 10px;border-radius:980px;font-size:.75rem;font-weight:600;flex-shrink:0;box-shadow:inset 0 1px 0 rgba(255,255,255,.3)}
+.badge.warn{background:rgba(255,159,10,.16);color:var(--warning)}
+.badge.slow{background:rgba(255,69,58,.16);color:var(--red)}
+
 .guide-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
-.guide-item{background:var(--fill);border-radius:16px;padding:16px}
+.guide-item{
+  background:var(--fill);
+  border:1px solid var(--card-edge);
+  box-shadow:inset 0 1px 0 var(--card-edge);
+  border-radius:18px;
+  padding:16px;
+}
 .guide-item h3{font-size:.95rem;font-weight:600;margin-bottom:4px}
 .guide-item p,.guide-item li{font-size:.82rem;color:var(--text-muted)}
 .guide-item ul{padding-left:16px;margin-top:4px}
+
 footer{text-align:center;color:var(--text-muted);font-size:.78rem;margin-top:32px}
 footer a{color:var(--blue);text-decoration:none}
 footer a:hover{text-decoration:underline}
-@media (max-width:600px){.stats-grid{gap:8px}.stat-item{padding:14px 4px;border-radius:16px}.stat-val{font-size:1.35rem}.stat-label{font-size:.65rem}.card{padding:20px;border-radius:20px}}
+
+@media (max-width:600px){
+  .stats-grid{gap:8px}
+  .stat-item{padding:14px 4px;border-radius:16px}
+  .stat-val{font-size:1.35rem}
+  .stat-label{font-size:.65rem}
+  .card{padding:20px;border-radius:20px}
+}
+
+@media (prefers-reduced-motion:reduce){
+  .card,.lens,.btn,.switch::after,.slider::-webkit-slider-thumb{animation:none;transition:none}
+  .btn:active{transform:none}
+}
 </style>
 </head>
 <body>
+<div class="lens" id="lens" aria-hidden="true"></div>
 <nav class="nav"><b>MySub</b><a href="https://github.com/ath1t/mysub" target="_blank" rel="noopener noreferrer">GitHub</a></nav>
 
 <div class="container">
@@ -99,11 +361,14 @@ footer a:hover{text-decoration:underline}
     <!-- Country-Specific Subscription Card -->
     <div class="card">
         <h2><span class="title-group">Country subscriptions</span></h2>
-        <div class="sub-box" style="margin-bottom: 10px;">
+        <div class="sub-box" style="margin-bottom: 12px;">
             <select id="countrySelect" onchange="onCountryChange()">
                 <option value="">All countries</option>
             </select>
-            <button class="btn btn-accent btn-sm" onclick="filterMyanmarBest()">Myanmar best (SG/TH)</button>
+            <label class="switch-row">
+                <span>Myanmar best (SG/TH)</span>
+                <button class="switch" role="switch" aria-checked="false" id="myanmarSwitch" onclick="toggleMyanmarBest()" aria-label="Myanmar best, Singapore and Thailand"></button>
+            </label>
         </div>
         <div class="sub-box">
             <input type="text" id="countrySubUrl" class="sub-input" readonly placeholder="Select a country above">
@@ -120,6 +385,10 @@ footer a:hover{text-decoration:underline}
     <div class="card">
         <h2><span class="title-group">Latency distribution</span></h2>
         <div style="position: relative; height: 160px; width: 100%;"><canvas id="latencyChart"></canvas></div>
+        <div class="slider-wrap">
+            <div class="slider-head"><span>Max latency in node list</span><span id="latencyMaxVal">All</span></div>
+            <input type="range" id="latencyMax" class="slider" min="50" max="1000" step="50" value="1000" oninput="onLatencyMax()" aria-label="Maximum latency">
+        </div>
     </div>
 
     <!-- How to Use Guide Card -->
@@ -137,7 +406,7 @@ footer a:hover{text-decoration:underline}
             <div class="guide-item">
                 <h3>Android</h3>
                 <p>App: <b>v2rayNG</b> / <b>NekoBox</b></p>
-                <ul><li>Link ကိုကူးပါ။ App ထဲတွင် ထည့်ပါ။</li></ul>
+                <ul><li>Link ကိုကူးပါ။ App ထဲတွင် ထည့်ပါ။</li></ul>
             </div>
             <div class="guide-item">
                 <h3>iOS and PC</h3>
@@ -177,6 +446,59 @@ footer a:hover{text-decoration:underline}
     let allParsedNodes = [];
     let myChart = null;
     let isMyanmarBestActive = false;
+
+    /* ---------- Glass lens: glides to the control under the pointer ---------- */
+    const lens = document.getElementById('lens');
+    const LENS_TARGETS = '.btn, .sub-input, select, .search-bar, .switch, .slider';
+
+    function moveLensTo(el) {
+        const r = el.getBoundingClientRect();
+        const pad = 6;
+        lens.style.width = (r.width + pad * 2) + 'px';
+        lens.style.height = (r.height + pad * 2) + 'px';
+        lens.style.transform = `translate(${r.left - pad}px, ${r.top - pad}px)`;
+        lens.classList.add('show');
+    }
+    function hideLens() { lens.classList.remove('show'); }
+
+    document.addEventListener('pointerover', (e) => {
+        const target = e.target.closest && e.target.closest(LENS_TARGETS);
+        if (target) moveLensTo(target); else hideLens();
+    });
+    document.addEventListener('pointerout', (e) => {
+        if (!e.relatedTarget || !(e.relatedTarget.closest && e.relatedTarget.closest(LENS_TARGETS))) hideLens();
+    });
+    window.addEventListener('scroll', hideLens, { passive: true });
+
+    /* ---------- Slider fill ---------- */
+    function paintSlider() {
+        const s = document.getElementById('latencyMax');
+        const pct = ((s.value - s.min) / (s.max - s.min)) * 100;
+        s.style.setProperty('--p', pct + '%');
+    }
+
+    function onLatencyMax() {
+        const v = +document.getElementById('latencyMax').value;
+        document.getElementById('latencyMaxVal').textContent = v >= 1000 ? 'All' : v + ' ms';
+        paintSlider();
+        renderNodeList();
+    }
+
+    /* ---------- Myanmar switch ---------- */
+    function setMyanmarSwitch(on) {
+        document.getElementById('myanmarSwitch').setAttribute('aria-checked', on ? 'true' : 'false');
+    }
+
+    function toggleMyanmarBest() {
+        if (isMyanmarBestActive) {
+            isMyanmarBestActive = false;
+            setMyanmarSwitch(false);
+            updateCountryLink();
+            renderNodeList();
+        } else {
+            filterMyanmarBest();
+        }
+    }
 
     async function safeCopy(text, btnElement, duration = 1500) {
         if (!text) return;
@@ -253,12 +575,14 @@ footer a:hover{text-decoration:underline}
 
     function onCountryChange() {
         isMyanmarBestActive = false;
+        setMyanmarSwitch(false);
         updateCountryLink();
         renderNodeList();
     }
 
     function filterMyanmarBest() {
         isMyanmarBestActive = true;
+        setMyanmarSwitch(true);
         document.getElementById('countrySelect').value = "";
         document.getElementById('countrySubUrl').value = `${BASE}country/SG.txt`;
         document.getElementById('myanmarBestNote').style.display = 'block';
@@ -348,6 +672,7 @@ footer a:hover{text-decoration:underline}
     function getFilteredNodes() {
         const selectedCC = document.getElementById('countrySelect').value;
         const searchTerm = (document.getElementById('nodeSearchInput')?.value || '').trim().toLowerCase();
+        const maxPing = +document.getElementById('latencyMax').value;
 
         let filtered = allParsedNodes;
 
@@ -355,6 +680,10 @@ footer a:hover{text-decoration:underline}
             filtered = filtered.filter(n => n.countryCode === 'SG' || n.countryCode === 'TH');
         } else if (selectedCC) {
             filtered = filtered.filter(n => n.countryCode === selectedCC);
+        }
+
+        if (maxPing < 1000) {
+            filtered = filtered.filter(n => n.pingVal <= maxPing);
         }
 
         if (searchTerm) {
@@ -537,6 +866,7 @@ footer a:hover{text-decoration:underline}
         } catch (e) { el.textContent = ''; }
     }
 
+    paintSlider();
     loadData();
     loadUpdatedAt();
 </script>
