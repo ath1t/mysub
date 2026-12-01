@@ -360,6 +360,139 @@ def probe(link):
 
 
 # ============================================================
+# CDN DETECTION
+# ============================================================
+#
+# Many public nodes "hide" behind a CDN (Cloudflare being by far the
+# most common): the hostname resolves to an anycast edge IP, so GeoIP
+# reports the *edge* location rather than the real server, and the TCP
+# latency we measure is the distance to the nearest PoP, not to the
+# exit. Those nodes are still usable, but they must not be presented
+# as "US 6ms" — that is a measurement artefact.
+#
+# They are grouped under a synthetic "CDN" bucket instead.
+
+CDN_CC = "CDN"
+CDN_NAME = "CDN-fronted (edge IP)"
+
+# Published Cloudflare ranges (https://www.cloudflare.com/ips/).
+CLOUDFLARE_NETS = [
+    "173.245.48.0/20", "103.21.244.0/22", "103.22.200.0/22",
+    "103.31.4.0/22", "141.101.64.0/18", "108.162.192.0/18",
+    "190.93.240.0/20", "188.114.96.0/20", "197.234.240.0/22",
+    "198.41.128.0/17", "162.158.0.0/15", "104.16.0.0/13",
+    "104.24.0.0/14", "172.64.0.0/13", "131.0.72.0/22",
+    "2400:cb00::/32", "2606:4700::/32", "2803:f800::/32",
+    "2405:b500::/32", "2405:8100::/32", "2a06:98c0::/29",
+    "2c0f:f248::/32",
+]
+
+# Generic CDN-ish hostname suffixes, used only when a hostname does not
+# resolve (so an IP check is impossible).
+CDN_HOST_HINTS = (
+    ".cloudflare.com", ".cloudflare.net", ".cf-ipfs.com",
+    ".cdn.cloudflare.net", ".workers.dev",
+)
+
+DETECT_CDN = os.getenv("DETECT_CDN", "1") == "1"
+
+
+def _cdn_nets():
+    nets = []
+    for cidr in CLOUDFLARE_NETS:
+        try:
+            nets.append(ipaddress.ip_network(cidr, strict=False))
+        except ValueError:
+            pass
+    return nets
+
+
+_CDN_NET_CACHE = None
+_CDN_HOST_CACHE = {}
+_CDN_HOST_LOCK = threading.Lock()
+
+
+def ip_in_cdn(ip):
+    """True when `ip` belongs to a known CDN range."""
+
+    global _CDN_NET_CACHE
+
+    if not ip:
+        return False
+
+    try:
+        addr = ipaddress.ip_address(str(ip).strip("[]"))
+    except ValueError:
+        return False
+
+    if _CDN_NET_CACHE is None:
+        _CDN_NET_CACHE = _cdn_nets()
+
+    return any(addr in net for net in _CDN_NET_CACHE
+               if net.version == addr.version)
+
+
+def is_cdn_link(link):
+    """
+    True when the node's *endpoint host* is a CDN front.
+
+    Uses the literal IP when the host is an IP; otherwise resolves the
+    hostname (the resolved address is what GeoIP will see anyway).
+    """
+
+    if not DETECT_CDN:
+        return False
+
+    endpoint = host_port(link)
+
+    if not endpoint:
+        return False
+
+    host = endpoint[0]
+
+    try:
+        ipaddress.ip_address(host)
+        return ip_in_cdn(host)
+    except ValueError:
+        pass
+
+    lowered = host.lower()
+
+    with _CDN_HOST_LOCK:
+        if lowered in _CDN_HOST_CACHE:
+            return _CDN_HOST_CACHE[lowered]
+
+    result = _detect_cdn_host(lowered)
+
+    with _CDN_HOST_LOCK:
+        _CDN_HOST_CACHE[lowered] = result
+
+    return result
+
+
+def _detect_cdn_host(host):
+    """Uncached hostname check. Kept separate so is_cdn_link stays cheap."""
+
+    if any(host.endswith(hint) for hint in CDN_HOST_HINTS):
+        return True
+
+    try:
+        infos = socket.getaddrinfo(host, None)
+    except Exception:
+        return False
+
+    addrs = {info[4][0] for info in infos if info[4]}
+
+    # IPv4 only: a host may be dual-stack and we only trust the v4 edge.
+    v4 = [a for a in addrs if ":" not in a]
+
+    if v4:
+        return all(ip_in_cdn(a) for a in v4)
+
+    return all(ip_in_cdn(a) for a in addrs)
+
+
+# ============================================================
 # GEOLOCATION
 # ============================================================
 
@@ -409,6 +542,9 @@ def country_of(geo, ip):
 # ============================================================
 
 def flag(cc):
+
+    if cc == CDN_CC:
+        return "☁️"
 
     if len(cc) != 2 or not cc.isalpha() or cc == "XX":
         return "🌐"
@@ -578,6 +714,7 @@ def main():
     failed = 0
     udp_count = 0
     duplicates = 0
+    cdn_count = 0
 
     print("\n========== NODE RESULTS ==========\n")
 
@@ -616,8 +753,19 @@ def main():
         else:
             udp_count += 1
 
-        cc, name = country_of(geo, ip)
-        country_names[cc] = name
+        # FIX: CDN-fronted nodes resolve to an anycast edge IP, so GeoIP
+        # reports the edge's country and the measured latency is only the
+        # hop to the nearest PoP. Bucket them together instead of letting
+        # them pose as a fast node in a real country.
+        if is_cdn_link(link):
+            cc, name = CDN_CC, CDN_NAME
+            cdn_count += 1
+            # The index reads country_names, which was only filled on the
+            # geo branch, so the CDN row rendered as "Unknown (CDN)".
+            country_names[cc] = name
+        else:
+            cc, name = country_of(geo, ip)
+            country_names[cc] = name
 
         by_cc[cc].append({
             "link": link,
@@ -632,7 +780,8 @@ def main():
     print(f"Duplicate endpoints : {duplicates}")
     print(f"TCP latency tested  : {measured}")
     print(f"UDP nodes           : {udp_count}")
-    print(f"Countries detected  : {len(by_cc)}")
+    print(f"CDN-fronted nodes   : {cdn_count}")
+    print(f"Countries detected  : {len(by_cc) - (1 if CDN_CC in by_cc else 0)}")
 
     if healthy == 0:
         print("\nNo healthy nodes. Previous outputs preserved.")
@@ -674,6 +823,8 @@ def main():
                 f"{latency:.1f}ms" if latency is not None else "UDP"
             )
 
+            # CDN nodes keep a short tag (CDN-001) so client UIs don't
+            # confuse "CDN" with a 3-letter country code.
             node_name = (
                 f"{flag(cc)} {cc}-{index:03d} {proto} {latency_label}"
             )
