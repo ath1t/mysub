@@ -2,9 +2,9 @@
 
 # 🌐 Free Proxy Subscription Collection
 
-A curated collection of publicly available proxy node subscriptions, automatically updated every 3 hours with automated TCP latency tests.
+A curated collection of publicly available proxy node subscriptions, automatically updated every 6 hours with automated TCP latency tests.
 
-[![Auto Update](https://img.shields.io/badge/Auto%20Update-Every%203%20Hours-brightgreen?style=flat-square&logo=github)](https://github.com/ath1t/mysub/actions)
+[![Auto Update](https://img.shields.io/badge/Auto%20Update-Every%206%20Hours-brightgreen?style=flat-square&logo=github)](https://github.com/ath1t/mysub/actions)
 [![Web UI](https://img.shields.io/badge/Web%20UI-Vercel-blue?style=flat-square&logo=vercel)](https://ath1t-mysub.vercel.app)
 [![License](https://img.shields.io/badge/License-MIT-blue.svg?style=flat-square)](LICENSE)
 
