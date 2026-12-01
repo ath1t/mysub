@@ -15,7 +15,7 @@
     document.documentElement.setAttribute('data-theme', mode);
   })();
 </script>
-<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
 <style>
 :root{
   --bg:#ffffff;
@@ -282,7 +282,7 @@ select{font-family:inherit;font-size:15px;cursor:pointer}
     <!-- Universal subscription -->
     <section class="tile">
         <h2>Default subscription.</h2>
-        <p class="lede">One link with the fastest nodes from every country.</p>
+        <p class="lede">One link with all active nodes from every country.</p>
         <div class="tile-body">
             <div class="sub-box">
                 <input type="text" id="mainSubUrl" class="sub-input" readonly>
@@ -398,20 +398,20 @@ select{font-family:inherit;font-size:15px;cursor:pointer}
     /* ---------- Light / Dark ---------- */
     const THEME_KEY = 'mysub-theme';
 
-    function applyTheme(mode) {
+    function applyTheme(mode, persist) {
         document.documentElement.setAttribute('data-theme', mode);
         document.querySelectorAll('.seg-btn').forEach((b) => {
             b.setAttribute('aria-checked', b.dataset.mode === mode ? 'true' : 'false');
         });
-        try { localStorage.setItem(THEME_KEY, mode); } catch (e) {}
+        if (persist) { try { localStorage.setItem(THEME_KEY, mode); } catch (e) {} }
         if (myChart) renderChartColors();
     }
 
     document.querySelectorAll('.seg-btn').forEach((b) => {
-        b.addEventListener('click', () => applyTheme(b.dataset.mode));
+        b.addEventListener('click', () => applyTheme(b.dataset.mode, true));
     });
 
-    applyTheme(document.documentElement.getAttribute('data-theme') || 'light');
+    applyTheme(document.documentElement.getAttribute('data-theme') || 'light', false);
 
     /* ---------- Floating lens ---------- */
     const lens = document.getElementById('lens');
@@ -477,12 +477,13 @@ select{font-family:inherit;font-size:15px;cursor:pointer}
         }
 
         if (copied && btnElement) {
-            const originalText = btnElement.innerText;
+            if (btnElement.dataset.label === undefined) btnElement.dataset.label = btnElement.innerText;
+            clearTimeout(btnElement._resetTimer);
             btnElement.innerText = "OK ✓";
             btnElement.style.background = "#30d158";
             btnElement.style.color = "#fff";
-            setTimeout(() => {
-                btnElement.innerText = originalText;
+            btnElement._resetTimer = setTimeout(() => {
+                btnElement.innerText = btnElement.dataset.label;
                 btnElement.style.background = "";
                 btnElement.style.color = "";
             }, duration);
@@ -602,7 +603,7 @@ select{font-family:inherit;font-size:15px;cursor:pointer}
 
         // Country code from names like "🇸🇬 SG-001 VLESS 42ms"
         let countryCode = "";
-        const ccMatch = name.match(/\b([A-Z]{2})-\d{2,3}\b/);
+        const ccMatch = name.match(/\b([A-Z]{2})-\d+\b/);
         if (ccMatch && ccMatch[1] !== 'XX') countryCode = ccMatch[1];
 
         // FIX: update.py writes "42ms" (no brackets); the old regex needed "[42 ms]".
@@ -803,17 +804,36 @@ select{font-family:inherit;font-size:15px;cursor:pointer}
         window.location.href = links[app];
     }
 
-    async function loadUpdatedAt() {
+    function showUpdatedAt(date) {
         const el = document.getElementById('updatedAt');
+        const mins = Math.max(0, Math.round((Date.now() - date) / 60000));
+        const ago = mins < 60 ? `${mins} min` : mins < 2880 ? `${Math.round(mins / 60)} h` : `${Math.round(mins / 1440)} d`;
+        el.textContent = `Data updated ${ago} ago`;
+        el.className = 'updated' + (mins > 480 ? ' stale' : '');
+    }
+
+    async function loadUpdatedAt() {
+        const KEY = 'mysub-updated';
+        let cached = null;
+        try { cached = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) {}
+
+        // Reuse a recent lookup to stay well under GitHub's unauthenticated rate limit.
+        if (cached && Date.now() - cached.checked < 10 * 60000) {
+            showUpdatedAt(new Date(cached.date));
+            return;
+        }
+
         try {
             const res = await fetch('https://api.github.com/repos/ath1t/mysub/commits?path=nodes.txt&per_page=1');
             if (!res.ok) throw new Error(res.status);
             const date = new Date((await res.json())[0].commit.committer.date);
-            const mins = Math.max(0, Math.round((Date.now() - date) / 60000));
-            const ago = mins < 60 ? `${mins} min` : mins < 2880 ? `${Math.round(mins / 60)} h` : `${Math.round(mins / 1440)} d`;
-            el.textContent = `Data updated ${ago} ago`;
-            el.className = 'updated' + (mins > 480 ? ' stale' : '');
-        } catch (e) { el.textContent = ''; }
+            try { localStorage.setItem(KEY, JSON.stringify({ date: date.toISOString(), checked: Date.now() })); } catch (e) {}
+            showUpdatedAt(date);
+        } catch (e) {
+            // Rate-limited or offline: fall back to the last known value if there is one.
+            if (cached) showUpdatedAt(new Date(cached.date));
+            else document.getElementById('updatedAt').textContent = '';
+        }
     }
 
     loadData();
