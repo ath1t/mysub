@@ -608,7 +608,8 @@ select{cursor:pointer;flex:0 1 320px}
             // FIX: the leading "|" of the table cell was being captured into
             // the label, so every option rendered as "| 🇩🇪 Germany (DE)".
             // Match optional surrounding pipes, then normalise the label.
-            const rowRegex = /\|\s*([^|]+?)\s*\(([A-Z]{2})\)\s*\|\s*(\d+)\s*\|/g;
+            // Codes may be 2 letters (ISO) or 3 (the synthetic CDN bucket).
+            const rowRegex = /\|\s*([^|]+?)\s*\(([A-Z]{2,3})\)\s*\|\s*(\d+)\s*\|/g;
             let match;
             const countries = [];
             while ((match = rowRegex.exec(mdText)) !== null) {
