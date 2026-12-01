@@ -605,11 +605,16 @@ select{cursor:pointer;flex:0 1 320px}
             if (!res.ok) throw new Error("COUNTRIES.md not found");
             const mdText = await res.text();
 
-            const rowRegex = /\|\s*(.+?)\s*\(([A-Z]{2})\)\s*\|\s*(\d+)\s*\|/g;
+            // FIX: the leading "|" of the table cell was being captured into
+            // the label, so every option rendered as "| 🇩🇪 Germany (DE)".
+            // Match optional surrounding pipes, then normalise the label.
+            const rowRegex = /\|\s*([^|]+?)\s*\(([A-Z]{2})\)\s*\|\s*(\d+)\s*\|/g;
             let match;
             const countries = [];
             while ((match = rowRegex.exec(mdText)) !== null) {
-                countries.push({ label: match[1].trim(), code: match[2], count: match[3] });
+                const label = match[1].replace(/^\|+/, '').trim();
+                if (!label) continue;
+                countries.push({ label, code: match[2], count: match[3] });
             }
 
             if (countries.length > 0) {

@@ -432,7 +432,11 @@ def rename(link, name):
             )
 
         except Exception:
-            return link
+            # FIX: previously returned the link with no name at all, which
+            # left ~10% of TOP100 entries unlabelled. Append the tag in the
+            # trailing comment field so it is never anonymous.
+            base = link.split("#", 1)[0]
+            return base + "#" + quote(name, safe="")
 
     return link.split("#", 1)[0] + "#" + quote(name, safe="")
 
@@ -593,12 +597,17 @@ def main():
 
         if endpoint:
             key = (proto, endpoint[0].lower(), endpoint[1])
+        else:
+            # FIX: host_port() returned None (unparseable vmess JSON, odd
+            # port, etc.), which previously skipped dedupe entirely and let
+            # duplicates through. Fall back to the raw link as the key.
+            key = (proto, link.strip().lower(), "")
 
-            if key in seen_endpoints:
-                duplicates += 1
-                continue
+        if key in seen_endpoints:
+            duplicates += 1
+            continue
 
-            seen_endpoints.add(key)
+        seen_endpoints.add(key)
 
         healthy += 1
 
@@ -658,8 +667,11 @@ def main():
 
             latency = item["latency"]
 
+            # FIX: round to 1 decimal. Integer rounding collapsed the whole
+            # "top 100" into two buckets (6ms / 7ms), making the ranking
+            # meaningless. Keep sub-ms precision visible.
             latency_label = (
-                f"{latency:.0f}ms" if latency is not None else "UDP"
+                f"{latency:.1f}ms" if latency is not None else "UDP"
             )
 
             node_name = (
@@ -693,7 +705,34 @@ def main():
         )
     )
 
-    all_nodes = [link for _, link in pool][:MAX_TOTAL]
+    # FIX: the global cap used to slice purely by latency, so countries
+    # whose whole pool was slower than the cutoff vanished from `sub`
+    # (e.g. AM/AU/CL/EG kept only 1 node, tiny countries got zero).
+    # Guarantee every country keeps at least one representative: reserve
+    # them first, then fill the remaining budget by latency.
+    ordered = [link for _, link in pool]
+
+    if MAX_TOTAL and len(ordered) > MAX_TOTAL:
+        reserved = []
+        reserved_set = set()
+
+        for cc in sorted(per_country):
+            if cc == "XX":
+                continue
+            first = per_country[cc][0] if per_country[cc] else None
+            if first and first not in reserved_set:
+                reserved.append(first)
+                reserved_set.add(first)
+
+        remaining = [link for link in ordered if link not in reserved_set]
+        budget = max(0, MAX_TOTAL - len(reserved))
+        all_nodes = reserved + remaining[:budget]
+
+        dropped = len(ordered) - len(all_nodes)
+        print(f"Global cap applied  : {MAX_TOTAL} "
+              f"({len(reserved)} countries reserved, {dropped} dropped)")
+    else:
+        all_nodes = ordered
 
     # --------------------------------------------------------
     # TOP N LATENCY RANKING
