@@ -387,8 +387,8 @@ select{font-family:inherit;font-size:15px;cursor:pointer}
     // Raw GitHub caches ~5 min (jsDelivr @main caches up to 12 h).
     const BASE = 'https://raw.githubusercontent.com/ath1t/mysub/main/';
 
-    // FIX: "Top 100" card now links the top100 file, not the full /sub list.
-    const mainUrl = window.location.origin + '/top100.txt';
+    // Default subscription points at the raw nodes.txt on GitHub.
+    const mainUrl = BASE + 'nodes.txt';
     document.getElementById('mainSubUrl').value = mainUrl;
 
     let allParsedNodes = [];
