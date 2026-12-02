@@ -283,7 +283,7 @@ select{cursor:pointer;flex:0 1 320px}
 
     <section class="tile">
         <h2>Nodes</h2>
-        <p class="lede">The 50 fastest nodes matching your filters.</p>
+        <p class="lede">Up to 50 of the fastest nodes matching your filters.</p>
         <div class="tile-body">
             <input type="text" id="nodeSearchInput" class="search-bar" placeholder="Search by country or protocol (SG, JP, VLESS…)" oninput="renderNodeList()" aria-label="Search nodes">
             <div class="node-list" id="nodePreviewList">
@@ -315,7 +315,9 @@ select{cursor:pointer;flex:0 1 320px}
     document.getElementById('mainSubUrl').value = mainUrl;
 
     let allParsedNodes = [];
-    let myChart = null;
+    // Keep on window: a top-level `let` is not exposed as window.myChart.
+    window.myChart = null;
+    var myChart = null;
     let isMyanmarBestActive = false;
 
     /* ---------- Light / Dark ---------- */
@@ -327,7 +329,7 @@ select{cursor:pointer;flex:0 1 320px}
             b.setAttribute('aria-checked', b.dataset.mode === mode ? 'true' : 'false');
         });
         if (persist) { try { localStorage.setItem(THEME_KEY, mode); } catch (e) {} }
-        if (myChart) renderChartColors();
+        if (window.myChart) renderChartColors();
     }
 
     document.querySelectorAll('.seg-btn').forEach((b) => {
@@ -402,14 +404,36 @@ select{cursor:pointer;flex:0 1 320px}
     function updateCountryLink() {
         const cc = document.getElementById('countrySelect').value;
         const input = document.getElementById('countrySubUrl');
-        document.getElementById('myanmarBestNote').style.display = 'none';
         input.value = cc ? `${BASE}country/${cc}.txt` : '';
+        document.getElementById('myanmarBestNote').style.display = isMyanmarBestActive ? 'block' : 'none';
     }
 
     function onCountryChange() {
         isMyanmarBestActive = false;
         setMyanmarSwitch(false);
         updateCountryLink();
+        renderNodeList();
+    }
+
+    // Nodes in nodes.txt are only a subset of each country file, so the TH
+    // "best" preview can be empty while TH.txt holds real nodes. Pull the
+    // country file once and merge any node we don't already have.
+    const extraCountryNodes = {};
+    async function loadCountryNodes(cc) {
+        if (extraCountryNodes[cc]) { renderNodeList(); return; }
+        try {
+            const res = await fetch(`${BASE}country/${cc}.txt?t=` + Date.now());
+            if (!res.ok) return;
+            let text = (await res.text()).trim();
+            if (!text.includes('://')) { const d = decodeBase64UTF8(text); if (d.includes('://')) text = d; }
+            const seen = new Set(allParsedNodes.map(n => n.raw));
+            const add = text.split(/\r?\n/).map(l => l.trim())
+                .filter(l => l.includes('://') && !seen.has(l))
+                .map(parseProxyNode);
+            extraCountryNodes[cc] = add;
+            allParsedNodes = allParsedNodes.concat(add);
+            document.getElementById('totalNodes').innerText = allParsedNodes.length;
+        } catch (e) {}
         renderNodeList();
     }
 
@@ -420,6 +444,7 @@ select{cursor:pointer;flex:0 1 320px}
         document.getElementById('countrySubUrl').value = `${BASE}country/SG.txt`;
         document.getElementById('myanmarBestNote').style.display = 'block';
         renderNodeList();
+        loadCountryNodes('TH');
     }
 
     /* ---------- Chart ---------- */
@@ -434,27 +459,27 @@ select{cursor:pointer;flex:0 1 320px}
     }
 
     function renderChartColors() {
-        if (!myChart) return;
+        if (!window.myChart) return;
         const c = chartColors();
-        myChart.options.scales.y.grid.color = c.grid;
-        myChart.options.scales.y.ticks.color = c.tick;
-        myChart.options.scales.x.ticks.color = c.tick;
-        myChart.update();
+        window.myChart.options.scales.y.grid.color = c.grid;
+        window.myChart.options.scales.y.ticks.color = c.tick;
+        window.myChart.options.scales.x.ticks.color = c.tick;
+        window.myChart.update();
     }
 
     function renderChart(brackets) {
         lastBrackets = brackets;
         Chart.defaults.font.family = getComputedStyle(document.body).fontFamily;
         const ctx = document.getElementById('latencyChart').getContext('2d');
-        if (myChart) myChart.destroy();
+        if (window.myChart) window.myChart.destroy();
         const c = chartColors();
-        myChart = new Chart(ctx, {
+        window.myChart = new Chart(ctx, {
             type: 'bar',
             data: {
-                labels: ['< 50ms', '50-100ms', '100-200ms', '200-500ms', '> 500ms / N/A'],
+                labels: ['< 50ms', '50-100ms', '100-200ms', '200-500ms', '> 500ms', 'No latency'],
                 datasets: [{
-                    data: [brackets.l50, brackets.l100, brackets.l200, brackets.l500, brackets.gt500],
-                    backgroundColor: ['#05834e', '#3b63fb', '#e68619', '#d31510', '#909090'],
+                    data: [brackets.l50, brackets.l100, brackets.l200, brackets.l500, brackets.gt500, brackets.na],
+                    backgroundColor: ['#05834e', '#3b63fb', '#e68619', '#d31510', '#7a7a7a', '#c6c6c6'],
                     borderRadius: 4
                 }]
             },
@@ -504,9 +529,10 @@ select{cursor:pointer;flex:0 1 320px}
             name = "Parsed Node";
         }
 
-        // Country code from names like "🇸🇬 SG-001 VLESS 42ms"
+        // Country code from names like "🇸🇬 SG-001 VLESS 42ms".
+        // 2-letter ISO codes plus the synthetic "CDN" bucket ("☁️ CDN-001 ...").
         let countryCode = "";
-        const ccMatch = name.match(/\b([A-Z]{2})-\d+\b/);
+        const ccMatch = name.match(/\b(CDN|[A-Z]{2})-\d+\b/);
         if (ccMatch && ccMatch[1] !== 'XX') countryCode = ccMatch[1];
 
         // update.py writes "42ms" (no brackets); the old regex needed "[42 ms]".
@@ -571,6 +597,15 @@ select{cursor:pointer;flex:0 1 320px}
             const protoSpan = document.createElement('span');
             protoSpan.className = 'proto-tag';
             protoSpan.textContent = node.protocol;
+
+            // Show the bucket code (CDN / country) so nodes without an
+            // emoji flag are still identifiable at a glance.
+            if (node.countryCode) {
+                const ccSpan = document.createElement('span');
+                ccSpan.className = 'proto-tag';
+                ccSpan.textContent = node.countryCode;
+                infoDiv.appendChild(ccSpan);
+            }
 
             const nameSpan = document.createElement('span');
             nameSpan.className = 'node-name';
@@ -655,13 +690,14 @@ select{cursor:pointer;flex:0 1 320px}
             allParsedNodes = [];
             let lowestPing = null;
             const countriesSet = new Set();
-            const brackets = { l50: 0, l100: 0, l200: 0, l500: 0, gt500: 0 };
+            const brackets = { l50: 0, l100: 0, l200: 0, l500: 0, gt500: 0, na: 0 };
 
             lines.forEach((link) => {
                 const nodeObj = parseProxyNode(link);
                 allParsedNodes.push(nodeObj);
 
                 if (nodeObj.countryCode) countriesSet.add(nodeObj.countryCode);
+                else countriesSet.add('OTHER'); // nodes without a recognisable code
 
                 const p = nodeObj.pingVal;
                 if (p < 9999) {
@@ -672,7 +708,7 @@ select{cursor:pointer;flex:0 1 320px}
                     else if (p < 500) brackets.l500++;
                     else brackets.gt500++;
                 } else {
-                    brackets.gt500++;
+                    brackets.na++;
                 }
             });
 
@@ -708,7 +744,7 @@ select{cursor:pointer;flex:0 1 320px}
         const links = {
             hiddify: `hiddify://import/${mainUrl}#mysub`,
             v2rayng: `v2rayng://install-sub?url=${u}&name=mysub`,
-            shadowrocket: `shadowrocket://add/sub://${btoa(mainUrl)}?remark=mysub`
+            shadowrocket: `shadowrocket://add/sub://${btoa(unescape(encodeURIComponent(mainUrl)))}?remark=mysub`
         };
         window.location.href = links[app];
     }
