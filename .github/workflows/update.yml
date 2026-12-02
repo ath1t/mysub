@@ -83,11 +83,13 @@ jobs:
 
           rm -f geo.mmdb
 
+          # Deliberate word splitting: git wants one pathspec per word.
           FILES="sub nodes.txt country/ COUNTRIES.md top100.txt TOP100.md"
 
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
 
+          # shellcheck disable=SC2086
           git add -A $FILES
 
           if git diff --cached --quiet; then
@@ -110,6 +112,7 @@ jobs:
             # Move HEAD to remote tip, keep our regenerated files, re-commit only them
             git reset --soft "origin/${GITHUB_REF_NAME}"
             git reset -q
+            # shellcheck disable=SC2086
             git add -A $FILES
 
             if git diff --cached --quiet; then
