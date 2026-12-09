@@ -169,20 +169,20 @@ select{cursor:pointer;flex:0 1 320px}
 .badge.slow{background:var(--negative);color:#fff}
 .empty{text-align:center;color:var(--text-muted);padding:var(--s-400) var(--s-300);font-size:16px}
 
-/* Footer */
-.foot{background:var(--layer);padding:var(--s-400) var(--s-300) var(--s-500);font-size:14px;color:var(--text-muted);margin-top:var(--s-300)}
+/* Footer (extra bottom padding so the permanent floating ad never covers its text) */
+.foot{background:var(--layer);padding:var(--s-400) var(--s-300) calc(var(--s-500) + 72px);font-size:14px;color:var(--text-muted);margin-top:var(--s-300)}
 .foot-inner{max-width:960px;margin:0 auto}
 .foot p+p{margin-top:var(--s-100)}
 .foot-links{margin-top:var(--s-300);padding-top:var(--s-200);border-top:1px solid var(--line);display:flex;flex-wrap:wrap;gap:var(--s-300)}
 .foot a{color:var(--text-muted);font-weight:500}
 
-/* Floating ad */
+/* Floating ad (permanent, no close button) */
 .float-ad{
   position:fixed;right:var(--s-300);
   bottom:calc(var(--s-300) + env(safe-area-inset-bottom,0px));
   z-index:30;max-width:min(340px,calc(100vw - 32px));
   display:flex;align-items:center;gap:var(--s-200);
-  padding:var(--s-200) var(--s-200) var(--s-200) var(--s-300);
+  padding:var(--s-200) var(--s-300);
   background:var(--primary);color:var(--on-primary);
   border-radius:var(--r-xl);box-shadow:var(--shadow);
   font-size:14px;line-height:1.4;
@@ -190,12 +190,6 @@ select{cursor:pointer;flex:0 1 320px}
 .float-ad a{color:inherit;display:block}
 .float-ad a:hover{text-decoration:none}
 .float-ad b{text-decoration:underline;text-underline-offset:2px}
-.float-ad-x{
-  flex-shrink:0;width:28px;height:28px;border:none;border-radius:50%;
-  background:rgba(128,128,128,.3);color:inherit;
-  font:700 16px/1 var(--font);cursor:pointer;
-}
-.float-ad-x:hover{background:rgba(128,128,128,.5)}
 
 @media (max-width:600px){
   .hero h1{font-size:28px}
@@ -350,7 +344,6 @@ select{cursor:pointer;flex:0 1 320px}
     <a href="https://t.me/TFE1BOT" target="_blank" rel="noopener noreferrer">
         If you want to buy Cloud Storage, contact me <b>@TFE1BOT</b>
     </a>
-    <button class="float-ad-x" type="button" aria-label="Close ad" onclick="closeAd()">×</button>
 </aside>
 
 <script>
@@ -382,20 +375,6 @@ select{cursor:pointer;flex:0 1 320px}
     window.myChart = null;
     var myChart = null;
     let isMyanmarBestActive = false;
-
-    /* ---------- Floating ad ---------- */
-    (function () {
-        try {
-            if (sessionStorage.getItem('mysub-ad-closed')) {
-                document.getElementById('floatAd').style.display = 'none';
-            }
-        } catch (e) {}
-    })();
-
-    function closeAd() {
-        document.getElementById('floatAd').style.display = 'none';
-        try { sessionStorage.setItem('mysub-ad-closed', '1'); } catch (e) {}
-    }
 
     /* ---------- Light / Dark ---------- */
     const THEME_KEY = 'mysub-theme';
