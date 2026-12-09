@@ -58,9 +58,35 @@ a:hover{text-decoration:underline}
 /* App frame header */
 .gnav{position:sticky;top:0;z-index:20;height:56px;background:var(--bg);border-bottom:1px solid var(--line)}
 .gnav-inner{max-width:960px;height:100%;margin:0 auto;padding:0 var(--s-300);display:flex;align-items:center;justify-content:space-between}
-.gnav-brand{display:flex;align-items:center;gap:var(--s-100);font-size:18px;font-weight:800;color:var(--text)}
+.gnav-brand{display:flex;align-items:center;gap:var(--s-100);font-size:18px;font-weight:800;color:var(--text);-webkit-tap-highlight-color:transparent}
 .gnav-brand:hover{text-decoration:none}
-.gnav-brand::before{content:"";width:24px;height:24px;border-radius:var(--r-m);background:var(--accent)}
+
+/* Interactive logo: three linked nodes */
+.logo{width:28px;height:28px;flex-shrink:0;overflow:visible;transition:transform .35s cubic-bezier(.34,1.56,.64,1)}
+.logo-bg{fill:var(--accent);transition:fill .2s}
+.logo-link{fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:40;stroke-dashoffset:0}
+.logo-node{fill:#fff;transform-box:fill-box;transform-origin:center}
+.gnav-brand:focus-visible{outline-offset:4px;border-radius:var(--r-m)}
+.gnav-brand:active .logo{transform:scale(.9)}
+.logo.spin{animation:logoSpin .6s cubic-bezier(.34,1.56,.64,1)}
+.logo.live .logo-link{animation:logoDraw .6s ease}
+.logo.live .logo-node{animation:logoPulse .9s ease-in-out infinite}
+.logo.live .n2{animation-delay:.15s}
+.logo.live .n3{animation-delay:.3s}
+.gnav-brand:focus-visible .logo{transform:rotate(-8deg) scale(1.12)}
+.gnav-brand:focus-visible .logo-bg{fill:var(--accent-hover)}
+@media (hover:hover){
+  .gnav-brand:hover .logo{transform:rotate(-8deg) scale(1.12)}
+  .gnav-brand:hover .logo-bg{fill:var(--accent-hover)}
+  .gnav-brand:hover .logo-link{animation:logoDraw .6s ease}
+  .gnav-brand:hover .logo-node{animation:logoPulse .9s ease-in-out infinite}
+  .gnav-brand:hover .n2{animation-delay:.15s}
+  .gnav-brand:hover .n3{animation-delay:.3s}
+}
+@keyframes logoDraw{from{stroke-dashoffset:40}to{stroke-dashoffset:0}}
+@keyframes logoPulse{50%{transform:scale(1.35)}}
+@keyframes logoSpin{to{transform:rotate(360deg)}}
+
 .gnav-right{display:flex;align-items:center;gap:var(--s-300);font-size:14px}
 .gnav-right a{color:var(--text);font-weight:700}
 
@@ -204,6 +230,9 @@ select{cursor:pointer;flex:0 1 320px}
   .ico-copy .back,.ico-copy .front{transition:none}
   .btn:hover .ico-arrow{animation:none}
   .ico-check path{animation:none;stroke-dashoffset:0}
+  .logo,.logo-bg{transition:none}
+  .logo.spin,.logo.live .logo-link,.logo.live .logo-node,
+  .gnav-brand:hover .logo-link,.gnav-brand:hover .logo-node{animation:none}
 }
 
 </style>
@@ -212,7 +241,16 @@ select{cursor:pointer;flex:0 1 320px}
 
 <nav class="gnav">
     <div class="gnav-inner">
-        <a class="gnav-brand" href="#top">MySub</a>
+        <a class="gnav-brand" href="#top" aria-label="MySub home">
+            <svg class="logo" id="siteLogo" viewBox="0 0 32 32" aria-hidden="true" focusable="false">
+                <rect class="logo-bg" width="32" height="32" rx="8"/>
+                <path class="logo-link" d="M9 21 16 10l7 11"/>
+                <circle class="logo-node n1" cx="9" cy="21" r="3"/>
+                <circle class="logo-node n2" cx="16" cy="10" r="3"/>
+                <circle class="logo-node n3" cx="23" cy="21" r="3"/>
+            </svg>
+            <span>MySub</span>
+        </a>
         <div class="gnav-right">
             <div class="seg" role="radiogroup" aria-label="Theme">
                 <button class="seg-btn" role="radio" data-mode="light" aria-checked="false">Light</button>
@@ -349,6 +387,34 @@ select{cursor:pointer;flex:0 1 320px}
 <script>
     // Raw GitHub caches ~5 min (jsDelivr @main caches up to 12 h).
     const BASE = 'https://raw.githubusercontent.com/ath1t/mysub/main/';
+
+    /* ---------- Interactive logo ---------- */
+    (function () {
+        const brand = document.querySelector('.gnav-brand');
+        const logo = document.getElementById('siteLogo');
+        if (!brand || !logo) return;
+        const reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
+        let liveTimer = null;
+
+        // Click / tap: spin once and smooth-scroll to the top.
+        brand.addEventListener('click', (e) => {
+            e.preventDefault();
+            logo.classList.remove('spin');
+            void logo.getBoundingClientRect(); // restart the animation
+            logo.classList.add('spin');
+            window.scrollTo({ top: 0, behavior: reduce.matches ? 'auto' : 'smooth' });
+        });
+        logo.addEventListener('animationend', (e) => {
+            if (e.animationName === 'logoSpin') logo.classList.remove('spin');
+        });
+
+        // Touch devices have no hover: play the pulse for ~1.5 s on tap.
+        brand.addEventListener('touchstart', () => {
+            logo.classList.add('live');
+            clearTimeout(liveTimer);
+            liveTimer = setTimeout(() => logo.classList.remove('live'), 1500);
+        }, { passive: true });
+    })();
 
     /* ---------- Animated button icons ---------- */
     const ICONS = {
