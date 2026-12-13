@@ -758,14 +758,10 @@ def main():
         # hop to the nearest PoP. Bucket them together instead of letting
         # them pose as a fast node in a real country.
         if is_cdn_link(link):
-            cc, name = CDN_CC, CDN_NAME
             cdn_count += 1
-            # The index reads country_names, which was only filled on the
-            # geo branch, so the CDN row rendered as "Unknown (CDN)".
-            country_names[cc] = name
-        else:
-            cc, name = country_of(geo, ip)
-            country_names[cc] = name
+            continue
+        cc, name = country_of(geo, ip)
+        country_names[cc] = name
 
         by_cc[cc].append({
             "link": link,
@@ -780,7 +776,7 @@ def main():
     print(f"Duplicate endpoints : {duplicates}")
     print(f"TCP latency tested  : {measured}")
     print(f"UDP nodes           : {udp_count}")
-    print(f"CDN-fronted nodes   : {cdn_count}")
+    print(f"CDN servers removed : {cdn_count}")
     print(f"Countries detected  : {len(by_cc) - (1 if CDN_CC in by_cc else 0)}")
 
     if healthy == 0:
