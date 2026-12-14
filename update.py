@@ -389,17 +389,22 @@ CLOUDFLARE_NETS = [
 
 # Generic CDN-ish hostname suffixes, used only when a hostname does not
 # resolve (so an IP check is impossible).
+FASTLY_NETS = ["151.101.0.0/16", "199.232.0.0/16", "23.235.32.0/20", "43.249.72.0/22", "103.244.50.0/24", "103.245.222.0/23", "103.245.224.0/24", "104.156.80.0/20", "140.248.64.0/18", "140.248.128.0/17", "146.75.0.0/16", "157.52.64.0/18", "167.82.0.0/17", "167.82.128.0/20", "167.82.160.0/20", "167.82.224.0/20", "172.111.64.0/18", "185.31.16.0/22", "203.57.145.0/24"]
 CDN_HOST_HINTS = (
     ".cloudflare.com", ".cloudflare.net", ".cf-ipfs.com",
     ".cdn.cloudflare.net", ".workers.dev",
+    ".fastly.net", ".fastlylb.net", ".global.fastly.net",
+    ".akamai.net", ".akamaiedge.net", ".akamaized.net", ".edgekey.net", ".edgesuite.net",
+    ".cloudfront.net",
 )
+CDN_TEXT_HINTS = ("fastly", "akamai", "cloudfront")
 
 DETECT_CDN = os.getenv("DETECT_CDN", "1") == "1"
 
 
 def _cdn_nets():
     nets = []
-    for cidr in CLOUDFLARE_NETS:
+    for cidr in CLOUDFLARE_NETS + FASTLY_NETS:
         try:
             nets.append(ipaddress.ip_network(cidr, strict=False))
         except ValueError:
@@ -442,6 +447,9 @@ def is_cdn_link(link):
 
     if not DETECT_CDN:
         return False
+    lowered_link = link.lower()
+    if any(hint in lowered_link for hint in CDN_TEXT_HINTS):
+        return True
 
     endpoint = host_port(link)
 
