@@ -307,6 +307,10 @@ select{cursor:pointer;flex:0 1 320px}
                 <button class="btn btn-sm" data-icon="arrow" onclick="importTo('hiddify')">Hiddify</button>
                 <button class="btn btn-sm" data-icon="arrow" onclick="importTo('v2rayng')">v2rayNG</button>
                 <button class="btn btn-sm" data-icon="arrow" onclick="importTo('shadowrocket')">Shadowrocket</button>
+                <button class="btn btn-sm" data-icon="arrow" onclick="importTo('clash')">Clash</button>
+                <button class="btn btn-sm" data-icon="arrow" onclick="importTo('singbox')">sing-box</button>
+                <button class="btn btn-sm" data-icon="arrow" onclick="importTo('streisand')">Streisand</button>
+                <button class="btn btn-sm" data-icon="arrow" onclick="importTo('v2box')">V2Box</button>
             </div>
         </div>
     </section>
@@ -922,7 +926,11 @@ select{cursor:pointer;flex:0 1 320px}
         const links = {
             hiddify: `hiddify://import/${mainUrl}#mysub`,
             v2rayng: `v2rayng://install-sub?url=${u}&name=mysub`,
-            shadowrocket: `shadowrocket://add/sub://${btoa(unescape(encodeURIComponent(mainUrl)))}?remark=mysub`
+            shadowrocket: `shadowrocket://add/sub://${btoa(unescape(encodeURIComponent(mainUrl)))}?remark=mysub`,
+            clash: `clash://install-config?url=${encodeURIComponent(BASE+'clash.yaml')}&name=mysub`,
+            singbox: `sing-box://import-remote-profile?url=${encodeURIComponent(BASE+'singbox.json')}#mysub`,
+            streisand: `streisand://import/${mainUrl}#mysub`,
+            v2box: `v2box://install-sub?url=${u}&name=mysub`
         };
         window.location.href = links[app];
     }
