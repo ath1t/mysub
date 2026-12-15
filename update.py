@@ -1461,6 +1461,7 @@ def main():
         # Dedupe on (protocol, host, port). A missing host falls back to
         # the raw link so unparseable rows cannot skip dedupe.
         key = dedupe_key(link)
+        proto = key[0]
 
         if key in seen_endpoints:
             duplicates += 1

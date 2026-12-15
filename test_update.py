@@ -185,6 +185,52 @@ def test_cdn_hint_matches_hostname_not_sni():
     assert update._detect_cdn_host("fastly.example.net") is True
 
 
+def test_main_publishes_without_network(tmp_path, monkeypatch):
+    """Run main() on the published nodes with probes and GeoIP stubbed.
+
+    A missing `proto` in the results loop used to raise UnboundLocalError
+    before any output was written. This must complete and publish files.
+    """
+
+    repo = os.path.dirname(os.path.abspath(update.__file__))
+    body = open(os.path.join(repo, "nodes.txt"), encoding="utf-8").read()
+    monkeypatch.chdir(tmp_path)
+    (tmp_path / "sources.txt").write_text(
+        "https://example.test/nodes.txt\n", encoding="utf-8"
+    )
+    codes = ["US", "DE", "GB", "JP", "SG", "NL", "FR", "CA"]
+
+    class Geo:
+        def get(self, ip):
+            octet = int(str(ip).rsplit(".", 1)[-1])
+            code = codes[octet % len(codes)]
+            return {"country_code": code, "country": code}
+
+        def close(self):
+            return None
+
+    monkeypatch.setattr(update, "load_geo", lambda: Geo())
+    monkeypatch.setattr(update, "fetch", lambda url: (body, 200, None))
+    monkeypatch.setattr(update, "is_cdn_link", lambda link: False)
+
+    def fake_test(nodes):
+        return [
+            (True, f"203.0.113.{index % 200}", 30.0 + (index % 40), None)
+            for index, _node in enumerate(nodes)
+        ]
+
+    monkeypatch.setattr(update, "test_nodes", fake_test)
+    update.main()
+
+    for name in ("base64.txt", "sub.txt", "all.txt"):
+        path = tmp_path / "sub" / name
+        assert path.is_file() and path.stat().st_size > 0, name
+
+    country_files = list((tmp_path / "country").glob("[A-Z][A-Z].txt"))
+    assert country_files
+    assert all(path.stat().st_size > 0 for path in country_files)
+
+
 def test_advertised_subscription_files_exist():
     root = os.path.dirname(os.path.abspath(update.__file__))
     html = open(os.path.join(root, "index.html"), encoding="utf-8").read()
