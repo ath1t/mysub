@@ -112,6 +112,7 @@ def b64e(value):
 # ============================================================
 
 def fetch(url):
+    if not url.startswith("https://"): return "",0,"https only"
     """Returns: content, HTTP status, error"""
 
     try:
@@ -124,7 +125,7 @@ def fetch(url):
             request, timeout=SOURCE_TIMEOUT
         ) as response:
 
-            content = response.read().decode("utf-8", "ignore").strip()
+            content = response.read(10*1024*1024).decode("utf-8", "ignore").strip()
             return content, response.status, None
 
     except urllib.error.HTTPError as error:
@@ -334,6 +335,8 @@ def probe(link):
             continue
 
         if ip in seen_ips:
+            continue
+        if not ipaddress.ip_address(ip).is_global:
             continue
 
         seen_ips.add(ip)
@@ -626,7 +629,7 @@ def parse_node(link):
         u=urlparse(link); q={k:v[0] for k,v in parse_qs(u.query).items()}
         name=unquote(u.fragment) or f"{u.scheme}-{u.hostname}"
         base={"name":name,"server":u.hostname,"port":u.port}
-        if u.scheme=="vless": return {**base,"type":"vless","uuid":u.username,"tls":q.get("security") in ("tls","reality"),"servername":q.get("sni",""),"network":q.get("type","tcp")}
+        if u.scheme=="vless": return {**base,"type":"vless","uuid":u.username,"tls":q.get("security") in ("tls","reality"),"servername":q.get("sni",""),"network":q.get("type","tcp"),"flow":q.get("flow",""),"reality-opts":{"public-key":q.get("pbk",""),"short-id":q.get("sid","")},"ws-opts":{"path":q.get("path","/"),"headers":{"Host":q.get("host","")}}}
         if u.scheme=="trojan": return {**base,"type":"trojan","password":u.username,"sni":q.get("sni","")}
         if u.scheme=="ss":
             import base64
@@ -656,6 +659,7 @@ def write_clash_singbox(links):
         if n["type"] in ("vless","vmess"): o["uuid"]=n["uuid"]
         if n["type"] in ("trojan","ss"): o["password"]=n["password"]
         if n["type"]=="ss": o["method"]=n["cipher"]
+        if n.get("tls"): o["tls"]={"enabled":True,"server_name":n.get("servername","")}
         out.append(o)
     cfg={"outbounds":[{"type":"urltest","tag":"AUTO","outbounds":names,"url":"https://www.gstatic.com/generate_204","interval":"5m"}]+out+[{"type":"direct","tag":"direct"}],"route":{"final":"AUTO"}}
     write_file("singbox.json",_j.dumps(cfg,ensure_ascii=False,indent=1))
@@ -970,6 +974,8 @@ def main():
         if os.path.isfile(filepath):
             os.remove(filepath)
 
+    if len(all_nodes) < 100:
+        print("Publish guard: too few nodes, preserving previous outputs"); sys.exit(1)
     write_file("nodes.txt", "\n".join(all_nodes) + "\n")
     write_subscription("sub", all_nodes)
 
