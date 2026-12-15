@@ -53,7 +53,7 @@ jobs:
             --retry-delay 3 \
             --retry-max-time 120 \
             -o geo.mmdb \
-            https://github.com/P3TERX/GeoLite.mmdb/releases/latest/download/GeoLite2-Country.mmdb
+            https://ipinfo.zip/download/country.mmdb
 
           # Sanity check: a real GeoLite2-Country DB is several MB
           size=$(stat -c%s geo.mmdb)
@@ -84,7 +84,7 @@ jobs:
           rm -f geo.mmdb
 
           # Deliberate word splitting: git wants one pathspec per word.
-          FILES="sub nodes.txt country/ COUNTRIES.md top100.txt TOP100.md"
+          FILES="sub nodes.txt country/ COUNTRIES.md top100.txt TOP100.md clash.yaml singbox.json"
 
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
