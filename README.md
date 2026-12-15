@@ -6,7 +6,7 @@
 
 Public proxy node subscriptions, automatically updated every 6 hours with TCP latency tests.
 
-**Myanmar-first:** built for Myanmar users — the [Web UI](https://ath1t-mysub.vercel.app) has a “Myanmar best” shortcut (Singapore nodes picked for Myanmar users) plus a Top 100 fastest list, ready to paste into Hiddify, v2rayNG, or Shadowrocket.
+**Myanmar-first:** built for Myanmar users — the [Web UI](https://ath1t-mysub.vercel.app) has a “Myanmar nearby (SG)” shortcut (Singapore nodes picked for Myanmar users) plus a Top 100 list, ready to paste into Hiddify, v2rayNG, or Shadowrocket.
 
 [![Auto Update](https://img.shields.io/badge/Auto%20Update-Every%206%20Hours-brightgreen?style=flat-square&logo=github)](https://github.com/ath1t/mysub/actions)
 [![Web UI](https://img.shields.io/badge/Web%20UI-Vercel-blue?style=flat-square&logo=vercel)](https://ath1t-mysub.vercel.app)
@@ -27,8 +27,10 @@ https://ath1t-mysub.vercel.app
 | Category | URL |
 | :--- | :--- |
 | Top 100 Fastest Nodes (Base64) | https://raw.githubusercontent.com/ath1t/mysub/main/top100.txt |
-| All Nodes (Base64) | https://raw.githubusercontent.com/ath1t/mysub/main/sub |
+| All Nodes (Base64) | https://raw.githubusercontent.com/ath1t/mysub/main/sub/base64.txt |
 | All Nodes (plain text) | https://raw.githubusercontent.com/ath1t/mysub/main/nodes.txt |
+| Clash | https://raw.githubusercontent.com/ath1t/mysub/main/clash.yaml |
+| sing-box | https://raw.githubusercontent.com/ath1t/mysub/main/singbox.json |
 | Countries | [COUNTRIES.md](COUNTRIES.md) |
 | Latency Ranking | [TOP100.md](TOP100.md) |
 
@@ -38,10 +40,25 @@ Paste Base64 links into your client subscription settings.
 Updates are scheduled every 6 hours, but GitHub scheduled workflows can be delayed or dropped, and a run with no output changes creates no commit. Check the latest commit time before assuming nodes are fresh.
 
 ## Latency
-Latency is TCP connection time measured from GitHub Actions servers, not your device/ISP and not ICMP ping. UDP nodes are excluded from TCP testing. Test in your own client.
+Latency is TCP connection time measured from GitHub Actions servers, not your device/ISP and not ICMP ping. A few milliseconds next to a far-away country means the address is near that runner, not the speed you would see from home. UDP nodes are excluded from TCP testing. Test in your own client.
 
 ## Security
 Use at your own risk. Nodes are third-party operated and may log traffic; avoid sensitive data. Availability and geolocation are not guaranteed. Comply with local laws.
 
 ## Sources
-Public GitHub repositories/community feeds. IP geolocation: MaxMind GeoLite2 via P3TERX mirror. This repo does not operate the listed servers.
+Public GitHub repositories/community feeds. The URLs in `sources.txt` track each project's branch so the scheduled update can pick up new nodes. Pinning them to a commit would freeze the feed. IP geolocation: the ipinfo country database downloaded from `https://ipinfo.zip/download/country.mmdb`. This repo does not operate the listed servers.
+
+## Local development
+
+Python 3.12. From the repository root:
+
+```bash
+python -m pip install -r requirements.txt pytest==8.3.5 PyYAML==6.0.2
+python -m py_compile update.py
+pytest -q
+python -m http.server 8000
+```
+
+Open `http://127.0.0.1:8000/`. The page still loads subscription data from the published GitHub files.
+
+`python update.py` fetches the public sources, probes every node, and needs `geo.mmdb` (the workflow downloads it). `python update.py --emit-local` only rewrites `clash.yaml`, `singbox.json`, and `sub/` from the files already in the repo.
