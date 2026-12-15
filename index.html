@@ -311,15 +311,18 @@ select{cursor:pointer;flex:0 1 320px}
         </div>
     </section>
 
-    <section class="tile" id="countries">
+    <section class="tile">
         <h2>Clash / sing-box</h2>
         <p class="lede">Top100 in Clash YAML and sing-box JSON, auto-updated like other subscriptions.</p>
         <div class="tile-body">
             <div class="sub-box"><input type="text" id="clashUrl" class="sub-input" readonly aria-label="Clash subscription link"><button class="btn btn-sm" data-icon="copy" onclick="copyText('clashUrl', this)">Copy</button></div>
             <div class="sub-box"><input type="text" id="singboxUrl" class="sub-input" readonly aria-label="sing-box subscription link"><button class="btn btn-sm" data-icon="copy" onclick="copyText('singboxUrl', this)">Copy</button></div>
         </div>
+    </section>
+
+    <section class="tile" id="countries">
         <h2>Country subscriptions</h2>
-        <p class="lede">Pick a country, or use the Myanmar shortcut for Singapore and Thailand.</p>
+        <p class="lede">Pick a country, or use the Myanmar nearby shortcut.</p>
         <div class="tile-body">
             <div class="filter-row">
                 <select id="countrySelect" onchange="onCountryChange()" aria-label="Country">
@@ -333,9 +336,6 @@ select{cursor:pointer;flex:0 1 320px}
             <div class="sub-box">
                 <input type="text" id="countrySubUrl" class="sub-input" readonly placeholder="Select a country above" aria-label="Country subscription link">
                 <button class="btn btn-sm" data-icon="copy" onclick="copyText('countrySubUrl', this)">Copy</button>
-            </div>
-            <div class="filter-note" id="myanmarBestNote">
-                Subscription URL is Singapore (SG.txt). Select TH from dropdown for Thailand-only link.
             </div>
         </div>
     </section>
