@@ -630,6 +630,8 @@ def parse_node(link):
         name=unquote(u.fragment) or f"{u.scheme}-{u.hostname}"
         base={"name":name,"server":u.hostname,"port":u.port}
         if u.scheme=="vless": return {**base,"type":"vless","uuid":u.username,"tls":q.get("security") in ("tls","reality"),"servername":q.get("sni",""),"network":q.get("type","tcp"),"flow":q.get("flow",""),"reality-opts":{"public-key":q.get("pbk",""),"short-id":q.get("sid","")},"ws-opts":{"path":q.get("path","/"),"headers":{"Host":q.get("host","")}}}
+        if u.scheme in ("hysteria2","hy2"): return {**base,"type":"hysteria2","password":u.username,"sni":q.get("sni","")}
+        if u.scheme=="tuic": return {**base,"type":"tuic","uuid":u.username,"password":u.password or "","sni":q.get("sni","")}
         if u.scheme=="trojan": return {**base,"type":"trojan","password":u.username,"sni":q.get("sni","")}
         if u.scheme=="ss":
             import base64
