@@ -11,12 +11,12 @@ Pipeline:
 4. Deduplicate nodes.
 5. Resolve DNS and test TCP connectivity.
 6. Measure TCP connection latency.
-7. Detect server country using MaxMind GeoIP.
+7. Detect server country using the ipinfo country database.
 8. Generate country-specific subscriptions.
 9. Rank the fastest 100 TCP nodes.
 
 Outputs:
-    sub                 All nodes (Base64)
+    sub/base64.txt      All nodes (Base64)
     nodes.txt           All nodes (plain text)
     top100.txt          Fastest 100 TCP nodes (Base64)
     TOP100.md           Latency ranking report
@@ -28,6 +28,8 @@ import base64
 import ipaddress
 import json
 import os
+import re
+import shutil
 import socket
 import statistics
 import sys
@@ -38,7 +40,7 @@ import urllib.request
 
 from collections import defaultdict
 from concurrent.futures import ThreadPoolExecutor
-from urllib.parse import quote, urlsplit
+from urllib.parse import parse_qs, quote, unquote, urlparse, urlsplit
 
 
 # ============================================================
@@ -236,6 +238,18 @@ def host_port(link):
     return None
 
 
+def dedupe_key(link):
+    """Identity of a node: protocol plus host and port, ignoring the label."""
+
+    proto = link.split("://", 1)[0].lower()
+    endpoint = host_port(link)
+
+    if endpoint:
+        return (proto, str(endpoint[0]).lower(), endpoint[1])
+
+    return (proto, link.split("#", 1)[0].strip().lower(), "")
+
+
 # ============================================================
 # DNS + LATENCY AND HEALTH CHECK
 # ============================================================
@@ -373,7 +387,9 @@ def probe(link):
 # exit. Those nodes are still usable, but they must not be presented
 # as "US 6ms" — that is a measurement artefact.
 #
-# They are grouped under a synthetic "CDN" bucket instead.
+# They are left out of country files and the latency ranking. Putting an
+# edge in the country GeoIP reports would make a nearby hop look like a
+# few-millisecond node in that country.
 
 CDN_CC = "CDN"
 CDN_NAME = "CDN-fronted (edge IP)"
@@ -400,7 +416,9 @@ CDN_HOST_HINTS = (
     ".akamai.net", ".akamaiedge.net", ".akamaized.net", ".edgekey.net", ".edgesuite.net",
     ".cloudfront.net",
 )
-CDN_TEXT_HINTS = ("fastly", "akamai", "cloudfront")
+# Matched against hostname labels only. A Reality SNI such as
+# www.cloudflare.com is camouflage, not proof the server is a CDN edge.
+CDN_TEXT_HINTS = ("cloudflare", "fastly", "akamai", "cloudfront")
 
 DETECT_CDN = os.getenv("DETECT_CDN", "1") == "1"
 
@@ -450,9 +468,6 @@ def is_cdn_link(link):
 
     if not DETECT_CDN:
         return False
-    lowered_link = link.lower()
-    if any(hint in lowered_link for hint in CDN_TEXT_HINTS):
-        return True
 
     endpoint = host_port(link)
 
@@ -485,6 +500,10 @@ def _detect_cdn_host(host):
     """Uncached hostname check. Kept separate so is_cdn_link stays cheap."""
 
     if any(host.endswith(hint) for hint in CDN_HOST_HINTS):
+        return True
+
+    labels = host.split(".")
+    if any(hint in label for label in labels for hint in CDN_TEXT_HINTS):
         return True
 
     try:
@@ -554,13 +573,30 @@ def country_of(geo, ip):
         if not record:
             return "XX", "Unknown"
 
-        raw = record.get("country") or record.get("registered_country") or {}
-        if isinstance(raw, str):
-            return raw, raw
-        country = raw
+        # ipinfo stores the display name in "country" and the ISO code in
+        # "country_code" (8.8.8.8 is US / "United States"). MaxMind stores
+        # a country object with iso_code. Using the display name as the
+        # code skipped every country file and failed the publisher.
+        code = record.get("country_code")
+        name = record.get("country") if isinstance(record.get("country"), str) else None
 
-        code = country.get("iso_code") or record.get("country_code") or record.get("country") if isinstance(record.get("country"),str) else country.get("iso_code", "XX")
-        name = country.get("names", {}).get("en", "Unknown")
+        raw = record.get("country")
+        if isinstance(raw, dict):
+            code = code or raw.get("iso_code")
+            name = name or (raw.get("names") or {}).get("en")
+        elif not isinstance(raw, str):
+            registered = record.get("registered_country")
+            if isinstance(registered, dict):
+                code = code or registered.get("iso_code")
+                name = name or (registered.get("names") or {}).get("en")
+
+        if not isinstance(code, str) or not re.fullmatch(r"[A-Za-z]{2}", code):
+            code = "XX"
+        else:
+            code = code.upper()
+
+        if not isinstance(name, str) or not name.strip():
+            name = "Unknown"
 
         return code, name
 
@@ -623,77 +659,668 @@ def write_subscription(path, nodes):
 
 
 
-# Clash / sing-box emitters (skip unconvertible)
-def parse_node(link):
-    from urllib.parse import urlparse, parse_qs, unquote
+def _is_ip(value):
+
     try:
-        u=urlparse(link); q={k:v[0] for k,v in parse_qs(u.query).items()}
-        name=unquote(u.fragment) or f"{u.scheme}-{u.hostname}"
-        base={"name":name,"server":u.hostname,"port":u.port}
-        if u.scheme=="vless": return {**base,"type":"vless","uuid":u.username,"tls":q.get("security") in ("tls","reality"),"servername":q.get("sni",""),"network":q.get("type","tcp"),"flow":q.get("flow",""),"reality-opts":{"public-key":q.get("pbk",""),"short-id":q.get("sid","")},"ws-opts":{"path":q.get("path","/"),"headers":{"Host":q.get("host","")}}}
-        if u.scheme in ("hysteria2","hy2"): return {**base,"type":"hysteria2","password":u.username,"sni":q.get("sni","")}
-        if u.scheme=="tuic": return {**base,"type":"tuic","uuid":u.username,"password":u.password or "","sni":q.get("sni","")}
-        if u.scheme=="trojan": return {**base,"type":"trojan","password":u.username,"sni":q.get("sni","")}
-        if u.scheme=="ss":
-            import base64
-            cred=base64.urlsafe_b64decode(u.username+"==").decode(); method,pw=cred.split(":",1)
-            return {**base,"type":"ss","cipher":method,"password":pw}
-        if u.scheme=="vmess":
-            import base64,json as _j; d=_j.loads(base64.b64decode(link[8:]+"=="))
-            return {"name":d.get("ps","vmess"),"server":d["add"],"port":int(d["port"]),"type":"vmess","uuid":d["id"],"alterId":int(d.get("aid",0)),"cipher":"auto","tls":d.get("tls")=="tls","servername":d.get("sni",""),"network":d.get("net","tcp")}
-    except Exception: return None
+        ipaddress.ip_address(str(value).strip("[]"))
+        return True
+    except ValueError:
+        return False
+
+
+def _hostname(value):
+
+    if not isinstance(value, str):
+        return ""
+
+    value = value.strip()
+
+    if not value or value.startswith("/") or any(mark in value for mark in "/, \n\r"):
+        return ""
+
+    return value
+
+
+def _server_name(*candidates):
+
+    for candidate in candidates:
+        name = _hostname(candidate)
+
+        if name and not _is_ip(name):
+            return name
+
+    return ""
+
+
+def _query_map(query):
+
+    return {
+        key: values[0]
+        for key, values in parse_qs(query, keep_blank_values=True).items()
+        if values
+    }
+
+
+def _transport_fields(query):
+
+    network = (query.get("type") or "tcp").lower()
+
+    if network in ("raw", "none", ""):
+        network = "tcp"
+
+    return {
+        "network": network,
+        "path": unquote(query.get("path") or "/") or "/",
+        "host": query.get("host") or "",
+        "service_name": query.get("serviceName") or query.get("service_name") or "",
+        "mode": query.get("mode") or "",
+        "flow": query.get("flow") or "",
+        "fp": query.get("fp") or "",
+        "sni": query.get("sni") or query.get("peer") or "",
+        "security": (query.get("security") or "").lower(),
+        "pbk": query.get("pbk") or "",
+        "sid": query.get("sid") or "",
+    }
+
+
+def _parse_ss(link):
+
+    body, _, fragment = link.partition("#")
+    body = body[5:]
+
+    if "?" in body:
+        body = body.split("?", 1)[0]
+
+    name = unquote(fragment) if fragment else ""
+
+    try:
+        if "@" not in body:
+            decoded = b64d(unquote(body))
+
+            if "@" not in decoded:
+                return None
+
+            cred, endpoint = decoded.rsplit("@", 1)
+            method, password = cred.split(":", 1)
+        else:
+            userinfo, endpoint = body.rsplit("@", 1)
+            userinfo = unquote(userinfo)
+
+            if ":" in userinfo:
+                method, password = userinfo.split(":", 1)
+            else:
+                method, password = b64d(userinfo).split(":", 1)
+
+        endpoint = endpoint.strip()
+
+        if endpoint.startswith("["):
+            host, port_text = endpoint[1:].split("]:", 1)
+        else:
+            host, port_text = endpoint.rsplit(":", 1)
+
+        port = int(port_text)
+
+        if not method or not password or not host or port <= 0:
+            return None
+
+        return {
+            "name": name or f"ss-{host}",
+            "server": host,
+            "port": port,
+            "type": "ss",
+            "cipher": method,
+            "password": password,
+            "tls": False,
+            "servername": "",
+            "network": "tcp",
+        }
+
+    except Exception:
+        return None
+
+
+def parse_node(link):
+
+    try:
+        if link.startswith("ss://"):
+            return _parse_ss(link)
+
+        if link.startswith("vmess://"):
+            data = json.loads(b64d(link.split("#", 1)[0][8:]))
+            network = (data.get("net") or "tcp").lower()
+
+            if network in ("raw", "none", ""):
+                network = "tcp"
+
+            server = str(data.get("add") or "")
+            port = int(data.get("port") or 0)
+
+            if not server or port <= 0:
+                return None
+
+            host = data.get("host") or ""
+            sni = data.get("sni") or ""
+
+            return {
+                "name": data.get("ps") or "vmess",
+                "server": server,
+                "port": port,
+                "type": "vmess",
+                "uuid": data.get("id") or "",
+                "alterId": int(data.get("aid") or 0),
+                "cipher": "auto",
+                "tls": str(data.get("tls") or "").lower() == "tls",
+                "network": network,
+                "path": data.get("path") or "/",
+                "host": host,
+                "service_name": (data.get("path") or "") if network == "grpc" else "",
+                "mode": "",
+                "flow": "",
+                "fp": data.get("fp") or "",
+                "servername": _server_name(sni, host, server),
+            }
+
+        parsed = urlparse(link)
+
+        if parsed.scheme not in ("vless", "trojan", "tuic", "hysteria2", "hy2"):
+            return None
+
+        if not parsed.hostname or not parsed.port:
+            return None
+
+        fields = _transport_fields(_query_map(parsed.query))
+        node = {
+            "name": unquote(parsed.fragment) or f"{parsed.scheme}-{parsed.hostname}",
+            "server": parsed.hostname,
+            "port": parsed.port,
+            "network": fields["network"],
+            "path": fields["path"],
+            "host": fields["host"],
+            "service_name": fields["service_name"],
+            "mode": fields["mode"],
+            "flow": fields["flow"],
+            "fp": fields["fp"],
+            "servername": _server_name(fields["sni"], fields["host"], parsed.hostname),
+        }
+
+        if parsed.scheme == "vless":
+            node["type"] = "vless"
+            node["uuid"] = unquote(parsed.username or "")
+            node["tls"] = fields["security"] in ("tls", "reality")
+
+            if fields["security"] == "reality" or fields["pbk"]:
+                node["reality-opts"] = {
+                    "public-key": fields["pbk"],
+                    "short-id": fields["sid"],
+                }
+
+            return node
+
+        if parsed.scheme == "trojan":
+            node["type"] = "trojan"
+            node["password"] = unquote(parsed.username or "")
+            node["tls"] = True
+            return node
+
+        if parsed.scheme == "tuic":
+            node["type"] = "tuic"
+            node["uuid"] = unquote(parsed.username or "")
+            node["password"] = unquote(parsed.password or "")
+            node["tls"] = True
+            return node
+
+        node["type"] = "hysteria2"
+        node["password"] = unquote(parsed.username or "")
+        node["tls"] = True
+        node["sni"] = fields["sni"]
+        return node
+
+    except Exception:
+        return None
+
+
+def _header_host(node):
+
+    host = node.get("host") or ""
+
+    if host and not str(host).startswith("/") and " " not in str(host):
+        return host
+
+    return node.get("servername") or ""
+
+
+def clash_proxy(node):
+
+    network = node.get("network") or "tcp"
+    proxy = {
+        "name": node["name"],
+        "type": node["type"],
+        "server": node["server"],
+        "port": node["port"],
+    }
+
+    if node["type"] == "ss":
+        proxy["cipher"] = node.get("cipher")
+        proxy["password"] = node.get("password")
+    elif node["type"] == "vmess":
+        proxy["uuid"] = node.get("uuid") or ""
+        proxy["alterId"] = node.get("alterId", 0)
+        proxy["cipher"] = node.get("cipher") or "auto"
+    elif node["type"] == "vless":
+        proxy["uuid"] = node.get("uuid") or ""
+    elif node["type"] in ("trojan", "hysteria2"):
+        proxy["password"] = node.get("password") or ""
+    elif node["type"] == "tuic":
+        proxy["uuid"] = node.get("uuid") or ""
+        proxy["password"] = node.get("password") or ""
+
+    if network != "tcp":
+        proxy["network"] = network
+
+    host = _header_host(node)
+
+    # ws-opts is only valid for WebSocket. xhttp, httpupgrade, and grpc
+    # each have their own option block.
+    if network == "ws":
+        opts = {"path": node.get("path") or "/"}
+
+        if host:
+            opts["headers"] = {"Host": host}
+
+        proxy["ws-opts"] = opts
+    elif network == "grpc":
+        proxy["grpc-opts"] = {"grpc-service-name": node.get("service_name") or ""}
+    elif network == "httpupgrade":
+        opts = {"path": node.get("path") or "/"}
+
+        if host:
+            opts["host"] = host
+
+        proxy["httpupgrade-opts"] = opts
+    elif network in ("xhttp", "splithttp"):
+        opts = {"path": node.get("path") or "/"}
+
+        if host:
+            opts["host"] = host
+
+        if node.get("mode"):
+            opts["mode"] = node["mode"]
+
+        proxy["xhttp-opts"] = opts
+
+    reality = node.get("reality-opts") or {}
+    needs_tls = (
+        node.get("tls")
+        or bool(reality.get("public-key"))
+        or node["type"] in ("trojan", "hysteria2", "tuic")
+    )
+
+    if needs_tls:
+        proxy["tls"] = True
+
+        if node.get("servername"):
+            proxy["servername"] = node["servername"]
+
+        if node.get("fp"):
+            proxy["client-fingerprint"] = node["fp"]
+
+    if reality.get("public-key"):
+        proxy["reality-opts"] = {
+            "public-key": reality["public-key"],
+            "short-id": reality.get("short-id") or "",
+        }
+
+    if node.get("flow") and node["type"] == "vless":
+        proxy["flow"] = node["flow"]
+
+    return proxy
+
+
+def singbox_outbound(node):
+
+    network = node.get("network") or "tcp"
+    outbound = {
+        "type": node["type"],
+        "tag": node["name"],
+        "server": node["server"],
+        "server_port": node["port"],
+    }
+
+    if node["type"] in ("vless", "vmess", "tuic") and node.get("uuid"):
+        outbound["uuid"] = node["uuid"]
+
+    if node["type"] in ("trojan", "ss", "hysteria2", "tuic"):
+        outbound["password"] = node.get("password") or ""
+
+    if node["type"] == "ss":
+        outbound["method"] = node.get("cipher")
+
+    if node["type"] == "vmess":
+        outbound["alter_id"] = node.get("alterId", 0)
+        outbound["security"] = node.get("cipher") or "auto"
+
+    if node.get("flow") and node["type"] == "vless":
+        outbound["flow"] = node["flow"]
+
+    reality = node.get("reality-opts") or {}
+    needs_tls = (
+        node.get("tls")
+        or bool(reality.get("public-key"))
+        or node["type"] in ("trojan", "hysteria2", "tuic")
+    )
+
+    if needs_tls:
+        tls = {"enabled": True}
+        server_name = node.get("servername") or ""
+
+        if not server_name and node.get("server") and not _is_ip(node["server"]):
+            server_name = node["server"]
+
+        if server_name:
+            tls["server_name"] = server_name
+
+        if node.get("fp"):
+            tls["utls"] = {"enabled": True, "fingerprint": node["fp"]}
+
+        if reality.get("public-key"):
+            tls["reality"] = {
+                "enabled": True,
+                "public_key": reality["public-key"],
+                "short_id": reality.get("short-id") or "",
+            }
+
+        outbound["tls"] = tls
+
+    host = _header_host(node)
+
+    if network == "ws":
+        transport = {"type": "ws", "path": node.get("path") or "/"}
+
+        if host:
+            transport["headers"] = {"Host": host}
+
+        outbound["transport"] = transport
+    elif network == "grpc":
+        outbound["transport"] = {
+            "type": "grpc",
+            "service_name": node.get("service_name") or "",
+        }
+    elif network == "httpupgrade":
+        transport = {"type": "httpupgrade", "path": node.get("path") or "/"}
+
+        if host:
+            transport["host"] = host
+
+        outbound["transport"] = transport
+    elif network in ("xhttp", "splithttp"):
+        transport = {"type": "xhttp", "path": node.get("path") or "/"}
+
+        if host:
+            transport["host"] = host
+
+        if node.get("mode"):
+            transport["mode"] = node["mode"]
+
+        outbound["transport"] = transport
+
+    return outbound
+
+
+def _safe_token(value):
+
+    return (
+        isinstance(value, str)
+        and bool(value)
+        and not any(mark in value for mark in ",\n\r")
+    )
+
+
+def surge_config(nodes):
+
+    lines = ["[Proxy]"]
+    count = 0
+
+    for link in nodes:
+        node = parse_node(link)
+
+        if not node or node["type"] not in ("ss", "vmess", "trojan"):
+            continue
+
+        if not _safe_token(node.get("server")):
+            continue
+
+        if node["type"] == "ss":
+            if not _safe_token(node.get("cipher")) or not _safe_token(node.get("password")):
+                continue
+
+            count += 1
+            lines.append(
+                f"ss-{count} = ss, {node['server']}, {node['port']}, "
+                f"encrypt-method={node['cipher']}, password={node['password']}"
+            )
+        elif node["type"] == "vmess":
+            if not _safe_token(node.get("uuid")):
+                continue
+
+            count += 1
+            lines.append(
+                f"vmess-{count} = vmess, {node['server']}, {node['port']}, "
+                f"username={node['uuid']}"
+            )
+        else:
+            if not _safe_token(node.get("password")):
+                continue
+
+            count += 1
+            sni = node.get("servername") or node["server"]
+            lines.append(
+                f"trojan-{count} = trojan, {node['server']}, {node['port']}, "
+                f"password={node['password']}, sni={sni}"
+            )
+
+        if count >= 100:
+            break
+
+    if count == 0:
+        return None
+
+    return "\n".join(lines) + "\n"
+
+
+def quantumultx_config(nodes):
+
+    lines = []
+
+    for link in nodes:
+        node = parse_node(link)
+
+        if not node or node["type"] not in ("ss", "vmess", "trojan"):
+            continue
+
+        if not _safe_token(node.get("server")):
+            continue
+
+        tag = (node.get("name") or node["type"]).replace(",", " ").replace("\n", " ")
+
+        if node["type"] == "ss":
+            if not _safe_token(node.get("cipher")) or not _safe_token(node.get("password")):
+                continue
+
+            lines.append(
+                f"shadowsocks={node['server']}:{node['port']}, "
+                f"method={node['cipher']}, password={node['password']}, tag={tag}"
+            )
+        elif node["type"] == "vmess":
+            if not _safe_token(node.get("uuid")):
+                continue
+
+            extra = ""
+
+            if node.get("network") == "ws":
+                host = _header_host(node) or node["server"]
+                path = node.get("path") or "/"
+
+                if _safe_token(host) and _safe_token(path):
+                    extra = f", obfs=ws, obfs-host={host}, obfs-uri={path}"
+
+            tls = ", over-tls=true" if node.get("tls") else ""
+            lines.append(
+                f"vmess={node['server']}:{node['port']}, method=chacha20-poly1305, "
+                f"password={node['uuid']}{extra}{tls}, tag={tag}"
+            )
+        else:
+            if not _safe_token(node.get("password")):
+                continue
+
+            sni = node.get("servername") or node["server"]
+
+            if not _safe_token(sni):
+                continue
+
+            lines.append(
+                f"trojan={node['server']}:{node['port']}, password={node['password']}, "
+                f"over-tls=true, tls-host={sni}, tag={tag}"
+            )
+
+        if len(lines) >= 100:
+            break
+
+    if not lines:
+        return None
+
+    return "\n".join(lines) + "\n"
 
 
 def write_sub_bundle(all_nodes, top_links):
-    import os, json, csv, io
+
+    import csv
+    import io
+
+    if os.path.lexists("sub"):
+        if os.path.isdir("sub") and not os.path.islink("sub"):
+            shutil.rmtree("sub")
+        else:
+            os.remove("sub")
+
     os.makedirs("sub", exist_ok=True)
-    protos={"hysteria2":("hysteria2://","hy2://"),"tuic":("tuic://",),"wireguard":("wireguard://","wg://"),"xray":("vless://","vmess://"),"ss":("ss://",),"vmess":("vmess://",),"vless":("vless://",),"trojan":("trojan://",),"ssr":("ssr://",)}
-    write_file("sub/sub.txt","\n".join(all_nodes)+"\n")
+    protos = {
+        "hysteria2": ("hysteria2://", "hy2://"),
+        "tuic": ("tuic://",),
+        "wireguard": ("wireguard://", "wg://"),
+        "xray": ("vless://", "vmess://"),
+        "ss": ("ss://",),
+        "vmess": ("vmess://",),
+        "vless": ("vless://",),
+        "trojan": ("trojan://",),
+        "ssr": ("ssr://",),
+    }
+    write_file("sub/sub.txt", "\n".join(all_nodes) + "\n")
     write_subscription("sub/base64.txt", all_nodes)
-    write_file("sub/mixed.txt","\n".join(all_nodes)+"\n")
-    # clash/singbox already at root; copy
-    for f in ("clash.yaml","singbox.json"):
-        if os.path.exists(f): write_file("sub/"+f, open(f).read())
-    for name,prefixes in protos.items():
-        sel=[n for n in all_nodes if n.startswith(prefixes)] or all_nodes[:1]
-        write_subscription(f"sub/{name}.txt", sel)
-    write_file("sub/nodes.json", json.dumps(all_nodes))
-    write_file("sub/manifest.json", json.dumps({"count":len(all_nodes),"top":len(top_links)}))
-    buf=io.StringIO(); w=csv.writer(buf); w.writerow(["link"]); [w.writerow([n]) for n in all_nodes]
-    write_file("sub/nodes.csv", buf.getvalue())
-    write_file("sub/health.json", json.dumps({"healthy":len(all_nodes)}))
-    write_file("sub/all.txt","\n".join(all_nodes)+"\n")
+    write_file("sub/mixed.txt", "\n".join(all_nodes) + "\n")
+
+    for filename in ("clash.yaml", "singbox.json"):
+        if os.path.isfile(filename) and os.path.getsize(filename) > 0:
+            with open(filename, encoding="utf-8") as handle:
+                write_file("sub/" + filename, handle.read())
+
+    for name, prefixes in protos.items():
+        selected = [node for node in all_nodes if node.startswith(prefixes)]
+
+        if selected:
+            write_subscription(f"sub/{name}.txt", selected)
+
+    write_file("sub/nodes.json", json.dumps(all_nodes, ensure_ascii=False))
+    write_file(
+        "sub/manifest.json",
+        json.dumps({"count": len(all_nodes), "top": len(top_links)}),
+    )
+    buffer = io.StringIO()
+    writer = csv.writer(buffer)
+    writer.writerow(["link"])
+
+    for node in all_nodes:
+        writer.writerow([node])
+
+    write_file("sub/nodes.csv", buffer.getvalue())
+    # A count of nodes included after the TCP check, not a per-node health flag.
+    write_file("sub/health.json", json.dumps({"publishable": len(all_nodes)}) + "\n")
+    write_file("sub/all.txt", "\n".join(all_nodes) + "\n")
     write_subscription("sub/shadowrocket.txt", all_nodes)
-    write_file("sub/quantumultx.txt","\n".join(all_nodes)+"\n")
-    write_file("sub/surge.conf","[Proxy]\n" + "\n".join(all_nodes[:100]) + "\n")
+    quant = quantumultx_config(all_nodes)
+
+    if quant:
+        write_file("sub/quantumultx.txt", quant)
+
+    surge = surge_config(all_nodes)
+
+    if surge:
+        write_file("sub/surge.conf", surge)
+
     os.makedirs("sub/country", exist_ok=True)
-    for cc in ("MM","SG","US"):
-        src=f"country/{cc}.txt"
-        write_file(f"sub/country/{cc}.txt", open(src).read() if os.path.exists(src) else open("sub/base64.txt").read())
+
+    if os.path.isdir("country"):
+        for filename in sorted(os.listdir("country")):
+            if not re.fullmatch(r"[A-Z]{2}\.txt", filename):
+                continue
+
+            source = os.path.join("country", filename)
+
+            if not os.path.isfile(source) or os.path.getsize(source) == 0:
+                continue
+
+            with open(source, encoding="utf-8") as handle:
+                write_file(os.path.join("sub", "country", filename), handle.read())
+
 
 def write_clash_singbox(links):
-    import json as _j
-    nodes=[n for n in (parse_node(l) for l in links) if n and n["server"] and n["port"]]
-    seen={}
-    for i,n in enumerate(nodes):
-        if n["name"] in seen: n["name"]=f"{n['name']}-{i}"
-        seen[n["name"]]=1
-    lines=["proxies:"]
-    for n in nodes:
-        lines.append("  - "+_j.dumps(n,ensure_ascii=False))
-    names=[n["name"] for n in nodes]
-    lines+=["proxy-groups:","  - {name: AUTO, type: url-test, url: 'https://www.gstatic.com/generate_204', interval: 300, proxies: "+_j.dumps(names)+"}","rules:","  - MATCH,AUTO"]
-    write_file("clash.yaml","\n".join(lines)+"\n")
-    out=[]
-    for n in nodes:
-        o={"type":n["type"],"tag":n["name"],"server":n["server"],"server_port":n["port"]}
-        if n["type"] in ("vless","vmess","tuic"): o["uuid"]=n.get("uuid","")
-        if n["type"] in ("trojan","ss","hysteria2","tuic"): o["password"]=n.get("password","")
-        if n["type"]=="ss": o["method"]=n["cipher"]
-        if n.get("tls") or n["type"] in ("trojan","hysteria2","tuic"): o["tls"]={"enabled":True,"server_name":n.get("servername","")}
-        out.append(o)
-    cfg={"outbounds":[{"type":"urltest","tag":"AUTO","outbounds":names,"url":"https://www.gstatic.com/generate_204","interval":"5m"}]+out+[{"type":"direct","tag":"direct"}],"route":{"final":"AUTO"}}
-    write_file("singbox.json",_j.dumps(cfg,ensure_ascii=False,indent=1))
+
+    nodes = []
+    seen = set()
+
+    for link in links:
+        node = parse_node(link)
+
+        if not node or not node.get("server") or not node.get("port"):
+            continue
+
+        if node["name"] in seen:
+            node["name"] = f"{node['name']}-{len(nodes)}"
+
+        seen.add(node["name"])
+        nodes.append(node)
+
+    proxies = [clash_proxy(node) for node in nodes]
+    names = [proxy["name"] for proxy in proxies]
+    lines = ["proxies:"]
+
+    for proxy in proxies:
+        lines.append("  - " + json.dumps(proxy, ensure_ascii=False))
+
+    lines.append("proxy-groups:")
+    # ensure_ascii=False keeps flag emoji as UTF-8. The default escape
+    # writes lone surrogates (\ud83c) that Go's YAML parser rejects.
+    lines.append(
+        "  - {name: AUTO, type: url-test, url: 'https://www.gstatic.com/generate_204', interval: 300, proxies: "
+        + json.dumps(names, ensure_ascii=False)
+        + "}"
+    )
+    lines.extend(["rules:", "  - MATCH,AUTO"])
+    write_file("clash.yaml", "\n".join(lines) + "\n")
+    config = {
+        "outbounds": [
+            {
+                "type": "urltest",
+                "tag": "AUTO",
+                "outbounds": names,
+                "url": "https://www.gstatic.com/generate_204",
+                "interval": "5m",
+            }
+        ]
+        + [singbox_outbound(node) for node in nodes]
+        + [{"type": "direct", "tag": "direct"}],
+        "route": {"final": "AUTO"},
+    }
+    write_file("singbox.json", json.dumps(config, ensure_ascii=False, indent=1))
     print(f"clash/singbox: {len(nodes)} nodes")
 
 # ============================================================
@@ -770,7 +1397,7 @@ def main():
 
     if not os.path.exists("sources.txt"):
         print("[ERROR] sources.txt not found")
-        return
+        sys.exit(1)
 
     with open("sources.txt", encoding="utf-8") as file:
         urls = [
@@ -781,7 +1408,7 @@ def main():
 
     if not urls:
         print("[ERROR] No source URLs found")
-        return
+        sys.exit(1)
 
     # --------------------------------------------------------
     # GEOIP (FIX: checked up front so a missing DB can never
@@ -831,19 +1458,9 @@ def main():
             failed += 1
             continue
 
-        proto = link.split("://", 1)[0].lower()
-
-        # FIX: dedupe on (protocol, host, port) so the same server
-        # with different names/params isn't listed repeatedly.
-        endpoint = host_port(link)
-
-        if endpoint:
-            key = (proto, endpoint[0].lower(), endpoint[1])
-        else:
-            # FIX: host_port() returned None (unparseable vmess JSON, odd
-            # port, etc.), which previously skipped dedupe entirely and let
-            # duplicates through. Fall back to the raw link as the key.
-            key = (proto, link.strip().lower(), "")
+        # Dedupe on (protocol, host, port). A missing host falls back to
+        # the raw link so unparseable rows cannot skip dedupe.
+        key = dedupe_key(link)
 
         if key in seen_endpoints:
             duplicates += 1
@@ -858,10 +1475,9 @@ def main():
         else:
             udp_count += 1
 
-        # FIX: CDN-fronted nodes resolve to an anycast edge IP, so GeoIP
-        # reports the edge's country and the measured latency is only the
-        # hop to the nearest PoP. Bucket them together instead of letting
-        # them pose as a fast node in a real country.
+        # CDN-fronted nodes resolve to an anycast edge. GeoIP then names
+        # the edge's country and the TCP time is only the hop to the
+        # nearest PoP. Drop them instead of ranking that hop.
         if is_cdn_link(link):
             cdn_count += 1
             continue
@@ -969,7 +1585,7 @@ def main():
         reserved_set = set()
 
         for cc in sorted(per_country):
-            if cc == "XX":
+            if not re.fullmatch(r"[A-Z]{2}", cc):
                 continue
             first = per_country[cc][0] if per_country[cc] else None
             if first and first not in reserved_set:
@@ -999,6 +1615,21 @@ def main():
 
     if len(all_nodes) < 500 or not top_nodes:
         print("Publish guard: degraded set, preserving previous outputs"); sys.exit(1)
+
+    publishable_countries = {
+        cc: country_nodes
+        for cc, country_nodes in per_country.items()
+        if re.fullmatch(r"[A-Z]{2}", cc) and country_nodes
+    }
+
+    if not publishable_countries:
+        print(
+            "Publish guard: no ISO country codes "
+            "(country_of returned names, not codes). "
+            "Previous outputs preserved."
+        )
+        sys.exit(1)
+
     os.makedirs("country", exist_ok=True)
 
     for filename in os.listdir("country"):
@@ -1009,13 +1640,12 @@ def main():
 
     write_file("nodes.txt", "\n".join(all_nodes) + "\n")
 
-    for cc, country_nodes in per_country.items():
-
-        if cc == "XX":
+    for cc, country_nodes in publishable_countries.items():
+        # Filename guard. country_of() already returns only XX or an ISO
+        # code; this still refuses anything else so country/ cannot gain
+        # a file such as Germany.txt.
+        if not re.fullmatch(r"[A-Z]{2}", cc):
             continue
-
-        import re as _re
-        if not _re.fullmatch(r"[A-Z]{2}", cc): continue
         write_subscription(f"country/{cc}.txt", country_nodes)
 
     write_subscription("top100.txt", [item["link"] for item in top_nodes])
@@ -1031,6 +1661,7 @@ def main():
         "",
         "> TCP connection latency measured from GitHub Actions.",
         "> This is not Myanmar ISP latency or ICMP ping.",
+        "> A few milliseconds in a far country is the time to a nearby address, not the speed from that country.",
         "",
         f"Total ranked nodes: {len(top_nodes)}",
         "",
@@ -1057,7 +1688,11 @@ def main():
     rows = [
         "# Subscription links",
         "",
-        f"All countries: `{base}/sub`",
+        f"All nodes (Base64): `{base}/sub/base64.txt`",
+        "",
+        f"Clash: `{base}/clash.yaml`",
+        "",
+        f"sing-box: `{base}/singbox.json`",
         "",
         f"Fastest {TOP_N} TCP nodes: `{base}/top100.txt`",
         "",
@@ -1071,7 +1706,7 @@ def main():
         per_country.items(), key=lambda item: -len(item[1])
     ):
 
-        if cc == "XX":
+        if not re.fullmatch(r"[A-Z]{2}", cc):
             continue
 
         rows.append(
@@ -1102,7 +1737,7 @@ def main():
     print("\n========== OUTPUT SUMMARY ==========")
     print(f"All nodes       : {len(all_nodes)}")
     print(f"Top TCP nodes   : {len(top_nodes)}")
-    print(f"Country files   : {len(per_country)}")
+    print(f"Country files   : {len(publishable_countries)}")
 
     print("\n========== FASTEST 10 ==========\n")
 
@@ -1115,5 +1750,47 @@ def main():
     print("\n[OK] Subscription generation completed.")
 
 
+def emit_local():
+    """Rewrite client files from subscriptions already in the repo.
+
+    Does not fetch sources or probe nodes. Keeps the files the site
+    advertises present between scheduled updates.
+    """
+
+    if not os.path.exists("nodes.txt"):
+        print("[ERROR] nodes.txt not found")
+        sys.exit(1)
+
+    with open("nodes.txt", encoding="utf-8") as handle:
+        nodes = [line.strip() for line in handle if line.strip()]
+
+    if not nodes:
+        print("[ERROR] nodes.txt is empty")
+        sys.exit(1)
+
+    top = []
+
+    if os.path.exists("top100.txt"):
+        raw = open("top100.txt", encoding="utf-8").read().strip()
+
+        if raw and "://" not in raw:
+            try:
+                raw = b64d(raw)
+            except Exception:
+                raw = ""
+
+        top = [line.strip() for line in raw.splitlines() if line.strip()]
+
+    if not top:
+        top = nodes[:TOP_N]
+
+    write_clash_singbox(top)
+    write_sub_bundle(nodes, top)
+    print(f"emit-local: {len(nodes)} nodes, {len(top)} ranked")
+
+
 if __name__ == "__main__":
-    main()
+    if len(sys.argv) > 1 and sys.argv[1] == "--emit-local":
+        emit_local()
+    else:
+        main()

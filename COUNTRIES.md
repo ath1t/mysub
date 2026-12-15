@@ -1,6 +1,10 @@
 # Subscription links
 
-All countries: `https://raw.githubusercontent.com/ath1t/mysub/main/sub`
+All nodes (Base64): `https://raw.githubusercontent.com/ath1t/mysub/main/sub/base64.txt`
+
+Clash: `https://raw.githubusercontent.com/ath1t/mysub/main/clash.yaml`
+
+sing-box: `https://raw.githubusercontent.com/ath1t/mysub/main/singbox.json`
 
 Fastest 100 TCP nodes: `https://raw.githubusercontent.com/ath1t/mysub/main/top100.txt`
 

@@ -3,7 +3,7 @@
   "rewrites": [
     {
       "source": "/sub",
-      "destination": "https://raw.githubusercontent.com/ath1t/mysub/main/sub"
+      "destination": "https://raw.githubusercontent.com/ath1t/mysub/main/sub/base64.txt"
     },
     {
       "source": "/nodes",
@@ -12,6 +12,22 @@
     {
       "source": "/country/:cc",
       "destination": "https://raw.githubusercontent.com/ath1t/mysub/main/country/:cc.txt"
+    }
+  ],
+  "headers": [
+    {
+      "source": "/(.*)",
+      "headers": [
+        {
+          "key": "Content-Security-Policy",
+          "value": "default-src 'self'; base-uri 'self'; object-src 'none'; frame-ancestors 'none'; form-action 'none'; script-src 'self' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com 'sha256-29ecnO2RsVhCf3OgydAc9+/K6m72NdhV+P5B5nqbzxw=' 'sha256-VNG+Y1WqAjaopnigU13/CAV8FznTp7/mLI+M5a07DyA=' 'sha256-htxCU17FDdbOAcSgn/3h9UmZ6rO/WVhshwy71T8kvoU='; style-src 'self' https://fonts.googleapis.com 'sha256-nUMSXNTJkoDTC2YoesmfZVRl172WMKZh8WfP9UAupmY='; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: https:; connect-src 'self' https://raw.githubusercontent.com https://cdn.jsdelivr.net https://fastly.jsdelivr.net https://api.github.com"
+        },
+        {"key": "X-Content-Type-Options", "value": "nosniff"},
+        {"key": "Referrer-Policy", "value": "strict-origin-when-cross-origin"},
+        {"key": "X-Frame-Options", "value": "DENY"},
+        {"key": "Permissions-Policy", "value": "camera=(), microphone=(), geolocation=()"},
+        {"key": "Strict-Transport-Security", "value": "max-age=63072000"}
+      ]
     }
   ]
 }

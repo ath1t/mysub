@@ -63,16 +63,59 @@ jobs:
         run: python update.py
 
       - name: Verify Generated Files
+        shell: bash
         run: |
-          set -e
+          set -u
 
-          test -d sub
-          test -s nodes.txt
-          test -s COUNTRIES.md
-          test -s top100.txt
-          test -s TOP100.md
-          test -d country
-          test -n "$(ls -A country)"
+          failures=0
+
+          check() {
+            local desc="$1"
+            shift
+            if "$@"; then
+              echo "PASS: $desc"
+            else
+              echo "::error title=Verify Generated Files::$desc"
+              failures=$((failures + 1))
+            fi
+          }
+
+          country_has_cc_file() {
+            local f
+            for f in country/[A-Z][A-Z].txt; do
+              [ -s "$f" ] && return 0
+            done
+            return 1
+          }
+
+          check "sub/ directory exists" test -d sub
+          check "sub/base64.txt is non-empty" test -s sub/base64.txt
+          check "sub/sub.txt is non-empty" test -s sub/sub.txt
+          check "sub/all.txt is non-empty" test -s sub/all.txt
+
+          check "nodes.txt is non-empty" test -s nodes.txt
+          check "COUNTRIES.md is non-empty" test -s COUNTRIES.md
+          check "top100.txt is non-empty" test -s top100.txt
+          check "TOP100.md is non-empty" test -s TOP100.md
+          check "clash.yaml is non-empty" test -s clash.yaml
+          check "singbox.json is non-empty" test -s singbox.json
+
+          check "country/ directory exists" test -d country
+          check "country/ is not empty" test -n "$(ls -A country 2>/dev/null)"
+          if ! country_has_cc_file; then
+            echo "::error title=Verify Generated Files::country/ has no non-empty CC.txt file (e.g. country/DE.txt)"
+            failures=$((failures + 1))
+          else
+            echo "PASS: country/ has at least one non-empty CC.txt file"
+          fi
+
+          if [ "$failures" -ne 0 ]; then
+            echo "::group::Generated output listing"
+            ls -la . sub country 2>&1 || true
+            echo "::endgroup::"
+            echo "$failures verification check(s) failed."
+            exit 1
+          fi
 
           echo "All generated files verified successfully."
 

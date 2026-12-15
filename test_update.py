@@ -1,8 +1,244 @@
+import json
+import os
+import subprocess
+import sys
+
 import update
+import yaml
+
+
+class Geo:
+    def __init__(self, record):
+        self.record = record
+
+    def get(self, ip):
+        return self.record
+
+
 def test_parse_vless():
-    n=update.parse_node("vless://u1@example.com:443?security=reality&pbk=PK&sid=ab#T")
-    assert n["type"]=="vless" and n["reality-opts"]["public-key"]=="PK"
+    node = update.parse_node("vless://u1@example.com:443?security=reality&pbk=PK&sid=ab#T")
+    assert node["type"] == "vless" and node["reality-opts"]["public-key"] == "PK"
+
+
 def test_parse_hy2():
-    assert update.parse_node("hysteria2://pw@example.com:443#H")["type"]=="hysteria2"
+    assert update.parse_node("hysteria2://pw@example.com:443#H")["type"] == "hysteria2"
+
+
 def test_bad():
     assert update.parse_node("bad://x") is None
+
+
+def test_ipinfo_country_code_not_display_name():
+    geo = Geo({"country_code": "US", "country": "United States"})
+    assert update.country_of(geo, "8.8.8.8") == ("US", "United States")
+
+
+def test_maxmind_country_object():
+    geo = Geo({"country": {"iso_code": "DE", "names": {"en": "Germany"}}})
+    assert update.country_of(geo, "1.1.1.1") == ("DE", "Germany")
+
+
+def test_display_name_without_code_is_not_a_filename():
+    geo = Geo({"country": "Germany"})
+    assert update.country_of(geo, "8.8.8.8") == ("XX", "Germany")
+
+
+def test_reported_ss_lines_parse():
+    lines = open("nodes.txt", encoding="utf-8").read().splitlines()
+    for number in (244, 356, 389, 563, 594):
+        link = lines[number - 1]
+        assert link.startswith("ss://"), number
+        node = update.parse_node(link)
+        assert node and node["type"] == "ss", number
+        assert node["cipher"] and node["password"] and node["server"] and node["port"]
+
+
+def test_rename_keeps_query():
+    link = "vless://u@h.example:443?path=/a?ed=2048&security=tls#old"
+    renamed = update.rename(link, "New Name")
+    assert renamed.split("#", 1)[0] == link.split("#", 1)[0]
+    assert renamed.endswith("#" + update.quote("New Name", safe=""))
+
+
+def test_dedupe_ignores_fragment():
+    first = "vless://u@h.example:443#one"
+    second = "vless://u@h.example:443#two"
+    assert update.dedupe_key(first) == update.dedupe_key(second)
+    assert update.dedupe_key(first) != update.dedupe_key("vmess://u@h.example:443#one")
+
+
+def test_missing_or_empty_sources_fail(tmp_path):
+    script = os.path.join(os.path.dirname(update.__file__), "update.py")
+    missing = subprocess.run(
+        [sys.executable, script], cwd=tmp_path, capture_output=True, text=True
+    )
+    assert missing.returncode != 0
+    empty = tmp_path / "sources.txt"
+    empty.write_text("# comments only\n", encoding="utf-8")
+    commented = subprocess.run(
+        [sys.executable, script], cwd=tmp_path, capture_output=True, text=True
+    )
+    assert commented.returncode != 0
+
+
+def test_bundle_omits_empty_protocols_and_fake_myanmar(tmp_path, monkeypatch):
+    monkeypatch.chdir(tmp_path)
+    (tmp_path / "country").mkdir()
+    (tmp_path / "country" / "SG.txt").write_text("c2c=\n", encoding="utf-8")
+    link = "vless://u@example.com:443?type=ws&path=%2Fws#N"
+    (tmp_path / "clash.yaml").write_text("proxies:\n", encoding="utf-8")
+    (tmp_path / "singbox.json").write_text("{}\n", encoding="utf-8")
+    update.write_sub_bundle([link], [link])
+    assert (tmp_path / "sub" / "base64.txt").is_file()
+    assert (tmp_path / "sub" / "sub.txt").is_file()
+    assert (tmp_path / "sub" / "vless.txt").is_file()
+    assert not (tmp_path / "sub" / "wireguard.txt").exists()
+    assert not (tmp_path / "sub" / "ssr.txt").exists()
+    assert not (tmp_path / "sub" / "tuic.txt").exists()
+    assert not (tmp_path / "sub" / "country" / "MM.txt").exists()
+    assert (tmp_path / "sub" / "country" / "SG.txt").read_text(encoding="utf-8") == "c2c=\n"
+    health = json.loads((tmp_path / "sub" / "health.json").read_text(encoding="utf-8"))
+    assert health == {"publishable": 1}
+    assert not (tmp_path / "sub" / "surge.conf").exists()
+    assert not (tmp_path / "sub" / "quantumultx.txt").exists()
+
+
+def test_surge_and_quantumultx_are_app_formats(tmp_path, monkeypatch):
+    monkeypatch.chdir(tmp_path)
+    link = "ss://aes-256-gcm:secret@1.2.3.4:443#Name"
+    update.write_sub_bundle([link], [link])
+    surge = (tmp_path / "sub" / "surge.conf").read_text(encoding="utf-8")
+    assert surge.startswith("[Proxy]\n")
+    assert "://" not in surge
+    assert "encrypt-method=aes-256-gcm" in surge
+    quant = (tmp_path / "sub" / "quantumultx.txt").read_text(encoding="utf-8")
+    assert quant.startswith("shadowsocks=")
+    assert "://" not in quant
+
+
+def test_clash_unicode_and_transport_mapping(tmp_path, monkeypatch):
+    monkeypatch.chdir(tmp_path)
+    vmess = {
+        "add": "1.2.3.4",
+        "port": "443",
+        "id": "11111111-1111-1111-1111-111111111111",
+        "aid": 0,
+        "net": "ws",
+        "path": "/vm",
+        "host": "ex.com",
+        "tls": "tls",
+        "sni": "ex.com",
+        "ps": "vm",
+    }
+    links = [
+        "vless://u@h.example:443?type=ws&path=%2Fws&host=h.example&security=tls&sni=h.example#🇸🇬 SG",
+        "vless://u@h.example:8443?type=xhttp&path=%2Fx&security=tls&sni=h.example#xhttp",
+        "vless://u@h.example:443?type=grpc&serviceName=api&security=reality&pbk=PK&sid=ab&flow=xtls-rprx-vision&sni=www.example&fp=chrome#reality",
+        "vless://u@h.example:2087?type=httpupgrade&path=%2Fup&host=up.example&security=tls&sni=up.example#upgrade",
+        "trojan://pw@t.example:443?type=ws&path=%2Ft&host=t.example&sni=t.example#trojan",
+        "trojan://pw@bare.example:443#bare",
+        "vmess://" + update.b64e(json.dumps(vmess)),
+    ]
+    update.write_clash_singbox(links)
+    text = (tmp_path / "clash.yaml").read_text(encoding="utf-8")
+    assert "\\ud83c" not in text
+    assert "🇸🇬" in text
+    doc = yaml.safe_load(text)
+    by_name = {proxy["name"]: proxy for proxy in doc["proxies"]}
+    assert by_name["🇸🇬 SG"]["network"] == "ws"
+    assert "ws-opts" in by_name["🇸🇬 SG"]
+    assert by_name["xhttp"]["network"] == "xhttp"
+    assert "ws-opts" not in by_name["xhttp"]
+    assert "xhttp-opts" in by_name["xhttp"]
+    assert by_name["reality"]["network"] == "grpc"
+    assert "ws-opts" not in by_name["reality"]
+    assert by_name["reality"]["reality-opts"]["public-key"] == "PK"
+    assert by_name["reality"]["flow"] == "xtls-rprx-vision"
+    assert "ws-opts" not in by_name["upgrade"]
+    assert by_name["upgrade"]["network"] == "httpupgrade"
+    assert "ws-opts" in by_name["trojan"]
+    assert "ws-opts" in by_name["vm"]
+    assert by_name["bare"]["servername"] == "bare.example"
+    group = doc["proxy-groups"][0]["proxies"]
+    assert "🇸🇬 SG" in group
+    singbox = json.loads((tmp_path / "singbox.json").read_text(encoding="utf-8"))
+    outbounds = {item["tag"]: item for item in singbox["outbounds"]}
+    assert outbounds["🇸🇬 SG"]["transport"]["type"] == "ws"
+    assert outbounds["xhttp"]["transport"]["type"] == "xhttp"
+    assert outbounds["reality"]["transport"]["type"] == "grpc"
+    assert outbounds["reality"]["tls"]["reality"]["public_key"] == "PK"
+    assert outbounds["reality"]["flow"] == "xtls-rprx-vision"
+    assert outbounds["upgrade"]["transport"]["type"] == "httpupgrade"
+    assert outbounds["trojan"]["tls"]["server_name"] == "t.example"
+    assert outbounds["trojan"]["transport"]["type"] == "ws"
+    assert outbounds["bare"]["tls"]["server_name"] == "bare.example"
+    assert outbounds["vm"]["transport"]["type"] == "ws"
+    assert outbounds["vm"]["tls"]["server_name"] == "ex.com"
+
+
+def test_cdn_hint_matches_hostname_not_sni():
+    camouflage = (
+        "vless://u@203.0.113.5:443?security=reality&sni=www.cloudflare.com&type=tcp#n"
+    )
+    assert update.is_cdn_link(camouflage) is False
+    assert update._detect_cdn_host("edge.cloudflare.com") is True
+    assert update._detect_cdn_host("fastly.example.net") is True
+
+
+def test_advertised_subscription_files_exist():
+    root = os.path.dirname(os.path.abspath(update.__file__))
+    html = open(os.path.join(root, "index.html"), encoding="utf-8").read()
+    readme = open(os.path.join(root, "README.md"), encoding="utf-8").read()
+    countries = open(os.path.join(root, "COUNTRIES.md"), encoding="utf-8").read()
+    vercel = open(os.path.join(root, "vercel.json"), encoding="utf-8").read()
+    blob = "\n".join((html, readme, countries, vercel))
+    assert "points at the raw nodes.txt" not in html
+    assert "sub/base64.txt" in html
+    assert "/main/sub`" not in countries
+    assert "/main/sub " not in readme
+    assert "sub/base64.txt" in vercel
+    import re
+
+    paths = set(
+        re.findall(
+            r"https://raw\.githubusercontent\.com/ath1t/mysub/main/([A-Za-z0-9_./-]+\.[A-Za-z0-9]+)",
+            blob,
+        )
+    )
+    paths.update(re.findall(r"BASE \+ '([^']+)'", html))
+    paths.update(re.findall(r"BASE\+'([^']+)'", html))
+    assert "sub/base64.txt" in paths
+    assert "clash.yaml" in paths
+    assert "singbox.json" in paths
+    for rel in sorted(paths):
+        assert os.path.isfile(os.path.join(root, rel)), rel
+    clash = open(os.path.join(root, "clash.yaml"), encoding="utf-8").read()
+    assert "\\ud83c" not in clash
+    yaml.safe_load(clash)
+    singbox = json.load(open(os.path.join(root, "singbox.json"), encoding="utf-8"))
+    assert singbox["outbounds"]
+    top_raw = open(os.path.join(root, "top100.txt"), encoding="utf-8").read().strip()
+    top_text = top_raw if "://" in top_raw else update.b64d(top_raw)
+    links = [line.strip() for line in top_text.splitlines() if line.strip()]
+    out_by_tag = {item["tag"]: item for item in singbox["outbounds"]}
+    seen = set()
+    for link in links:
+        node = update.parse_node(link)
+        if not node or not node.get("server") or not node.get("port"):
+            continue
+        if node["name"] in seen:
+            continue
+        seen.add(node["name"])
+        outbound = out_by_tag.get(node["name"])
+        assert outbound, node["name"]
+        network = node.get("network") or "tcp"
+        if network in ("ws", "grpc", "httpupgrade", "xhttp"):
+            assert outbound.get("transport", {}).get("type") == (
+                "xhttp" if network == "splithttp" else network
+            )
+        if node.get("reality-opts", {}).get("public-key"):
+            assert outbound["tls"]["reality"]["enabled"] is True
+        if node.get("flow") and node["type"] == "vless":
+            assert outbound.get("flow") == node["flow"]
+        if node.get("servername") and (node.get("tls") or node["type"] == "trojan"):
+            assert outbound.get("tls", {}).get("server_name") == node["servername"]
