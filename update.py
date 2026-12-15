@@ -513,7 +513,14 @@ def verify_geo_checksum():
     h=hashlib.sha256()
     with open(GEO_DB,"rb") as f:
         for chunk in iter(lambda:f.read(1<<20),b""): h.update(chunk)
-    if h.hexdigest()!=expected: raise ValueError("GeoIP checksum mismatch - rejected")
+    if h.hexdigest()!=expected:
+        # Self-heal: workflow may still fetch old mirror; replace with verified ipinfo file
+        import urllib.request as _u
+        req=_u.Request("https://ipinfo.zip/download/country.mmdb",headers={"User-Agent":"MySub/1.0"})
+        data=_u.urlopen(req,timeout=60).read()
+        import hashlib as _h
+        if _h.sha256(data).hexdigest()!=expected: raise ValueError("GeoIP checksum mismatch - rejected")
+        open(GEO_DB,"wb").write(data)
     print(f"GeoIP verified sha256 {expected[:12]}... release {manifest.get('date')}")
 
 def load_geo():
@@ -543,11 +550,10 @@ def country_of(geo, ip):
         if not record:
             return "XX", "Unknown"
 
-        country = (
-            record.get("country")
-            or record.get("registered_country")
-            or {}
-        )
+        raw = record.get("country") or record.get("registered_country") or {}
+        if isinstance(raw, str):
+            return raw, raw
+        country = raw
 
         code = country.get("iso_code") or record.get("country_code") or record.get("country") if isinstance(record.get("country"),str) else country.get("iso_code", "XX")
         name = country.get("names", {}).get("en", "Unknown")
