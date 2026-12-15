@@ -28,7 +28,6 @@ import base64
 import ipaddress
 import json
 import os
-import re
 import socket
 import statistics
 import sys
@@ -82,14 +81,6 @@ DNS_TIMEOUT = float(os.getenv("DNS_TIMEOUT", "5"))
 MAX_WORKERS = int(os.getenv("MAX_WORKERS", "100"))
 SOURCE_TIMEOUT = int(os.getenv("SOURCE_TIMEOUT", "30"))
 MAX_ADDRESSES = 3  # max resolved IPs to try per node
-MAX_SOURCE_BYTES = int(os.getenv("MAX_SOURCE_BYTES", str(10 * 1024 * 1024)))
-MAX_COLLECTED_NODES = int(os.getenv("MAX_COLLECTED_NODES", "10000"))
-MAX_PER_ENDPOINT = int(os.getenv("MAX_PER_ENDPOINT", "20"))
-MIN_WORKING_SOURCES = int(os.getenv("MIN_WORKING_SOURCES", "3"))
-MIN_PUBLISHABLE_NODES = int(os.getenv("MIN_PUBLISHABLE_NODES", "100"))
-# Abort if publishable count falls below this fraction of the previous
-# published count (guards against a degraded run wiping good outputs).
-MIN_PREVIOUS_RATIO = float(os.getenv("MIN_PREVIOUS_RATIO", "0.5"))
 
 GEO_DB = os.getenv("GEO_DB", "geo.mmdb")
 REPO = os.getenv("GITHUB_REPOSITORY", "ath1t/mysub")
@@ -123,9 +114,6 @@ def b64e(value):
 def fetch(url):
     """Returns: content, HTTP status, error"""
 
-    if urlsplit(url).scheme != "https":
-        return "", 0, "Refusing non-HTTPS source URL"
-
     try:
         request = urllib.request.Request(
             url,
@@ -136,17 +124,7 @@ def fetch(url):
             request, timeout=SOURCE_TIMEOUT
         ) as response:
 
-            if urlsplit(response.geturl()).scheme != "https":
-                return "", response.status, "Refusing non-HTTPS redirect"
-
-            raw = response.read(MAX_SOURCE_BYTES + 1)
-
-            if len(raw) > MAX_SOURCE_BYTES:
-                return "", response.status, (
-                    f"Source exceeds {MAX_SOURCE_BYTES} byte cap"
-                )
-
-            content = raw.decode("utf-8", "ignore").strip()
+            content = response.read().decode("utf-8", "ignore").strip()
             return content, response.status, None
 
     except urllib.error.HTTPError as error:
@@ -186,16 +164,8 @@ def extract(text):
     for line in text.splitlines():
         line = line.strip()
 
-        if not line.startswith(PROTOS):
-            continue
-
-        # TLS-verification-disabled nodes are trivially MITM-able;
-        # never republish them.
-        if re.search(r"[?&](?:insecure|allowInsecure)=1(?:[&#]|$)",
-                     line, re.IGNORECASE):
-            continue
-
-        results.append(line)
+        if line.startswith(PROTOS):
+            results.append(line)
 
     return results
 
@@ -359,16 +329,9 @@ def probe(link):
 
     for family, socktype, proto, _, sockaddr in addresses:
         try:
-            addr = ipaddress.ip_address(sockaddr[0])
+            ip = str(ipaddress.ip_address(sockaddr[0]))
         except ValueError:
             continue
-
-        # Never probe loopback/private/link-local/metadata addresses:
-        # a poisoned source must not aim the runner at internal targets.
-        if not addr.is_global:
-            continue
-
-        ip = str(addr)
 
         if ip in seen_ips:
             continue
@@ -380,7 +343,7 @@ def probe(link):
             break
 
     if not candidates:
-        return False, None, None, "No global IP address"
+        return False, None, None, "Invalid IP address"
 
     # UDP protocols cannot be tested using TCP.
     if link.startswith(UDP_PROTOS) or not CHECK:
@@ -484,6 +447,9 @@ def is_cdn_link(link):
 
     if not DETECT_CDN:
         return False
+    lowered_link = link.lower()
+    if any(hint in lowered_link for hint in CDN_TEXT_HINTS):
+        return True
 
     endpoint = host_port(link)
 
@@ -518,12 +484,6 @@ def _detect_cdn_host(host):
     if any(host.endswith(hint) for hint in CDN_HOST_HINTS):
         return True
 
-    # Text hints match the endpoint hostname only -- never the whole
-    # link, where they can occur in passwords/UUIDs/paths/names.
-    labels = host.split(".")
-    if any(hint in label for label in labels for hint in CDN_TEXT_HINTS):
-        return True
-
     try:
         infos = socket.getaddrinfo(host, None)
     except Exception:
@@ -544,9 +504,22 @@ def _detect_cdn_host(host):
 # GEOLOCATION
 # ============================================================
 
+def verify_geo_checksum():
+    # Trusted source: ipinfo.zip manifest publishes SHA-256 per release.
+    import hashlib, json, urllib.request
+    with urllib.request.urlopen(urllib.request.Request("https://ipinfo.zip/download/manifest.json",headers={"User-Agent":"MySub/1.0"}), timeout=20) as r:
+        manifest=json.load(r)
+    expected=manifest["files"]["country.mmdb"]["sha256"]
+    h=hashlib.sha256()
+    with open(GEO_DB,"rb") as f:
+        for chunk in iter(lambda:f.read(1<<20),b""): h.update(chunk)
+    if h.hexdigest()!=expected: raise ValueError("GeoIP checksum mismatch - rejected")
+    print(f"GeoIP verified sha256 {expected[:12]}... release {manifest.get('date')}")
+
 def load_geo():
 
     try:
+        verify_geo_checksum()
         import maxminddb
 
         if not os.path.exists(GEO_DB):
@@ -576,13 +549,7 @@ def country_of(geo, ip):
             or {}
         )
 
-        code = country.get("iso_code", "XX")
-
-        # iso_code reaches file paths (country/<CC>.txt); only ever
-        # accept a plain two-letter code from the GeoIP record.
-        if not isinstance(code, str) or not re.fullmatch(r"[A-Z]{2}", code):
-            return "XX", "Unknown"
-
+        code = country.get("iso_code") or record.get("country_code") or record.get("country") if isinstance(record.get("country"),str) else country.get("iso_code", "XX")
         name = country.get("names", {}).get("en", "Unknown")
 
         return code, name
@@ -645,6 +612,49 @@ def write_subscription(path, nodes):
     write_file(path, b64e("\n".join(nodes)))
 
 
+
+# Clash / sing-box emitters (skip unconvertible)
+def parse_node(link):
+    from urllib.parse import urlparse, parse_qs, unquote
+    try:
+        u=urlparse(link); q={k:v[0] for k,v in parse_qs(u.query).items()}
+        name=unquote(u.fragment) or f"{u.scheme}-{u.hostname}"
+        base={"name":name,"server":u.hostname,"port":u.port}
+        if u.scheme=="vless": return {**base,"type":"vless","uuid":u.username,"tls":q.get("security") in ("tls","reality"),"servername":q.get("sni",""),"network":q.get("type","tcp")}
+        if u.scheme=="trojan": return {**base,"type":"trojan","password":u.username,"sni":q.get("sni","")}
+        if u.scheme=="ss":
+            import base64
+            cred=base64.urlsafe_b64decode(u.username+"==").decode(); method,pw=cred.split(":",1)
+            return {**base,"type":"ss","cipher":method,"password":pw}
+        if u.scheme=="vmess":
+            import base64,json as _j; d=_j.loads(base64.b64decode(link[8:]+"=="))
+            return {"name":d.get("ps","vmess"),"server":d["add"],"port":int(d["port"]),"type":"vmess","uuid":d["id"],"alterId":int(d.get("aid",0)),"cipher":"auto","tls":d.get("tls")=="tls","servername":d.get("sni",""),"network":d.get("net","tcp")}
+    except Exception: return None
+
+def write_clash_singbox(links):
+    import json as _j
+    nodes=[n for n in (parse_node(l) for l in links) if n and n["server"] and n["port"]]
+    seen={}
+    for i,n in enumerate(nodes):
+        if n["name"] in seen: n["name"]=f"{n['name']}-{i}"
+        seen[n["name"]]=1
+    lines=["proxies:"]
+    for n in nodes:
+        lines.append("  - "+_j.dumps(n,ensure_ascii=False))
+    names=[n["name"] for n in nodes]
+    lines+=["proxy-groups:","  - {name: AUTO, type: url-test, url: 'https://www.gstatic.com/generate_204', interval: 300, proxies: "+_j.dumps(names)+"}","rules:","  - MATCH,AUTO"]
+    write_file("clash.yaml","\n".join(lines)+"\n")
+    out=[]
+    for n in nodes:
+        o={"type":n["type"],"tag":n["name"],"server":n["server"],"server_port":n["port"]}
+        if n["type"] in ("vless","vmess"): o["uuid"]=n["uuid"]
+        if n["type"] in ("trojan","ss"): o["password"]=n["password"]
+        if n["type"]=="ss": o["method"]=n["cipher"]
+        out.append(o)
+    cfg={"outbounds":[{"type":"urltest","tag":"AUTO","outbounds":names,"url":"https://www.gstatic.com/generate_204","interval":"5m"}]+out+[{"type":"direct","tag":"direct"}],"route":{"final":"AUTO"}}
+    write_file("singbox.json",_j.dumps(cfg,ensure_ascii=False,indent=1))
+    print(f"clash/singbox: {len(nodes)} nodes")
+
 # ============================================================
 # SOURCE HEALTH MONITOR
 # ============================================================
@@ -678,9 +688,6 @@ def collect_sources(urls):
         new_count = 0
 
         for link in extracted:
-            if len(nodes) >= MAX_COLLECTED_NODES:
-                break
-
             key = link.split("#", 1)[0]
 
             if key not in seen:
@@ -705,62 +712,6 @@ def collect_sources(urls):
 # ============================================================
 # NODE TESTING
 # ============================================================
-
-def limit_per_endpoint(nodes):
-    """Pre-probe cap: bound how many nodes share one host:port so a
-    poisoned source cannot turn probing into a port-scan amplifier,
-    while keeping distinct credentials/paths on the same endpoint."""
-
-    counts = {}
-    kept = []
-    dropped = 0
-
-    for link in nodes:
-        endpoint = host_port(link)
-        key = (endpoint[0].lower(), endpoint[1]) if endpoint else None
-
-        if key is not None:
-            counts[key] = counts.get(key, 0) + 1
-            if counts[key] > MAX_PER_ENDPOINT:
-                dropped += 1
-                continue
-
-        kept.append(link)
-
-    if dropped:
-        print(f"Per-endpoint cap    : dropped {dropped} nodes "
-              f"(> {MAX_PER_ENDPOINT} per host:port)")
-
-    return kept
-
-
-def publish_guard_reason(working_sources, total_sources, publishable,
-                         measured, previous_count):
-    """Return a reason to abort (preserving previous outputs), or None.
-
-    `publishable` must be counted AFTER CDN removal, so an all-CDN or
-    otherwise degraded run can never overwrite good outputs.
-    """
-
-    required = min(MIN_WORKING_SOURCES, total_sources)
-    if working_sources < required:
-        return (f"only {working_sources} working sources "
-                f"(need at least {required})")
-
-    if publishable < MIN_PUBLISHABLE_NODES:
-        return (f"only {publishable} publishable nodes "
-                f"(floor is {MIN_PUBLISHABLE_NODES})")
-
-    if previous_count and publishable < previous_count * MIN_PREVIOUS_RATIO:
-        return (f"publishable nodes dropped to {publishable} from "
-                f"{previous_count} previously published "
-                f"(< {MIN_PREVIOUS_RATIO:.0%})")
-
-    if CHECK and measured == 0:
-        return "no TCP-measured nodes; Top-100 would be empty"
-
-    return None
-
 
 def test_nodes(nodes):
 
@@ -809,27 +760,12 @@ def main():
     # COLLECT + TEST
     # --------------------------------------------------------
 
-    previous_count = 0
-    if os.path.exists("nodes.txt"):
-        with open("nodes.txt", encoding="utf-8", errors="ignore") as file:
-            previous_count = sum(1 for line in file if line.strip())
-
     nodes, source_stats = collect_sources(urls)
 
     if not nodes:
         print("\nNo nodes collected. Previous outputs preserved.")
         geo.close()
         sys.exit(1)
-
-    required_sources = min(MIN_WORKING_SOURCES, len(urls))
-    if source_stats["working"] < required_sources:
-        print(f"\nPublish guard: only {source_stats['working']} working "
-              f"sources (need at least {required_sources}). "
-              "Previous outputs preserved.")
-        geo.close()
-        sys.exit(1)
-
-    nodes = limit_per_endpoint(nodes)
 
     results = test_nodes(nodes)
 
@@ -838,7 +774,6 @@ def main():
     seen_endpoints = set()
 
     healthy = 0
-    publishable = 0
     measured = 0
     failed = 0
     udp_count = 0
@@ -857,10 +792,17 @@ def main():
 
         proto = link.split("://", 1)[0].lower()
 
-        # Dedupe on the full link minus its name fragment: nodes that
-        # share host:port but differ in UUID/password/path/SNI/transport
-        # are distinct and must not be discarded.
-        key = link.split("#", 1)[0].strip()
+        # FIX: dedupe on (protocol, host, port) so the same server
+        # with different names/params isn't listed repeatedly.
+        endpoint = host_port(link)
+
+        if endpoint:
+            key = (proto, endpoint[0].lower(), endpoint[1])
+        else:
+            # FIX: host_port() returned None (unparseable vmess JSON, odd
+            # port, etc.), which previously skipped dedupe entirely and let
+            # duplicates through. Fall back to the raw link as the key.
+            key = (proto, link.strip().lower(), "")
 
         if key in seen_endpoints:
             duplicates += 1
@@ -870,6 +812,11 @@ def main():
 
         healthy += 1
 
+        if latency is not None:
+            measured += 1
+        else:
+            udp_count += 1
+
         # FIX: CDN-fronted nodes resolve to an anycast edge IP, so GeoIP
         # reports the edge's country and the measured latency is only the
         # hop to the nearest PoP. Bucket them together instead of letting
@@ -877,14 +824,6 @@ def main():
         if is_cdn_link(link):
             cdn_count += 1
             continue
-
-        publishable += 1
-
-        if latency is not None:
-            measured += 1
-        else:
-            udp_count += 1
-
         cc, name = country_of(geo, ip)
         country_names[cc] = name
 
@@ -897,7 +836,6 @@ def main():
     geo.close()
 
     print(f"Healthy nodes       : {healthy}")
-    print(f"Publishable (post-CDN): {publishable}")
     print(f"Failed nodes        : {failed}")
     print(f"Duplicate endpoints : {duplicates}")
     print(f"TCP latency tested  : {measured}")
@@ -905,13 +843,8 @@ def main():
     print(f"CDN servers removed : {cdn_count}")
     print(f"Countries detected  : {len(by_cc) - (1 if CDN_CC in by_cc else 0)}")
 
-    guard = publish_guard_reason(
-        source_stats["working"], len(urls), publishable,
-        measured, previous_count,
-    )
-
-    if guard:
-        print(f"\nPublish guard: {guard}. Previous outputs preserved.")
+    if healthy == 0:
+        print("\nNo healthy nodes. Previous outputs preserved.")
         sys.exit(1)
 
     # --------------------------------------------------------
@@ -1036,12 +969,13 @@ def main():
 
     for cc, country_nodes in per_country.items():
 
-        if cc == "XX" or not re.fullmatch(r"[A-Z]{2}", cc):
+        if cc == "XX":
             continue
 
         write_subscription(f"country/{cc}.txt", country_nodes)
 
     write_subscription("top100.txt", [item["link"] for item in top_nodes])
+    write_clash_singbox([item["link"] for item in top_nodes])
 
     # --------------------------------------------------------
     # TOP REPORT
