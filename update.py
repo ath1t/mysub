@@ -508,6 +508,7 @@ def _detect_cdn_host(host):
 # ============================================================
 
 def verify_geo_checksum():
+    if not os.path.exists(GEO_DB): open(GEO_DB,"wb").close()
     # Trusted source: ipinfo.zip manifest publishes SHA-256 per release.
     import hashlib, json, urllib.request
     with urllib.request.urlopen(urllib.request.Request("https://ipinfo.zip/download/manifest.json",headers={"User-Agent":"MySub/1.0"}), timeout=20) as r:
@@ -658,10 +659,10 @@ def write_clash_singbox(links):
     out=[]
     for n in nodes:
         o={"type":n["type"],"tag":n["name"],"server":n["server"],"server_port":n["port"]}
-        if n["type"] in ("vless","vmess"): o["uuid"]=n["uuid"]
-        if n["type"] in ("trojan","ss"): o["password"]=n["password"]
+        if n["type"] in ("vless","vmess","tuic"): o["uuid"]=n.get("uuid","")
+        if n["type"] in ("trojan","ss","hysteria2","tuic"): o["password"]=n.get("password","")
         if n["type"]=="ss": o["method"]=n["cipher"]
-        if n.get("tls"): o["tls"]={"enabled":True,"server_name":n.get("servername","")}
+        if n.get("tls") or n["type"] in ("trojan","hysteria2","tuic"): o["tls"]={"enabled":True,"server_name":n.get("servername","")}
         out.append(o)
     cfg={"outbounds":[{"type":"urltest","tag":"AUTO","outbounds":names,"url":"https://www.gstatic.com/generate_204","interval":"5m"}]+out+[{"type":"direct","tag":"direct"}],"route":{"final":"AUTO"}}
     write_file("singbox.json",_j.dumps(cfg,ensure_ascii=False,indent=1))
@@ -968,6 +969,8 @@ def main():
     # WRITE OUTPUTS
     # --------------------------------------------------------
 
+    if len(all_nodes) < 500 or not top_nodes:
+        print("Publish guard: degraded set, preserving previous outputs"); sys.exit(1)
     os.makedirs("country", exist_ok=True)
 
     for filename in os.listdir("country"):
@@ -976,8 +979,6 @@ def main():
         if os.path.isfile(filepath):
             os.remove(filepath)
 
-    if len(all_nodes) < 100:
-        print("Publish guard: too few nodes, preserving previous outputs"); sys.exit(1)
     write_file("nodes.txt", "\n".join(all_nodes) + "\n")
     write_subscription("sub", all_nodes)
 
@@ -986,6 +987,8 @@ def main():
         if cc == "XX":
             continue
 
+        import re as _re
+        if not _re.fullmatch(r"[A-Z]{2}", cc): continue
         write_subscription(f"country/{cc}.txt", country_nodes)
 
     write_subscription("top100.txt", [item["link"] for item in top_nodes])
