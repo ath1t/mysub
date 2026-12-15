@@ -66,7 +66,7 @@ jobs:
         run: |
           set -e
 
-          test -s sub
+          test -d sub
           test -s nodes.txt
           test -s COUNTRIES.md
           test -s top100.txt
