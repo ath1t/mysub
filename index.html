@@ -587,7 +587,7 @@ select{cursor:pointer;flex:0 1 320px}
         const cc = document.getElementById('countrySelect').value;
         const input = document.getElementById('countrySubUrl');
         input.value = cc ? `${BASE}country/${cc}.txt` : '';
-        document.getElementById('myanmarBestNote').style.display = isMyanmarBestActive ? 'block' : 'none';
+        const _n=document.getElementById('myanmarBestNote'); if(_n) _n.style.display = isMyanmarBestActive ? 'block' : 'none';
     }
 
     function onCountryChange() {
@@ -623,7 +623,7 @@ select{cursor:pointer;flex:0 1 320px}
         setMyanmarSwitch(true);
         document.getElementById('countrySelect').value = "";
         document.getElementById('countrySubUrl').value = `${BASE}country/SG.txt`;
-        document.getElementById('myanmarBestNote').style.display = 'block';
+        const _n=document.getElementById('myanmarBestNote'); if(_n) _n.style.display = 'block';
         renderNodeList();
         loadCountryNodes('TH');
     }
