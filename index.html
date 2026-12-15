@@ -312,7 +312,12 @@ select{cursor:pointer;flex:0 1 320px}
     </section>
 
     <section class="tile" id="countries">
-        <h2>Clash / sing-box</h2><p><a href="clash.yaml">clash.yaml</a> · <a href="singbox.json">singbox.json</a> (Top100, auto-updated)</p>
+        <h2>Clash / sing-box</h2>
+        <p class="lede">Top100 in Clash YAML and sing-box JSON, auto-updated like other subscriptions.</p>
+        <div class="tile-body">
+            <div class="sub-box"><input type="text" id="clashUrl" class="sub-input" readonly aria-label="Clash subscription link"><button class="btn btn-sm" data-icon="copy" onclick="copyText('clashUrl', this)">Copy</button></div>
+            <div class="sub-box"><input type="text" id="singboxUrl" class="sub-input" readonly aria-label="sing-box subscription link"><button class="btn btn-sm" data-icon="copy" onclick="copyText('singboxUrl', this)">Copy</button></div>
+        </div>
         <h2>Country subscriptions</h2>
         <p class="lede">Pick a country, or use the Myanmar shortcut for Singapore and Thailand.</p>
         <div class="tile-body">
@@ -477,6 +482,8 @@ select{cursor:pointer;flex:0 1 320px}
     // Default subscription points at the raw nodes.txt on GitHub.
     const mainUrl = BASE + 'nodes.txt';
     document.getElementById('mainSubUrl').value = mainUrl;
+    document.getElementById('clashUrl').value = BASE + 'clash.yaml';
+    document.getElementById('singboxUrl').value = BASE + 'singbox.json';
 
     let allParsedNodes = [];
     // Keep on window: a top-level `let` is not exposed as window.myChart.
