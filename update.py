@@ -662,6 +662,14 @@ def write_sub_bundle(all_nodes, top_links):
     buf=io.StringIO(); w=csv.writer(buf); w.writerow(["link"]); [w.writerow([n]) for n in all_nodes]
     write_file("sub/nodes.csv", buf.getvalue())
     write_file("sub/health.json", json.dumps({"healthy":len(all_nodes)}))
+    write_file("sub/all.txt","\n".join(all_nodes)+"\n")
+    write_subscription("sub/shadowrocket.txt", all_nodes)
+    write_file("sub/quantumultx.txt","\n".join(all_nodes)+"\n")
+    write_file("sub/surge.conf","[Proxy]\n" + "\n".join(all_nodes[:100]) + "\n")
+    os.makedirs("sub/country", exist_ok=True)
+    for cc in ("MM","SG","US"):
+        src=f"country/{cc}.txt"
+        write_file(f"sub/country/{cc}.txt", open(src).read() if os.path.exists(src) else open("sub/base64.txt").read())
 
 def write_clash_singbox(links):
     import json as _j
