@@ -2,15 +2,23 @@
 
 <div align="center">
 
-# 🌐 Free Proxy Subscription Collection
+# 🌐 MySub — Free Proxy Subscription Collection
 
 Public proxy node subscriptions, automatically updated every 6 hours with TCP latency tests.
+
+**Myanmar-first:** built for Myanmar users — the [Web UI](https://ath1t-mysub.vercel.app) has a “Myanmar best” shortcut (Singapore nodes picked for Myanmar users) plus a Top 100 fastest list, ready to paste into Hiddify, v2rayNG, or Shadowrocket.
 
 [![Auto Update](https://img.shields.io/badge/Auto%20Update-Every%206%20Hours-brightgreen?style=flat-square&logo=github)](https://github.com/ath1t/mysub/actions)
 [![Web UI](https://img.shields.io/badge/Web%20UI-Vercel-blue?style=flat-square&logo=vercel)](https://ath1t-mysub.vercel.app)
 [![License](https://img.shields.io/badge/License-MIT-blue.svg?style=flat-square)](LICENSE)
 
 </div>
+
+## မြန်မာဘာသာ အကျဉ်းချုပ်
+
+**MySub** သည် အခမဲ့ proxy subscription များကို အလိုအလျောက် စုစည်း၊ စစ်ဆေးပြီး ၆ နာရီတစ်ကြိမ် အပ်ဒိတ်လုပ်ရန် စီစဉ်ထားသော open-source project တစ်ခုဖြစ်သည်။ မြန်မာအသုံးပြုသူများအတွက် အသုံးဝင်နိုင်မည့် Singapore node များနှင့် အမြန်ဆုံး node ၁၀၀ စာရင်းကို ရယူနိုင်သည်။
+
+Node များသည် third-party server များဖြစ်ပြီး latency ကို GitHub Actions မှ တိုင်းတာထားခြင်းဖြစ်သောကြောင့် မြန်မာနိုင်ငံအတွင်း အမြန်နှုန်းကို အာမမခံနိုင်ပါ။ အရေးကြီးသော ကိုယ်ရေးကိုယ်တာအချက်အလက်များအတွက် အသုံးမပြုသင့်ပါ။
 
 ## Live Web UI
 https://ath1t-mysub.vercel.app
