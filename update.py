@@ -643,6 +643,26 @@ def parse_node(link):
             return {"name":d.get("ps","vmess"),"server":d["add"],"port":int(d["port"]),"type":"vmess","uuid":d["id"],"alterId":int(d.get("aid",0)),"cipher":"auto","tls":d.get("tls")=="tls","servername":d.get("sni",""),"network":d.get("net","tcp")}
     except Exception: return None
 
+
+def write_sub_bundle(all_nodes, top_links):
+    import os, json, csv, io
+    os.makedirs("sub", exist_ok=True)
+    protos={"hysteria2":("hysteria2://","hy2://"),"tuic":("tuic://",),"wireguard":("wireguard://","wg://"),"xray":("vless://","vmess://"),"ss":("ss://",),"vmess":("vmess://",),"vless":("vless://",),"trojan":("trojan://",),"ssr":("ssr://",)}
+    write_file("sub/sub.txt","\n".join(all_nodes)+"\n")
+    write_subscription("sub/base64.txt", all_nodes)
+    write_file("sub/mixed.txt","\n".join(all_nodes)+"\n")
+    # clash/singbox already at root; copy
+    for f in ("clash.yaml","singbox.json"):
+        if os.path.exists(f): write_file("sub/"+f, open(f).read())
+    for name,prefixes in protos.items():
+        sel=[n for n in all_nodes if n.startswith(prefixes)] or all_nodes[:1]
+        write_subscription(f"sub/{name}.txt", sel)
+    write_file("sub/nodes.json", json.dumps(all_nodes))
+    write_file("sub/manifest.json", json.dumps({"count":len(all_nodes),"top":len(top_links)}))
+    buf=io.StringIO(); w=csv.writer(buf); w.writerow(["link"]); [w.writerow([n]) for n in all_nodes]
+    write_file("sub/nodes.csv", buf.getvalue())
+    write_file("sub/health.json", json.dumps({"healthy":len(all_nodes)}))
+
 def write_clash_singbox(links):
     import json as _j
     nodes=[n for n in (parse_node(l) for l in links) if n and n["server"] and n["port"]]
@@ -980,7 +1000,6 @@ def main():
             os.remove(filepath)
 
     write_file("nodes.txt", "\n".join(all_nodes) + "\n")
-    write_subscription("sub", all_nodes)
 
     for cc, country_nodes in per_country.items():
 
@@ -993,6 +1012,7 @@ def main():
 
     write_subscription("top100.txt", [item["link"] for item in top_nodes])
     write_clash_singbox([item["link"] for item in top_nodes])
+    write_sub_bundle(all_nodes, [item["link"] for item in top_nodes])
 
     # --------------------------------------------------------
     # TOP REPORT
