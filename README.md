@@ -8,7 +8,7 @@ Public proxy node subscriptions, updated on a schedule with TCP latency tests.
 
 **Myanmar-first:** the [Web UI](https://mysub.ath1t.workers.dev/) has a “Myanmar nearby (SG)” shortcut — Singapore nodes chosen for Myanmar users — and a Top 100 list, ready to paste into Hiddify, v2rayNG, or Shadowrocket.
 
-[![Auto Update](https://img.shields.io/badge/Auto%20Update-Every%206%20Hours-brightgreen?style=flat-square&logo=github)](https://github.com/ath1t/mysub/actions)
+[![Auto Update](https://img.shields.io/badge/Auto%20Update-Scheduled-brightgreen?style=flat-square&logo=github)](https://github.com/ath1t/mysub/actions)
 [![Web UI](https://img.shields.io/badge/Web%20UI-Workers-blue?style=flat-square&logo=cloudflare)](https://mysub.ath1t.workers.dev/)
 [![License](https://img.shields.io/badge/License-MIT-blue.svg?style=flat-square)](LICENSE)
 
