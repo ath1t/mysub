@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://ath1t-mysub.vercel.app/sitemap.xml
+Sitemap: https://mysub.ath1t.workers.dev/sitemap.xml

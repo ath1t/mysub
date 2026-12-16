@@ -6,10 +6,10 @@
 
 Public proxy node subscriptions, automatically updated every 6 hours with TCP latency tests.
 
-**Myanmar-first:** the [Web UI](https://ath1t-mysub.vercel.app) has a “Myanmar nearby (SG)” shortcut — Singapore nodes chosen for Myanmar users — and a Top 100 list, ready to paste into Hiddify, v2rayNG, or Shadowrocket.
+**Myanmar-first:** the [Web UI](https://mysub.ath1t.workers.dev/) has a “Myanmar nearby (SG)” shortcut — Singapore nodes chosen for Myanmar users — and a Top 100 list, ready to paste into Hiddify, v2rayNG, or Shadowrocket.
 
 [![Auto Update](https://img.shields.io/badge/Auto%20Update-Every%206%20Hours-brightgreen?style=flat-square&logo=github)](https://github.com/ath1t/mysub/actions)
-[![Web UI](https://img.shields.io/badge/Web%20UI-Vercel-blue?style=flat-square&logo=vercel)](https://ath1t-mysub.vercel.app)
+[![Web UI](https://img.shields.io/badge/Web%20UI-Workers-blue?style=flat-square&logo=cloudflare)](https://mysub.ath1t.workers.dev/)
 [![License](https://img.shields.io/badge/License-MIT-blue.svg?style=flat-square)](LICENSE)
 
 </div>
@@ -21,7 +21,7 @@ Public proxy node subscriptions, automatically updated every 6 hours with TCP la
 Node များသည် ပြင်ပဆာဗာများဖြစ်ပြီး latency ကို GitHub Actions မှ တိုင်းတာထားသောကြောင့် မြန်မာနိုင်ငံအတွင်းမှ အမြန်နှုန်းကို အာမမခံနိုင်ပါ။ အရေးကြီးသော ကိုယ်ရေးကိုယ်တာ အချက်အလက်များအတွက် အသုံးမပြုသင့်ပါ။
 
 ## Live Web UI
-https://ath1t-mysub.vercel.app
+https://mysub.ath1t.workers.dev/
 
 ## Direct Subscription Links
 | Category | URL |
