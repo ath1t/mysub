@@ -4,7 +4,7 @@
 
 # 🌐 MySub — Free Proxy Subscription Collection
 
-Public proxy node subscriptions, automatically updated every 6 hours with TCP latency tests.
+Public proxy node subscriptions, updated on a schedule with TCP latency tests.
 
 **Myanmar-first:** the [Web UI](https://mysub.ath1t.workers.dev/) has a “Myanmar nearby (SG)” shortcut — Singapore nodes chosen for Myanmar users — and a Top 100 list, ready to paste into Hiddify, v2rayNG, or Shadowrocket.
 
@@ -51,7 +51,7 @@ https://mysub.ath1t.workers.dev/
 Paste Base64 links into your client subscription settings. `nodes.txt`, `sub/all.txt`, and `sub/mixed.txt` are plain link lists. `sub/surge.conf` is a Surge config and `sub/quantumultx.txt` is a Quantumult X list. `sub/country/` has one Base64 file per country code (`CC.txt`); the Singapore file is linked above. [COUNTRIES.md](COUNTRIES.md) indexes the matching `country/CC.txt` files. `sub/clash.yaml` and `sub/singbox.json` match the Clash and sing-box files at the repository root.
 
 ## Freshness
-Updates are scheduled every 6 hours, but GitHub scheduled workflows can be delayed or dropped, and a run with no output changes creates no commit. Check the latest commit time before assuming nodes are fresh.
+Updates run on a schedule, but GitHub scheduled workflows can be delayed or dropped, and a run with no output changes creates no commit. Check the latest commit time before assuming nodes are fresh.
 
 ## Latency
 Latency is TCP connection time measured from GitHub Actions servers, not your device/ISP and not ICMP ping. A few milliseconds on a far-away country means that address is close to the GitHub Actions runner, not the speed you would see from home. UDP nodes are excluded from TCP testing. Test in your own client.
