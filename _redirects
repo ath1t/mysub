@@ -1,0 +1,3 @@
+/sub /sub/base64.txt 200
+/nodes /nodes.txt 200
+/country/:cc /country/:cc.txt 200

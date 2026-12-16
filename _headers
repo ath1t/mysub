@@ -1,0 +1,7 @@
+/*
+  Content-Security-Policy: default-src 'self'; base-uri 'self'; object-src 'none'; frame-ancestors 'none'; form-action 'none'; script-src 'self' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com 'sha256-29ecnO2RsVhCf3OgydAc9+/K6m72NdhV+P5B5nqbzxw=' 'sha256-VNG+Y1WqAjaopnigU13/CAV8FznTp7/mLI+M5a07DyA=' 'sha256-htxCU17FDdbOAcSgn/3h9UmZ6rO/WVhshwy71T8kvoU='; style-src 'self' https://fonts.googleapis.com 'sha256-nUMSXNTJkoDTC2YoesmfZVRl172WMKZh8WfP9UAupmY='; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: https:; connect-src 'self' https://raw.githubusercontent.com https://cdn.jsdelivr.net https://fastly.jsdelivr.net https://api.github.com
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  X-Frame-Options: DENY
+  Permissions-Policy: camera=(), microphone=(), geolocation=()
+  Strict-Transport-Security: max-age=63072000; includeSubDomains; preload
