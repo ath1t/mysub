@@ -43,14 +43,44 @@ def test_display_name_without_code_is_not_a_filename():
     assert update.country_of(geo, "8.8.8.8") == ("XX", "Germany")
 
 
+def _ss_password(link):
+    """Return the password encoded in an ss:// link."""
+
+    body = link.split("#", 1)[0][5:].split("?", 1)[0]
+
+    if "@" not in body:
+        decoded = update.b64d(update.unquote(body))
+        cred, _endpoint = decoded.rsplit("@", 1)
+        return cred.split(":", 1)[1]
+
+    userinfo = update.unquote(body.rsplit("@", 1)[0])
+
+    if ":" in userinfo:
+        return userinfo.split(":", 1)[1]
+
+    return update.b64d(userinfo).split(":", 1)[1]
+
+
 def test_reported_ss_lines_parse():
-    lines = open("nodes.txt", encoding="utf-8").read().splitlines()
-    for number in (244, 356, 389, 563, 594):
-        link = lines[number - 1]
-        assert link.startswith("ss://"), number
+    root = os.path.dirname(os.path.abspath(update.__file__))
+    lines = open(os.path.join(root, "nodes.txt"), encoding="utf-8").read().splitlines()
+    links = [line for line in lines if line.startswith("ss://")]
+    assert links, "nodes.txt contains no ss:// lines"
+    parsed = 0
+
+    for link in links:
         node = update.parse_node(link)
-        assert node and node["type"] == "ss", number
-        assert node["cipher"] and node["password"] and node["server"] and node["port"]
+
+        # parse_node rejects an empty password. Those URIs are still ss:// lines,
+        # and every link that actually carries a password must parse.
+        if node is None and _ss_password(link) == "":
+            continue
+
+        assert node and node["type"] == "ss", link
+        assert node["cipher"] and node["password"] and node["server"] and node["port"], link
+        parsed += 1
+
+    assert parsed, "nodes.txt contains no parseable ss:// lines"
 
 
 def test_rename_keeps_query():
