@@ -70,58 +70,6 @@
         -apple-system, "Segoe UI", Roboto, "Noto Sans Myanmar",
         "Myanmar Text", "Myanmar Sangam MN", Padauk, sans-serif;
 
-    --g25:#ffffff;
-    --g50:#f8f8f8;
-    --g75:#f3f3f3;
-    --g100:#e9e9e9;
-    --g200:#e1e1e1;
-    --g300:#dadada;
-    --g400:#c6c6c6;
-    --g500:#909090;
-    --g600:#6d6d6d;
-    --g700:#4b4b4b;
-    --g800:#222222;
-    --g900:#131313;
-
-    --accent:rgb(59,99,251);
-    --accent-hover:#2f55e4;
-    --accent-text:#3b63fb;
-
-    --positive:#05834e;
-    --notice:#e68619;
-    --negative:#d31510;
-
-    --bg:var(--g25);
-    --layer:var(--g50);
-    --text:var(--g900);
-    --text-muted:var(--g600);
-    --line:var(--g300);
-    --field-line:#767676;
-    --fill:var(--g25);
-    --quiet:var(--g100);
-    --primary:var(--g800);
-    --on-primary:var(--g25);
-    --link:var(--accent-text);
-    --red:var(--negative);
-    --warning:#b25000;
-
-    --s-100:8px;
-    --s-200:12px;
-    --s-300:16px;
-    --s-400:24px;
-    --s-500:32px;
-    --s-600:40px;
-    --s-800:64px;
-
-    --r-s:4px;
-    --r-m:8px;
-    --r-l:10px;
-    --r-xl:16px;
-
-    color-scheme:dark;
-}
-
-:root[data-theme="dark"] {
     --g25:#111111;
     --g50:#1b1b1b;
     --g75:#222222;
@@ -135,9 +83,40 @@
     --g800:#f3f3f3;
     --g900:#ffffff;
 
+    --accent:rgb(59,99,251);
+    --accent-hover:#2f55e4;
     --accent-text:#7a98ff;
-    --warning:#e68619;
+
+    --positive:#05834e;
+    --notice:#e68619;
+    --negative:#d31510;
+
+    --bg:var(--g25);
+    --layer:var(--g50);
+    --text:var(--g900);
+    --text-muted:var(--g600);
+    --line:var(--g300);
     --field-line:#8a8a8a;
+    --fill:var(--g25);
+    --quiet:var(--g100);
+    --primary:var(--g800);
+    --on-primary:var(--g25);
+    --link:var(--accent-text);
+    --red:var(--negative);
+    --warning:#e68619;
+
+    --s-100:8px;
+    --s-200:12px;
+    --s-300:16px;
+    --s-400:24px;
+    --s-500:32px;
+    --s-600:40px;
+    --s-800:64px;
+
+    --r-s:4px;
+    --r-m:8px;
+    --r-l:10px;
+    --r-xl:16px;
 
     color-scheme:dark;
 }
@@ -369,9 +348,15 @@ a:hover {
 }
 
 .hero .my {
-    font-size:16px;
-    color:var(--text-muted);
-    margin-top:var(--s-100);
+    font-size:17px;
+    font-weight:500;
+    color:var(--text);
+    margin-top:var(--s-300);
+    padding:var(--s-200) var(--s-300);
+    background:var(--layer);
+    border-left:3px solid var(--accent);
+    border-radius:0 var(--r-m) var(--r-m) 0;
+    line-height:1.6;
 }
 
 .safety {
@@ -1120,7 +1105,7 @@ select:focus-visible,
 
     <p class="my" lang="my">
         မြန်မာပြည်ကနေ သုံးဖို့ အနီးဆုံး စင်ကာပူ node တွေနဲ့ အခမဲ့ link ပါပြီးသားပါ။
-        ကူးပြီး app ထဲ ထည့်လိုက်ရုံပါပဲ။
+        copyယူပြီး app ထဲ တန်းထည့်လိုက်ရုံပါပဲ။
     </p>
 
     <p class="safety">
