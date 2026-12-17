@@ -1,4 +1,4 @@
-![MySub](assets/mysub-banner.jpg)
+![MySub](assets/mysub-banner.png)
 
 <div align="center">
 
