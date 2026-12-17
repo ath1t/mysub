@@ -6,7 +6,7 @@
 <title>MySub • Free proxy subscriptions</title>
 <meta name="description" content="MySub — free proxy subscriptions, updated on a schedule. Myanmar-first: nearby SG nodes for Myanmar users. Let's feel the freedom together.">
 <link rel="canonical" href="https://mysub.ath1t.workers.dev/">
-<meta name="theme-color" content="#04101F">
+<meta name="theme-color" id="themeColor" content="#ffffff">
 <link rel="icon" href="/favicon.ico" sizes="32x32">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='42' fill='%2304101F'/%3E%3Ccircle cx='50' cy='38' r='10' fill='%23FFB300'/%3E%3Ccircle cx='32' cy='64' r='8' fill='%2300C2FF'/%3E%3Ccircle cx='68' cy='64' r='8' fill='%2300C2FF'/%3E%3C/svg%3E" type="image/svg+xml">
 <meta property="og:type" content="website">
@@ -30,15 +30,23 @@
     document.documentElement.setAttribute('data-theme', mode);
   })();
 </script>
-<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js" integrity="sha384-9nhczxUqK87bcKHh20fSQcTGD4qq5GhayNYSYWqwBkINBhOfQLg/P5HG5lF1urn4" crossorigin="anonymous"></script>
 <script>
-  if (!window.Chart) {
-    var fallback = document.createElement("script");
-    fallback.src = "https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js";
-    fallback.integrity = "sha384-bs/nf9FbdNouRbMiFcrcZfLXYPKiPaGVGplVbv7dLGECccEXDW+S3zjqSKR5ZEaD";
-    fallback.crossOrigin = "anonymous";
-    document.head.appendChild(fallback);
-  }
+  // Load Chart.js without blocking first paint; fall back to cdnjs if the first host fails.
+  (function () {
+    var srcs = [
+      ["https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js", "sha384-9nhczxUqK87bcKHh20fSQcTGD4qq5GhayNYSYWqwBkINBhOfQLg/P5HG5lF1urn4"],
+      ["https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js", "sha384-bs/nf9FbdNouRbMiFcrcZfLXYPKiPaGVGplVbv7dLGECccEXDW+S3zjqSKR5ZEaD"]
+    ];
+    function load(i) {
+      if (i >= srcs.length) return;
+      var el = document.createElement("script");
+      el.src = srcs[i][0]; el.integrity = srcs[i][1]; el.crossOrigin = "anonymous";
+      el.onload = function () { window.dispatchEvent(new Event("chartjs-ready")); };
+      el.onerror = function () { el.remove(); load(i + 1); };
+      document.head.appendChild(el);
+    }
+    load(0);
+  })();
 </script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -268,7 +276,7 @@ select{cursor:pointer;flex:0 1 320px}
   .stat-val{font-size:25px}
   .tile{padding:var(--s-300)}
   .gnav{height:auto}
-  .gnav-inner{min-height:56px;padding-top:4px;padding-bottom:4px}
+  .gnav-inner{min-height:56px;padding-top:4px;padding-bottom:4px;flex-wrap:wrap;gap:var(--s-100)}
   .node-item{flex-direction:column;align-items:stretch}
   .node-name{flex-basis:100%}
   .node-actions{width:100%}
@@ -288,6 +296,7 @@ select{cursor:pointer;flex:0 1 320px}
 </style>
 </head>
 <body>
+<noscript><p style="padding:16px;font-family:sans-serif">MySub needs JavaScript to list nodes. Default subscription link: <a href="https://raw.githubusercontent.com/ath1t/mysub/main/sub/base64.txt">sub/base64.txt</a></p></noscript>
 
 <a class="skip" href="#content">Skip to content</a>
 <div id="copyLive" class="visually-hidden" aria-live="polite"></div>
@@ -534,7 +543,11 @@ select{cursor:pointer;flex:0 1 320px}
     document.querySelectorAll('[data-import]').forEach((button) => {
         button.addEventListener('click', () => importTo(button.dataset.import));
     });
-    document.getElementById('countrySelect').addEventListener('change', onCountryChange);
+    document.getElementById('countrySelect').addEventListener('change', () => {
+        onCountryChange();
+        const cc = document.getElementById('countrySelect').value;
+        if (cc) loadCountryNodes(cc);
+    });
     document.getElementById('myanmarSwitch').addEventListener('click', toggleMyanmarBest);
     document.getElementById('nodeSearchInput').addEventListener('input', renderNodeList);
     const ad = document.getElementById('floatAd');
@@ -556,7 +569,7 @@ select{cursor:pointer;flex:0 1 320px}
     let allParsedNodes = [];
     // Keep on window: a top-level `let` is not exposed as window.myChart.
     window.myChart = null;
-    var myChart = null;
+    
     let isMyanmarBestActive = false;
 
     /* ---------- Light / Dark ---------- */
@@ -569,6 +582,7 @@ select{cursor:pointer;flex:0 1 320px}
             b.setAttribute('aria-checked', on ? 'true' : 'false');
             b.tabIndex = on ? 0 : -1;
         });
+        var tc = document.getElementById('themeColor'); if (tc) tc.setAttribute('content', mode === 'dark' ? '#111111' : '#ffffff');
         if (persist) { try { localStorage.setItem(THEME_KEY, mode); } catch (e) {} }
         if (window.myChart) renderChartColors();
     }
@@ -588,6 +602,15 @@ select{cursor:pointer;flex:0 1 320px}
     });
 
     applyTheme(document.documentElement.getAttribute('data-theme') || 'light', false);
+    if (window.matchMedia) {
+        const mq = window.matchMedia('(prefers-color-scheme: dark)');
+        const onSys = (e) => {
+            let saved = null;
+            try { saved = localStorage.getItem(THEME_KEY); } catch (_) {}
+            if (saved !== 'light' && saved !== 'dark') applyTheme(e.matches ? 'dark' : 'light', false);
+        };
+        if (mq.addEventListener) mq.addEventListener('change', onSys);
+    }
 
     /* ---------- Myanmar switch ---------- */
     function setMyanmarSwitch(on) {
@@ -630,7 +653,7 @@ select{cursor:pointer;flex:0 1 320px}
         }
 
         const live = document.getElementById('copyLive');
-        if (live) live.textContent = copied ? 'Copied' : 'Copy failed';
+        if (live) { live.textContent = ''; setTimeout(() => { live.textContent = copied ? 'Copied' : 'Copy failed'; }, 50); }
 
         if (copied && btnElement) {
             const lbl = btnElement.querySelector('.lbl');
@@ -691,7 +714,7 @@ select{cursor:pointer;flex:0 1 320px}
                 .map(parseProxyNode);
             extraCountryNodes[cc] = add;
             allParsedNodes = allParsedNodes.concat(add);
-            document.getElementById('totalNodes').innerText = allParsedNodes.length;
+            
         } catch (e) {}
         renderNodeList();
     }
@@ -708,6 +731,7 @@ select{cursor:pointer;flex:0 1 320px}
 
     /* ---------- Chart ---------- */
     let lastBrackets = null;
+    window.addEventListener('chartjs-ready', () => { if (lastBrackets) renderChart(lastBrackets); });
 
     function chartColors() {
         const dark = document.documentElement.getAttribute('data-theme') === 'dark';
@@ -958,10 +982,12 @@ select{cursor:pointer;flex:0 1 320px}
         const listContainer = document.getElementById('nodePreviewList');
         listContainer.innerHTML = '<div class="empty">Loading nodes...</div>';
 
+        const nodesReq = fetchRepo('nodes.txt');
+        nodesReq.catch(() => {});
         const mdLoaded = await loadCountriesFromMarkdown();
 
         try {
-            const res = await fetchRepo('nodes.txt');
+            const res = await nodesReq;
             let text = (await res.text()).trim();
 
             if (!text.includes('://')) {
@@ -972,7 +998,7 @@ select{cursor:pointer;flex:0 1 320px}
             const lines = text.split(/\r?\n/).map(l => l.trim()).filter(l => l !== '' && l.includes('://'));
             document.getElementById('totalNodes').innerText = lines.length;
 
-            allParsedNodes = [];
+            allParsedNodes = []; for (const k in extraCountryNodes) delete extraCountryNodes[k];
             let lowestPing = null;
             const countriesSet = new Set();
             const brackets = { l50: 0, l100: 0, l200: 0, l500: 0, gt500: 0, na: 0 };
@@ -1038,13 +1064,13 @@ select{cursor:pointer;flex:0 1 320px}
         const links = {
             hiddify: `hiddify://import/${mainUrl}#mysub`,
             v2rayng: `v2rayng://install-sub?url=${u}&name=mysub`,
-            shadowrocket: `shadowrocket://add/sub://${btoa(unescape(encodeURIComponent(mainUrl)))}?remark=mysub`,
+            shadowrocket: `shadowrocket://add/sub://${btoa(mainUrl)}?remark=mysub`,
             clash: `clash://install-config?url=${encodeURIComponent(BASE+'clash.yaml')}&name=mysub`,
             singbox: `sing-box://import-remote-profile?url=${encodeURIComponent(BASE+'singbox.json')}#mysub`,
             streisand: `streisand://import/${mainUrl}#mysub`,
             v2box: `v2box://install-sub?url=${btoa(mainUrl)}&name=mysub`
         };
-        window.location.href = links[app];
+        if (links[app]) window.location.href = links[app];
     }
 
     function showUpdatedAt(date) {
