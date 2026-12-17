@@ -20,7 +20,7 @@
       "headers": [
         {
           "key": "Content-Security-Policy",
-          "value": "default-src 'self'; base-uri 'self'; object-src 'none'; frame-ancestors 'none'; form-action 'none'; script-src 'self' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com 'sha256-29ecnO2RsVhCf3OgydAc9+/K6m72NdhV+P5B5nqbzxw=' 'sha256-VNG+Y1WqAjaopnigU13/CAV8FznTp7/mLI+M5a07DyA=' 'sha256-htxCU17FDdbOAcSgn/3h9UmZ6rO/WVhshwy71T8kvoU='; style-src 'self' https://fonts.googleapis.com 'sha256-nUMSXNTJkoDTC2YoesmfZVRl172WMKZh8WfP9UAupmY='; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: https:; connect-src 'self' https://raw.githubusercontent.com https://cdn.jsdelivr.net https://fastly.jsdelivr.net https://api.github.com"
+          "value": "default-src 'self'; base-uri 'self'; object-src 'none'; frame-ancestors 'none'; form-action 'none'; script-src 'self' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com 'sha256-eKCXDhWfWhmtXBdD+Ed+RsiY1lYEwifsOOjs2/oXBVA=' 'sha256-n+H9Tt106/yEzAmi53D61lARRfV/hpJRUp0e/upayes=' 'sha256-1gnyVFrGv/iSE3mzwDJ2JZWyiI96VpDDZBo1FmbpgI4='; style-src 'self' https://fonts.googleapis.com 'sha256-YbxWq4eaBKEK0BEoflZ+TGYOZNR58XDFxmSLRE6ixDY='; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: https:; connect-src 'self' https://raw.githubusercontent.com https://cdn.jsdelivr.net https://fastly.jsdelivr.net https://api.github.com"
         },
         {"key": "X-Content-Type-Options", "value": "nosniff"},
         {"key": "Referrer-Policy", "value": "strict-origin-when-cross-origin"},

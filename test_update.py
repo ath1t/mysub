@@ -363,3 +363,35 @@ def test_verify_outputs_parses_and_rejects_corruption(tmp_path, monkeypatch):
         assert "singbox.json" in str(error)
     else:
         raise AssertionError("corrupt singbox.json passed verification")
+
+
+def test_csp_hashes_match_index_and_workflows_parse():
+    """Cloudflare _headers CSP hashes must match inline script/style.
+
+    A stale hash silently blocks all inline JS/CSS on the live site
+    (stats stuck at '--', 'Fetching nodes...'), so any index.html edit
+    must update _headers and vercel.json in the same commit.
+    """
+    import base64
+    import hashlib
+    import re
+
+    root = os.path.dirname(os.path.abspath(update.__file__))
+    html = open(os.path.join(root, "index.html"), encoding="utf-8").read()
+    headers = open(os.path.join(root, "_headers"), encoding="utf-8").read()
+    vercel = open(os.path.join(root, "vercel.json"), encoding="utf-8").read()
+    for tag in ("script", "style"):
+        for match in re.finditer(
+            rf"<{tag}([^>]*)>(.*?)</{tag}>", html, re.S | re.I
+        ):
+            body = match.group(2)
+            if not body.strip():
+                continue
+            digest = base64.b64encode(
+                hashlib.sha256(body.encode()).digest()
+            ).decode()
+            assert f"'sha256-{digest}'" in headers, f"{tag} hash stale in _headers"
+            assert f"'sha256-{digest}'" in vercel, f"{tag} hash stale in vercel.json"
+    for name in ("update.yml", "ci.yml"):
+        path = os.path.join(root, ".github", "workflows", name)
+        yaml.safe_load(open(path, encoding="utf-8"))
