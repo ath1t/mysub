@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>MySub • Free proxy subscriptions</title>
-<meta name="description" content="MySub — free proxy subscriptions, updated on a schedule. Myanmar-first: nearby SG nodes for Myanmar users. Let's feel the freedom together.">
+<meta name="description" content="MySub — free proxy subscriptions, updated on a schedule. Myanmar-first: nearby Singapore nodes for Myanmar users. Let's feel the freedom together.">
 <link rel="canonical" href="https://mysub.ath1t.workers.dev/">
 <meta name="theme-color" id="themeColor" content="#111111">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
@@ -13,13 +13,13 @@
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="MySub">
 <meta property="og:title" content="MySub • Free proxy subscriptions">
-<meta property="og:description" content="Updated on a schedule. Myanmar-first SG nodes, Top 100 lowest TCP latency. Let's feel the freedom together ">
+<meta property="og:description" content="Updated on a schedule. Myanmar-first Singapore nodes, Top 100 lowest TCP latency. Let's feel the freedom together ">
 <meta property="og:url" content="https://mysub.ath1t.workers.dev/">
 <meta property="og:image" content="https://raw.githubusercontent.com/ath1t/mysub/main/assets/mysub-banner.jpg">
 
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="MySub • Free proxy subscriptions">
-<meta name="twitter:description" content="Updated on a schedule. Myanmar-first SG nodes, Top 100 lowest TCP latency.">
+<meta name="twitter:description" content="Updated on a schedule. Myanmar-first Singapore nodes, Top 100 lowest TCP latency.">
 <meta name="twitter:image" content="https://raw.githubusercontent.com/ath1t/mysub/main/assets/mysub-banner.jpg">
 
 <script>
@@ -1205,7 +1205,7 @@ select:focus-visible,
     </section>
 
     <section class="tile" id="countries">
-        <h2>Country subscriptions</h2>
+        <h2>Country selection</h2>
         <p class="lede">Pick a country, or use the Myanmar nearby shortcut.</p>
 
         <div class="tile-body">
@@ -1215,7 +1215,7 @@ select:focus-visible,
                 </select>
 
                 <label class="switch-row">
-                    <span>Myanmar nearby (SG)</span>
+                    <span>Myanmar nearby (Singapore)</span>
                     <button type="button" class="switch" role="switch"
                         aria-checked="false" id="myanmarSwitch"
                         aria-label="Myanmar nearby, Singapore">
@@ -1226,7 +1226,7 @@ select:focus-visible,
             <div class="sub-box">
                 <input type="text" id="countrySubUrl" class="sub-input"
                     readonly placeholder="Select a country above"
-                    aria-label="Country subscription link">
+                    aria-label="Country selection link">
 
                 <button class="btn btn-sm" id="countryCopyBtn"
                     data-icon="copy" data-copy="countrySubUrl" disabled>
@@ -1316,7 +1316,7 @@ select:focus-visible,
 
         <div class="tile-body">
             <input type="text" id="nodeSearchInput" class="search-bar"
-                placeholder="Search by country or protocol (SG, JP, VLESS…)"
+                placeholder="Search by country or protocol (Singapore, Japan, VLESS…)"
                 aria-label="Search nodes">
 
             <div class="node-list" id="nodePreviewList">
@@ -1439,6 +1439,29 @@ function setValue(id, value) {
 
 function countryUrl(cc) {
     return `${workingBase}country/${encodeURIComponent(cc)}.txt`;
+}
+
+/*
+ * Full country name for display (US -> United States, SG -> Singapore).
+ * The two-letter code stays the value used for country/XX.txt links.
+ */
+const regionNames = (() => {
+    try {
+        return new Intl.DisplayNames(['en'], { type: 'region' });
+    } catch (_) {
+        return null;
+    }
+})();
+
+function countryName(code) {
+    if (!code) return '';
+    if (code === 'MM') return 'Myanmar';
+
+    try {
+        return regionNames?.of(code) || code;
+    } catch (_) {
+        return code;
+    }
 }
 
 function updateSubscriptionUrls() {
@@ -2246,7 +2269,8 @@ function getFilteredNodes() {
         filtered = filtered.filter(node =>
             node.name.toLowerCase().includes(searchTerm) ||
             node.protocol.toLowerCase().includes(searchTerm) ||
-            node.countryCode.toLowerCase().includes(searchTerm)
+            node.countryCode.toLowerCase().includes(searchTerm) ||
+            countryName(node.countryCode).toLowerCase().includes(searchTerm)
         );
     }
 
@@ -2294,7 +2318,7 @@ function renderNodeList() {
             const country = document.createElement('span');
 
             country.className = 'proto-tag';
-            country.textContent = node.countryCode;
+            country.textContent = countryName(node.countryCode);
 
             info.appendChild(country);
         }
@@ -2354,10 +2378,10 @@ async function loadCountriesFromMarkdown() {
 
         /*
          * Match table rows such as:
-         * | 🇸🇬 Singapore (SG) | 120 |
+         * | 🇸🇬 Singapore (SG) | 72 | `.../country/SG.txt` |
          */
         const rowRegex =
-            /^\s*\|\s*(.*?)\s*\(([A-Z]{2,3})\)\s*\|\s*(\d+)\s*\|?\s*$/gm;
+            /^\s*\|\s*(.*?)\s*\(([A-Z]{2,3})\)\s*\|\s*(\d+)\s*\|.*$/gm;
 
         let match;
 
@@ -2395,7 +2419,7 @@ async function loadCountriesFromMarkdown() {
 
             option.value = country.code;
             option.textContent =
-                `${country.label} (${country.code}) — ${country.count} nodes`;
+                `${country.label} — ${country.count} nodes`;
 
             select.appendChild(option);
         }
@@ -2478,11 +2502,15 @@ function renderFallbackCountries(nodes) {
 
     select.appendChild(allOption);
 
-    for (const code of [...codes].sort()) {
+    const sortedCodes = [...codes].sort((a, b) =>
+        countryName(a).localeCompare(countryName(b))
+    );
+
+    for (const code of sortedCodes) {
         const option = document.createElement('option');
 
         option.value = code;
-        option.textContent = `${code} Subscription`;
+        option.textContent = countryName(code);
 
         select.appendChild(option);
     }

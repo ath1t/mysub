@@ -1,5 +1,5 @@
 /*
-  Content-Security-Policy: default-src 'self'; base-uri 'self'; object-src 'none'; frame-ancestors 'none'; form-action 'none'; script-src 'self' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com 'sha256-AhMSRYw0p+zB20XSWsyPyS6d8IwxxQrC12ymCeE05y8=' 'sha256-+i2lrM/6DoXjh49E+HfieSUt/+p9kN+6lNyP2fVWepo='; style-src 'self' https://fonts.googleapis.com 'sha256-wZvHf5Q7vBiD3wGUIEUWtWWnNv+ot4FbNPcMBTyhD1k='; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: https:; connect-src 'self' https://raw.githubusercontent.com https://cdn.jsdelivr.net https://fastly.jsdelivr.net https://api.github.com
+  Content-Security-Policy: default-src 'self'; base-uri 'self'; object-src 'none'; frame-ancestors 'none'; form-action 'none'; script-src 'self' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com 'sha256-AhMSRYw0p+zB20XSWsyPyS6d8IwxxQrC12ymCeE05y8=' 'sha256-G5MJ9eSuIPfBdLrU/Vbgm+798nC/s9fx+R1L9a9fRGA='; style-src 'self' https://fonts.googleapis.com 'sha256-wZvHf5Q7vBiD3wGUIEUWtWWnNv+ot4FbNPcMBTyhD1k='; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: https:; connect-src 'self' https://raw.githubusercontent.com https://cdn.jsdelivr.net https://fastly.jsdelivr.net https://api.github.com
   X-Content-Type-Options: nosniff
   Referrer-Policy: strict-origin-when-cross-origin
   X-Frame-Options: DENY
