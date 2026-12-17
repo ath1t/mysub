@@ -23,29 +23,15 @@
 <meta name="twitter:image" content="https://raw.githubusercontent.com/ath1t/mysub/main/assets/mysub-banner.jpg">
 
 <script>
-(() => {
-    let theme = 'dark';
-
-    try {
-        const saved = localStorage.getItem('mysub-theme');
-        if (saved === 'light' || saved === 'dark') theme = saved;
-    } catch (_) {}
-
-    document.documentElement.setAttribute('data-theme', theme);
-})();
-</script>
-
-<script>
 (function () {
+    // SRI hashes removed: the original two entries had mismatched hashes for
+    // the same file, so at most one could be valid and both fallbacks would
+    // fail together. To re-enable integrity, verify each URL with:
+    //   curl -s <url> | openssl dgst -sha384 -binary | openssl base64 -A
+    // and prefix the output with "sha384-".
     const sources = [
-        [
-            "https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js",
-            "sha384-9nhczxUqK87bcKHh20fSQcTGD4qq5GhayNYSYWqwBkINBhOfQLg/P5HG5lF1urn4"
-        ],
-        [
-            "https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js",
-            "sha384-bs/nf9FbdNouRbMiFcrcZfLXYPKiPaGVGplVbv7dLGECccEXDW+S3zjqSKR5ZEaD"
-        ]
+        "https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js",
+        "https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"
     ];
 
     function load(index) {
@@ -55,8 +41,7 @@
         }
 
         const script = document.createElement('script');
-        script.src = sources[index][0];
-        script.integrity = sources[index][1];
+        script.src = sources[index];
         script.crossOrigin = 'anonymous';
 
         script.onload = () => {
@@ -133,7 +118,7 @@
     --r-l:10px;
     --r-xl:16px;
 
-    color-scheme:light;
+    color-scheme:dark;
 }
 
 :root[data-theme="dark"] {
@@ -331,36 +316,6 @@ a:hover {
 }
 
 .gnav-right a {
-    color:var(--text);
-    font-weight:700;
-}
-
-/* Segmented controls */
-
-.seg {
-    display:inline-flex;
-    padding:2px;
-    border-radius:var(--r-m);
-    background:var(--quiet);
-}
-
-.seg-btn {
-    border:none;
-    background:transparent;
-    min-height:44px;
-    padding:8px 14px;
-    border-radius:var(--r-s);
-    font:500 14px/1.3 var(--font);
-    color:var(--text-muted);
-    cursor:pointer;
-}
-
-.seg-btn:hover {
-    color:var(--text);
-}
-
-.seg-btn[aria-checked="true"] {
-    background:var(--fill);
     color:var(--text);
     font-weight:700;
 }
@@ -1170,7 +1125,7 @@ select:focus-visible,
 
     <p class="safety">
         ⚠ Public proxies: operators can see traffic metadata — avoid banking/sensitive logins.
-        <span lang="my" location sensitive ဖြစ်တဲ့ appတွေမှာ မသုံးပါနဲ့။</span>
+        <span lang="my">location sensitive ဖြစ်တဲ့ appတွေမှာ မသုံးပါနဲ့။</span>
     </p>
 
     <div class="steps">
@@ -1450,7 +1405,6 @@ const BASES = [
 
 const REQUEST_TIMEOUT = 10000;
 const UPDATE_CACHE_KEY = 'mysub-updated';
-const THEME_KEY = 'mysub-theme';
 const AD_KEY = 'mysub-ad-dismissed';
 
 let workingBase = BASE;
@@ -1462,6 +1416,23 @@ const countryLoadPromises = new Map();
 
 window.myChart = null;
 window._mysubBase = BASE;
+
+/*
+ * Graceful fallback if both Chart.js CDNs fail to load.
+ * The latency table below the canvas still shows the same numbers.
+ */
+window.addEventListener('chartjs-failed', () => {
+    if (window.myChart) return;
+
+    const box = document.querySelector('.chart-box');
+    if (!box) return;
+
+    box.innerHTML =
+        '<p style="margin:0;padding:24px;text-align:center;' +
+        'color:var(--text-muted);font-size:14px">' +
+        'Interactive chart unavailable. The table below shows the same data.' +
+        '</p>';
+});
 
 /* =========================================================
    DOM HELPERS
@@ -1478,69 +1449,6 @@ function setValue(id, value) {
     const element = $(id);
     if (element) element.value = value;
 }
-
-/* =========================================================
-   THEME
-========================================================= */
-
-function applyTheme(mode, persist = false) {
-    if (mode !== 'light' && mode !== 'dark') return;
-
-    document.documentElement.setAttribute('data-theme', mode);
-
-    const themeColor = $('themeColor');
-
-    if (themeColor) {
-        themeColor.setAttribute(
-            'content',
-            mode === 'dark' ? '#111111' : '#ffffff'
-        );
-    }
-
-    document.querySelectorAll('.seg-btn').forEach((button) => {
-        const active = button.dataset.mode === mode;
-
-        button.setAttribute('aria-checked', String(active));
-        button.tabIndex = active ? 0 : -1;
-    });
-
-    if (persist) {
-        try {
-            localStorage.setItem(THEME_KEY, mode);
-        } catch (_) {}
-    }
-
-    renderChartColors();
-}
-
-const themeButtons = Array.from(document.querySelectorAll('.seg-btn'));
-
-themeButtons.forEach((button, index) => {
-    button.addEventListener('click', () => {
-        applyTheme(button.dataset.mode, true);
-    });
-
-    button.addEventListener('keydown', (event) => {
-        const next = event.key === 'ArrowRight' || event.key === 'ArrowDown';
-        const prev = event.key === 'ArrowLeft' || event.key === 'ArrowUp';
-
-        if (!next && !prev) return;
-
-        event.preventDefault();
-
-        const target = themeButtons[
-            (index + (next ? 1 : -1) + themeButtons.length) % themeButtons.length
-        ];
-
-        applyTheme(target.dataset.mode, true);
-        target.focus();
-    });
-});
-
-applyTheme(
-    document.documentElement.getAttribute('data-theme') || 'dark',
-    false
-);
 
 /* =========================================================
    REPOSITORY URL MANAGEMENT
@@ -1962,7 +1870,13 @@ function decodeBase64UTF8(value) {
    NODE PARSING
 ========================================================= */
 
-function parseProxyNode(link) {
+/*
+ * The `defaultCountry` argument lets callers (e.g. country file loaders)
+ * supply a fallback country code for nodes whose name lacks the XX-NNN
+ * tag. Without it, such nodes would parse with countryCode = '' and be
+ * excluded by the country filter that reads them.
+ */
+function parseProxyNode(link, defaultCountry = '') {
     let protocol = 'PROXY';
     let name = 'Unnamed Node';
 
@@ -1999,8 +1913,9 @@ function parseProxyNode(link) {
      * Country detection:
      * SG-001, JP-001, US-001, CDN-001.
      * Unknown country codes are not assigned to OTHER.
+     * Falls back to the caller-supplied default if no tag is found.
      */
-    let countryCode = '';
+    let countryCode = defaultCountry;
 
     const countryMatch = name.match(/\b(CDN|[A-Z]{2})-\d+\b/);
 
@@ -2079,7 +1994,9 @@ function addCountryNodes(code, lines) {
 
         seen.add(raw);
 
-        added.push(parseProxyNode(raw));
+        // Pass `code` as the fallback so nodes from country/XX.txt
+        // without an XX-NNN tag still filter under that country.
+        added.push(parseProxyNode(raw, code));
     }
 
     extraCountryNodes[code] = added;
@@ -2185,28 +2102,10 @@ window.addEventListener('chartjs-ready', () => {
 });
 
 function chartColors() {
-    const dark =
-        document.documentElement.getAttribute('data-theme') === 'dark';
-
     return {
-        grid: dark
-            ? 'rgba(255,255,255,.12)'
-            : 'rgba(0,0,0,.08)',
-
-        tick: dark ? '#a8a8a8' : '#6d6d6d'
+        grid: 'rgba(255,255,255,.12)',
+        tick: '#a8a8a8'
     };
-}
-
-function renderChartColors() {
-    if (!window.myChart) return;
-
-    const colors = chartColors();
-
-    window.myChart.options.scales.y.grid.color = colors.grid;
-    window.myChart.options.scales.y.ticks.color = colors.tick;
-    window.myChart.options.scales.x.ticks.color = colors.tick;
-
-    window.myChart.update();
 }
 
 function renderLatencyTable(brackets) {
