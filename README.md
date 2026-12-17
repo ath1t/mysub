@@ -14,11 +14,11 @@ Curated public proxy node subscriptions, updated on a schedule with TCP latency 
 
 </div>
 
-## မြန်မာဘာသာ အကျဉ်းချုပ်
+## Overview
 
-**MySub** သည် အခမဲ့ proxy subscription များကို အလိုအလျောက် စုစည်း၊ စစ်ဆေးပြီး ပုံမှန် အပ်ဒိတ်လုပ်ပေးသည့် open-source ပရောဂျက်ဖြစ်သည်။ မြန်မာအသုံးပြုသူများအတွက် Singapore (SG) node များနှင့် latency အနည်းဆုံး Top 100 စာရင်းကို အလွယ်တကူ ရယူနိုင်ပါသည်။
+**MySub** is an open-source project that automatically aggregates, checks, and updates free public proxy subscriptions on a scheduled basis. It highlights **Singapore (SG)** nodes suited for Myanmar users alongside a **Top 100** list ranked by lowest TCP latency.
 
-Node များသည် ပြင်ပဆာဗာများဖြစ်ပြီး latency ကို GitHub Actions runner များမှ တိုင်းတာထားသောကြောင့် မိမိအင်တာနက်လိုင်းမှ အမှန်တကယ်ရရှိမည့် မြန်နှုန်းကို အာမမခံနိုင်ပါ။ အရေးကြီးသော ကိုယ်ရေးကိုယ်တာ အချက်အလက်များအတွက် အသုံးမပြုသင့်ပါ။
+All listed nodes are third-party servers, and latency is measured from GitHub Actions runners rather than your local network. Actual speeds from your device may vary. Avoid sending sensitive or personal data over public proxies.
 
 ## Live Web UI
 
