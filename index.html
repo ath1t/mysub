@@ -129,6 +129,14 @@ a:hover{text-decoration:underline}
 .updated.stale{color:var(--warning);font-weight:700}
 .hero-links{display:flex;align-items:center;gap:var(--s-400);margin-top:var(--s-400);flex-wrap:wrap}
 .text-link{font-size:16px;font-weight:700;color:var(--link)}
+.hero .my{font-size:16px;color:var(--text-muted);margin-top:var(--s-100)}
+.safety{margin-top:var(--s-300);font-size:14px;color:var(--warning);font-weight:600}
+.steps{display:flex;gap:var(--s-200);flex-wrap:wrap;margin-top:var(--s-300);font-size:14px;color:var(--text-muted)}
+.steps b{color:var(--text)}
+.field-label{font-size:14px;font-weight:700;margin:0 0 6px}
+.sub-field+.sub-field{margin-top:12px}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn.copy-failed{background:var(--red);border-color:var(--red);color:#fff}
 
 /* Buttons: pill, bold label. Secondary by default, one accent per view. */
 .btn{
@@ -312,7 +320,10 @@ select{cursor:pointer;flex:0 1 320px}
 <main id="content">
 <header class="hero" id="top">
     <h1>Free proxy subscriptions</h1>
-    <p class="sub">Updated on a schedule, sorted by country and GitHub-measured TCP latency. Country is GeoIP of the ingress IP, not a guaranteed exit location.</p>
+    <p class="sub">One free link, ready to import — with nearby Singapore nodes for Myanmar. Updated on a schedule.</p>
+    <p class="my" lang="my">မြန်မာကနေ သုံးဖို့ အနီးဆုံး စင်ကာပူ node တွေနဲ့ အခမဲ့ link တစ်ခုတည်းပါ။ ကူးပြီး app ထဲ ထည့်လိုက်ရုံပဲ။</p>
+    <p class="safety">⚠ Public proxies: operators can see traffic metadata — avoid banking/sensitive logins. <span lang="my">ဘဏ်/အရေးကြီး login တွေမှာ မသုံးပါနဲ့။</span></p>
+    <div class="steps"><span><b>1</b> Copy link</span><span><b>2</b> Install Hiddify / v2rayNG / Shadowrocket</span><span><b>3</b> Import &amp; connect</span></div>
     <p class="updated" id="updatedAt"></p>
     <div class="hero-links">
                 <button class="btn btn-accent" data-icon="copy" data-copy="mainSubUrl">Copy default link</button>
@@ -350,8 +361,8 @@ select{cursor:pointer;flex:0 1 320px}
         <h2>Clash / sing-box</h2>
         <p class="lede">Top 100 lowest GitHub-measured TCP latency, in Clash YAML and sing-box JSON.</p>
         <div class="tile-body">
-            <div class="sub-box"><input type="text" id="clashUrl" class="sub-input" readonly aria-label="Clash subscription link"><button class="btn btn-sm" data-icon="copy" data-copy="clashUrl">Copy</button></div>
-            <div class="sub-box"><input type="text" id="singboxUrl" class="sub-input" readonly aria-label="sing-box subscription link"><button class="btn btn-sm" data-icon="copy" data-copy="singboxUrl">Copy</button></div>
+            <div class="sub-field"><p class="field-label">Clash YAML</p><div class="sub-box"><input type="text" id="clashUrl" class="sub-input" readonly aria-label="Clash subscription link"><button class="btn btn-sm" data-icon="copy" data-copy="clashUrl">Copy</button></div></div>
+            <div class="sub-field"><p class="field-label">sing-box JSON</p><div class="sub-box"><input type="text" id="singboxUrl" class="sub-input" readonly aria-label="sing-box subscription link"><button class="btn btn-sm" data-icon="copy" data-copy="singboxUrl">Copy</button></div></div>
         </div>
     </section>
 
@@ -370,7 +381,7 @@ select{cursor:pointer;flex:0 1 320px}
             </div>
             <div class="sub-box">
                 <input type="text" id="countrySubUrl" class="sub-input" readonly placeholder="Select a country above" aria-label="Country subscription link">
-                <button class="btn btn-sm" data-icon="copy" data-copy="countrySubUrl">Copy</button>
+                <button class="btn btn-sm" id="countryCopyBtn" data-icon="copy" data-copy="countrySubUrl" disabled>Copy</button>
             </div>
             <p class="filter-note" id="myanmarBestNote">Showing Singapore nodes, the nearby set for Myanmar.</p>
         </div>
@@ -462,6 +473,8 @@ select{cursor:pointer;flex:0 1 320px}
         'https://fastly.jsdelivr.net/gh/ath1t/mysub@main/'
     ];
 
+    let workingBase = BASE;
+    function setBase(b){ if(b===workingBase) return; workingBase=b; const m=b+'sub/base64.txt'; const set=(id,v)=>{const e=document.getElementById(id); if(e) e.value=v;}; set('mainSubUrl',m); set('clashUrl',b+'clash.yaml'); set('singboxUrl',b+'singbox.json'); const c=document.getElementById('countrySubUrl'); if(c&&c.value) c.value=c.value.replace(/^https:\/\/[^/]+\/(?:ath1t\/mysub\/main\/|gh\/ath1t\/mysub@main\/|ath1t\/mysub@main\/)/, b); window._mysubBase=b; }
     async function fetchRepo(path) {
         let lastErr = null;
         for (const b of BASES) {
@@ -470,7 +483,7 @@ select{cursor:pointer;flex:0 1 320px}
             try {
                 const res = await fetch(b + path + '?t=' + Date.now(), { signal: ctrl.signal });
                 clearTimeout(timer);
-                if (res.ok) return res;
+                if (res.ok) { setBase(b); return res; }
                 lastErr = new Error(path + ' HTTP ' + res.status);
             } catch (e) {
                 clearTimeout(timer);
@@ -547,7 +560,7 @@ select{cursor:pointer;flex:0 1 320px}
     });
 
     // Default subscription is the base64 file at sub/base64.txt.
-    const mainUrl = BASE + 'sub/base64.txt';
+    const mainUrl = BASE + 'sub/base64.txt'; window._mysubBase = BASE;
     (document.getElementById('mainSubUrl')||{}).value = mainUrl;
     (document.getElementById('clashUrl')||{}).value = BASE + 'clash.yaml';
     (document.getElementById('singboxUrl')||{}).value = BASE + 'singbox.json';
@@ -633,6 +646,7 @@ select{cursor:pointer;flex:0 1 320px}
         const live = document.getElementById('copyLive');
         if (live) { live.textContent = ''; setTimeout(() => { live.textContent = copied ? 'Copied' : 'Copy failed'; }, 50); }
 
+        if (!copied && btnElement) { const lbl=btnElement.querySelector('.lbl'); if(btnElement.dataset.label===undefined) btnElement.dataset.label=lbl?lbl.textContent:btnElement.innerText; clearTimeout(btnElement._resetTimer); if(lbl) lbl.textContent='Copy failed — long-press link'; else btnElement.innerText='Copy failed'; btnElement.classList.add('copy-failed'); btnElement._resetTimer=setTimeout(()=>{ if(lbl) lbl.textContent=btnElement.dataset.label; else btnElement.innerText=btnElement.dataset.label; btnElement.classList.remove('copy-failed'); },2500); }
         if (copied && btnElement) {
             const lbl = btnElement.querySelector('.lbl');
             const ico = btnElement.querySelector('.ico');
@@ -666,7 +680,8 @@ select{cursor:pointer;flex:0 1 320px}
     function updateCountryLink() {
         const cc = document.getElementById('countrySelect').value;
         const input = document.getElementById('countrySubUrl');
-        input.value = cc ? `${BASE}country/${cc}.txt` : '';
+        input.value = cc ? `${window._mysubBase||BASE}country/${cc}.txt` : '';
+        const cb=document.getElementById('countryCopyBtn'); if(cb) cb.disabled = !input.value;
         const _n=document.getElementById('myanmarBestNote'); if(_n) _n.style.display = isMyanmarBestActive ? 'block' : 'none';
     }
 
@@ -701,7 +716,8 @@ select{cursor:pointer;flex:0 1 320px}
         isMyanmarBestActive = true;
         setMyanmarSwitch(true);
         document.getElementById('countrySelect').value = "";
-        document.getElementById('countrySubUrl').value = `${BASE}country/SG.txt`;
+        document.getElementById('countrySubUrl').value = `${window._mysubBase||BASE}country/SG.txt`;
+        const cb=document.getElementById('countryCopyBtn'); if(cb) cb.disabled=false;
         const _n=document.getElementById('myanmarBestNote'); if(_n) _n.style.display = 'block';
         renderNodeList();
         loadCountryNodes('SG');
@@ -1038,13 +1054,14 @@ select{cursor:pointer;flex:0 1 320px}
     }
 
     function importTo(app) {
+        const B = window._mysubBase || BASE; const mainUrl = B + 'sub/base64.txt';
         const u = encodeURIComponent(mainUrl);
         const links = {
             hiddify: `hiddify://import/${mainUrl}#mysub`,
             v2rayng: `v2rayng://install-sub?url=${u}&name=mysub`,
             shadowrocket: `shadowrocket://add/sub://${btoa(mainUrl)}?remark=mysub`,
-            clash: `clash://install-config?url=${encodeURIComponent(BASE+'clash.yaml')}&name=mysub`,
-            singbox: `sing-box://import-remote-profile?url=${encodeURIComponent(BASE+'singbox.json')}#mysub`,
+            clash: `clash://install-config?url=${encodeURIComponent(B+'clash.yaml')}&name=mysub`,
+            singbox: `sing-box://import-remote-profile?url=${encodeURIComponent(B+'singbox.json')}#mysub`,
             streisand: `streisand://import/${mainUrl}#mysub`,
             v2box: `v2box://install-sub?url=${btoa(mainUrl)}&name=mysub`
         };
