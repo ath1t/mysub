@@ -13,12 +13,12 @@ Pipeline:
 6. Measure TCP connection latency.
 7. Detect server country using the ipinfo country database.
 8. Generate country-specific subscriptions.
-9. Rank the fastest 100 TCP nodes.
+9. Rank the 100 lowest GitHub-measured TCP connect times.
 
 Outputs:
     sub/base64.txt      All nodes (Base64)
     nodes.txt           All nodes (plain text)
-    top100.txt          Fastest 100 TCP nodes (Base64)
+    top100.txt          Lowest GitHub-measured TCP latency, 100 nodes (Base64)
     TOP100.md           Latency ranking report
     COUNTRIES.md        Country subscription index
     country/<CC>.txt    Country nodes (Base64)
@@ -83,6 +83,10 @@ DNS_TIMEOUT = float(os.getenv("DNS_TIMEOUT", "5"))
 MAX_WORKERS = int(os.getenv("MAX_WORKERS", "100"))
 SOURCE_TIMEOUT = int(os.getenv("SOURCE_TIMEOUT", "30"))
 MAX_ADDRESSES = 3  # max resolved IPs to try per node
+MIN_NODES = int(os.getenv("MIN_NODES", "500"))
+MIN_PREVIOUS_RATIO = float(os.getenv("MIN_PREVIOUS_RATIO", "0.5"))
+MIN_SOURCE_RATIO = float(os.getenv("MIN_SOURCE_RATIO", "0.5"))
+MIN_TOP_NODES = int(os.getenv("MIN_TOP_NODES", "50"))
 
 GEO_DB = os.getenv("GEO_DB", "geo.mmdb")
 REPO = os.getenv("GITHUB_REPOSITORY", "ath1t/mysub")
@@ -238,16 +242,61 @@ def host_port(link):
     return None
 
 
+INSECURE_KEYS = {"allowinsecure", "allow_insecure", "insecure", "skip-cert-verify", "skip_cert_verify"}
+_TRUTHY = {"1", "true", "yes", "on"}
+
+def _truthy(value):
+    return str(value).strip().lower() in _TRUTHY
+
+def is_insecure_link(link):
+    """True if the node disables TLS certificate verification."""
+    body = link.split("#", 1)[0]
+    if body.startswith("vmess://"):
+        try:
+            data = json.loads(b64d(body[8:]))
+        except Exception:
+            return False
+        return any(_truthy(data.get(k, "")) for k in ("allowInsecure", "insecure", "skip-cert-verify"))
+    query = body.split("?", 1)[1] if "?" in body else ""
+    for key, values in parse_qs(query).items():
+        if key.lower() in INSECURE_KEYS and any(_truthy(v) for v in values):
+            return True
+    return False
+
 def dedupe_key(link):
-    """Identity of a node: protocol plus host and port, ignoring the label."""
+    """Node identity incl. credentials + transport, ignoring only the label.
 
+    Distinct UUID/password/SNI/transport variants on one endpoint are
+    distinct nodes; collapsing them kept whichever source came first.
+    """
     proto = link.split("://", 1)[0].lower()
+    body = link.split("#", 1)[0].strip()
+    if proto == "vmess":
+        try:
+            d = json.loads(b64d(body[8:]))
+            fields = ("add", "port", "id", "aid", "scy", "net", "type", "host", "path", "tls", "sni", "alpn", "fp")
+            return (proto,) + tuple(str(d.get(f, "")).lower() if f in ("add", "host", "sni") else str(d.get(f, "")) for f in fields)
+        except Exception:
+            return (proto, body)
     endpoint = host_port(link)
-
-    if endpoint:
-        return (proto, str(endpoint[0]).lower(), endpoint[1])
-
-    return (proto, link.split("#", 1)[0].strip().lower(), "")
+    if not endpoint:
+        return (proto, body)
+    parsed = urlsplit(body)
+    userinfo = unquote(parsed.username or "")
+    if parsed.password:
+        userinfo += ":" + unquote(parsed.password)
+    if proto == "ss" and not userinfo:
+        # Legacy ss://BASE64(method:password@host:port)
+        try:
+            userinfo = b64d(body[5:].split("?", 1)[0]).rsplit("@", 1)[0]
+        except Exception:
+            userinfo = body[5:].split("?", 1)[0]
+    query = tuple(sorted(
+        (k.lower(), v) for k, vals in parse_qs(parsed.query).items()
+        if k.lower() not in ("remarks", "remark", "name")
+        for v in vals
+    ))
+    return (proto, str(endpoint[0]).lower(), endpoint[1], userinfo, parsed.path or "", query)
 
 
 # ============================================================
@@ -1323,6 +1372,71 @@ def write_clash_singbox(links):
     write_file("singbox.json", json.dumps(config, ensure_ascii=False, indent=1))
     print(f"clash/singbox: {len(nodes)} nodes")
 
+
+def _b64_lines(path):
+    raw = open(path, encoding="utf-8").read().strip()
+    decoded = base64.b64decode(raw, validate=True).decode("utf-8")
+    return [line for line in decoded.splitlines() if line.strip()]
+
+def verify_outputs(expected_nodes, expected_top):
+    """Parse generated outputs; raise ValueError on any inconsistency.
+
+    Existence/non-emptiness (the old workflow check) shipped broken
+    YAML/JSON/base64. Clash proxies are JSON flow-mappings, one per
+    line, so each can be parsed without a YAML dependency.
+    """
+    errors = []
+    def check(label, fn):
+        try:
+            fn()
+        except Exception as error:
+            errors.append(f"{label}: {error}")
+    def eq(label, got, want):
+        if got != want:
+            raise ValueError(f"{label} count {got} != {want}")
+    check("nodes.txt", lambda: eq("nodes", len([l for l in open("nodes.txt", encoding="utf-8") if l.strip()]), expected_nodes))
+    check("sub/base64.txt", lambda: eq("base64", len(_b64_lines("sub/base64.txt")), expected_nodes))
+    check("top100.txt", lambda: eq("top100", len(_b64_lines("top100.txt")), expected_top))
+    def _singbox():
+        cfg = json.load(open("singbox.json", encoding="utf-8"))
+        tags = [o.get("tag") for o in cfg["outbounds"] if o.get("type") not in ("urltest", "direct")]
+        if not tags or len(tags) > expected_top:
+            raise ValueError(f"singbox outbounds {len(tags)}")
+    check("singbox.json", _singbox)
+    def _clash():
+        lines = open("clash.yaml", encoding="utf-8").read().splitlines()
+        if not lines or lines[0] != "proxies:":
+            raise ValueError("missing proxies:")
+        body = lines[1:lines.index("proxy-groups:")] if "proxy-groups:" in lines else lines[1:]
+        proxies = [json.loads(l.strip()[2:]) for l in body if l.startswith("  - {")]
+        if not proxies or len(proxies) > expected_top:
+            raise ValueError(f"clash proxies {len(proxies)}")
+        if not any(l.startswith("proxy-groups:") for l in lines):
+            raise ValueError("missing proxy-groups:")
+    check("clash.yaml", _clash)
+    def _manifest():
+        m = json.load(open("sub/manifest.json", encoding="utf-8"))
+        eq("manifest.count", m["count"], expected_nodes)
+        eq("manifest.top", m["top"], expected_top)
+        eq("nodes.json", len(json.load(open("sub/nodes.json", encoding="utf-8"))), expected_nodes)
+    check("sub/manifest.json", _manifest)
+    def _countries():
+        files = [f for f in os.listdir("country") if re.fullmatch(r"[A-Z]{2}\.txt", f)]
+        if not files:
+            raise ValueError("no country files")
+        for f in files:
+            if not _b64_lines(os.path.join("country", f)):
+                raise ValueError(f"empty {f}")
+    check("country/", _countries)
+    def _insecure():
+        bad = [l for l in open("nodes.txt", encoding="utf-8") if is_insecure_link(l.strip())]
+        if bad:
+            raise ValueError(f"{len(bad)} insecure nodes published")
+    check("insecure", _insecure)
+    if errors:
+        raise ValueError("; ".join(errors))
+    print(f"Verified outputs: {expected_nodes} nodes, {expected_top} top, clash/singbox/base64 parse OK")
+
 # ============================================================
 # SOURCE HEALTH MONITOR
 # ============================================================
@@ -1356,6 +1470,8 @@ def collect_sources(urls):
         new_count = 0
 
         for link in extracted:
+            if is_insecure_link(link):
+                continue
             key = link.split("#", 1)[0]
 
             if key not in seen:
@@ -1493,7 +1609,7 @@ def main():
 
     geo.close()
 
-    print(f"Healthy nodes       : {healthy}")
+    print(f"TCP/DNS-passed nodes: {healthy}")
     print(f"Failed nodes        : {failed}")
     print(f"Duplicate endpoints : {duplicates}")
     print(f"TCP latency tested  : {measured}")
@@ -1502,7 +1618,7 @@ def main():
     print(f"Countries detected  : {len(by_cc) - (1 if CDN_CC in by_cc else 0)}")
 
     if healthy == 0:
-        print("\nNo healthy nodes. Previous outputs preserved.")
+        print("\nNo passing nodes. Previous outputs preserved.")
         sys.exit(1)
 
     # --------------------------------------------------------
@@ -1614,8 +1730,22 @@ def main():
     # WRITE OUTPUTS
     # --------------------------------------------------------
 
-    if len(all_nodes) < 500 or not top_nodes:
-        print("Publish guard: degraded set, preserving previous outputs"); sys.exit(1)
+    previous = 0
+    if os.path.isfile("nodes.txt"):
+        with open("nodes.txt", encoding="utf-8") as handle:
+            previous = sum(1 for line in handle if line.strip())
+    floors = []
+    if len(all_nodes) < MIN_NODES:
+        floors.append(f"nodes {len(all_nodes)} < MIN_NODES {MIN_NODES}")
+    if previous and len(all_nodes) < MIN_PREVIOUS_RATIO * previous:
+        floors.append(f"nodes {len(all_nodes)} < {MIN_PREVIOUS_RATIO:.0%} of previous {previous}")
+    if len(top_nodes) < min(TOP_N, MIN_TOP_NODES):
+        floors.append(f"top {len(top_nodes)} < {min(TOP_N, MIN_TOP_NODES)}")
+    if urls and source_stats["working"] < MIN_SOURCE_RATIO * len(urls):
+        floors.append(f"working sources {source_stats['working']}/{len(urls)} below {MIN_SOURCE_RATIO:.0%}")
+    if floors:
+        print("Publish guard: degraded set (" + "; ".join(floors) + "), preserving previous outputs")
+        sys.exit(1)
 
     publishable_countries = {
         cc: country_nodes
@@ -1652,13 +1782,18 @@ def main():
     write_subscription("top100.txt", [item["link"] for item in top_nodes])
     write_clash_singbox([item["link"] for item in top_nodes])
     write_sub_bundle(all_nodes, [item["link"] for item in top_nodes])
+    try:
+        verify_outputs(len(all_nodes), len(top_nodes))
+    except ValueError as error:
+        print(f"[ERROR] Generated outputs failed verification: {error}")
+        sys.exit(1)
 
     # --------------------------------------------------------
     # TOP REPORT
     # --------------------------------------------------------
 
     report = [
-        f"# Top {TOP_N} Fastest Nodes",
+        f"# Top {TOP_N} Lowest GitHub-Measured TCP Latency",
         "",
         "> TCP connection latency measured from GitHub Actions.",
         "> This is not Myanmar ISP latency or ICMP ping.",
@@ -1695,7 +1830,7 @@ def main():
         "",
         f"sing-box: `{base}/singbox.json`",
         "",
-        f"Fastest {TOP_N} TCP nodes: `{base}/top100.txt`",
+        f"Top {TOP_N} lowest GitHub-measured TCP latency: `{base}/top100.txt`",
         "",
         "## Country subscriptions",
         "",
@@ -1740,7 +1875,7 @@ def main():
     print(f"Top TCP nodes   : {len(top_nodes)}")
     print(f"Country files   : {len(publishable_countries)}")
 
-    print("\n========== FASTEST 10 ==========\n")
+    print("\n========== LOWEST TCP 10 (GitHub) ==========\n")
 
     for rank, item in enumerate(top_nodes[:10], 1):
         print(

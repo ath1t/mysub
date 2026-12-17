@@ -318,3 +318,48 @@ def test_advertised_subscription_files_exist():
             assert outbound.get("flow") == node["flow"]
         if node.get("servername") and (node.get("tls") or node["type"] == "trojan"):
             assert outbound.get("tls", {}).get("server_name") == node["servername"]
+
+
+def test_insecure_links_detected_and_stripped(monkeypatch):
+    assert update.is_insecure_link("vless://u@h.example:443?security=tls&allowInsecure=1#x")
+    assert update.is_insecure_link("trojan://pw@h.example:443?insecure=true#x")
+    assert update.is_insecure_link("hysteria2://pw@h.example:443?insecure=1#x")
+    assert not update.is_insecure_link("vless://u@h.example:443?security=tls&allowInsecure=0#x")
+    assert not update.is_insecure_link("vless://u@h.example:443?security=reality#x")
+    body = ("vless://u@h.example:443?allowInsecure=1#bad\n"
+            "vless://u2@h.example:443?security=tls#good\n")
+    monkeypatch.setattr(update, "fetch", lambda url: (body, 200, None))
+    nodes, _stats = update.collect_sources(["https://example.test/x"])
+    assert len(nodes) == 1 and "u2@" in nodes[0]
+
+
+def test_dedupe_keeps_credential_and_transport_variants():
+    base = "vless://u1@h.example:443?security=tls&sni=a.example#one"
+    assert update.dedupe_key(base) != update.dedupe_key(
+        "vless://u2@h.example:443?security=tls&sni=a.example#one")
+    assert update.dedupe_key(base) != update.dedupe_key(
+        "vless://u1@h.example:443?security=tls&sni=b.example#one")
+    assert update.dedupe_key(base) != update.dedupe_key(
+        "vless://u1@h.example:443?type=ws&path=%2Fws#one")
+    # Query order and label do not create a new node.
+    assert update.dedupe_key(base) == update.dedupe_key(
+        "vless://u1@h.example:443?sni=a.example&security=tls#other")
+
+
+def test_verify_outputs_parses_and_rejects_corruption(tmp_path, monkeypatch):
+    monkeypatch.chdir(tmp_path)
+    (tmp_path / "country").mkdir()
+    link = "vless://u@example.com:443?security=tls#N"
+    update.write_subscription("country/SG.txt", [link])
+    update.write_subscription("top100.txt", [link])
+    update.write_clash_singbox([link])
+    update.write_sub_bundle([link], [link])
+    (tmp_path / "nodes.txt").write_text(link + "\n", encoding="utf-8")
+    update.verify_outputs(1, 1)
+    (tmp_path / "singbox.json").write_text("{broken", encoding="utf-8")
+    try:
+        update.verify_outputs(1, 1)
+    except ValueError as error:
+        assert "singbox.json" in str(error)
+    else:
+        raise AssertionError("corrupt singbox.json passed verification")

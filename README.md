@@ -4,7 +4,7 @@
 
 # 🌐 MySub — Free Proxy Subscription Collection
 
-Curated public proxy node subscriptions, updated on a schedule with TCP latency checks.
+Public proxy node subscriptions collected on a schedule. TCP connect checks from GitHub runners where possible; UDP nodes are DNS-checked only — neither proves a node will work from your network.
 
 **Myanmar-first:** the [Web UI](https://mysub.ath1t.workers.dev/) features a **Myanmar nearby (SG)** filter for Singapore nodes and a **Top 100** list, ready to import into Hiddify, v2rayNG, or Shadowrocket.
 
@@ -16,9 +16,9 @@ Curated public proxy node subscriptions, updated on a schedule with TCP latency 
 
 ## Overview
 
-**MySub** is an open-source project that automatically aggregates, checks, and updates free public proxy subscriptions on a scheduled basis. It highlights **Singapore (SG)** nodes suited for Myanmar users alongside a **Top 100** list ranked by lowest TCP latency.
+**MySub** is an open-source project that aggregates and updates on a schedule free public proxy subscriptions on a scheduled basis. It highlights **Singapore (SG)** nodes suited for Myanmar users alongside a **Top 100** list ranked by lowest TCP latency.
 
-All listed nodes are third-party servers, and latency is measured from GitHub Actions runners rather than your local network. Actual speeds from your device may vary. Avoid sending sensitive or personal data over public proxies.
+All listed nodes are third-party servers. Country is GeoIP of the ingress IP, not a guaranteed exit location. Latency is TCP connect time from GitHub Actions runners, not your local network; nodes with `allowInsecure`/`insecure` TLS settings are dropped. Actual speeds from your device may vary. Avoid sending sensitive or personal data over public proxies.
 
 ## Live Web UI
 
@@ -28,7 +28,7 @@ Browse and copy links directly in the browser: **[mysub.ath1t.workers.dev](https
 
 | Category | URL |
 | :--- | :--- |
-| Top 100 Fastest Nodes (Base64) | https://raw.githubusercontent.com/ath1t/mysub/main/top100.txt |
+| Top 100 Lowest GitHub-Measured TCP Latency (Base64) | https://raw.githubusercontent.com/ath1t/mysub/main/top100.txt |
 | All Nodes (Base64) | https://raw.githubusercontent.com/ath1t/mysub/main/sub/base64.txt |
 | All Nodes (Plain text) | https://raw.githubusercontent.com/ath1t/mysub/main/nodes.txt |
 | Clash | https://raw.githubusercontent.com/ath1t/mysub/main/clash.yaml |

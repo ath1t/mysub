@@ -14,11 +14,11 @@
 <meta property="og:title" content="MySub • Free proxy subscriptions">
 <meta property="og:description" content="Updated on a schedule. Myanmar-first SG nodes, Top 100 lowest TCP latency. Let's feel the freedom together 🕊️">
 <meta property="og:url" content="https://mysub.ath1t.workers.dev/">
-<meta property="og:image" content="https://raw.githubusercontent.com/ath1t/mysub/main/assets/mysub-banner-wide.jpg">
+<meta property="og:image" content="https://raw.githubusercontent.com/ath1t/mysub/main/assets/mysub-banner.jpg">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="MySub • Free proxy subscriptions">
 <meta name="twitter:description" content="Updated on a schedule. Myanmar-first SG nodes, Top 100 lowest TCP latency.">
-<meta name="twitter:image" content="https://raw.githubusercontent.com/ath1t/mysub/main/assets/mysub-banner-wide.jpg">
+<meta name="twitter:image" content="https://raw.githubusercontent.com/ath1t/mysub/main/assets/mysub-banner.jpg">
 <script>document.documentElement.setAttribute('data-theme', 'dark');</script>
 <script>
   // Load Chart.js without blocking first paint; fall back to cdnjs if the first host fails.
@@ -312,7 +312,7 @@ select{cursor:pointer;flex:0 1 320px}
 <main id="content">
 <header class="hero" id="top">
     <h1>Free proxy subscriptions</h1>
-    <p class="sub">Updated automatically, sorted by country and latency.</p>
+    <p class="sub">Updated on a schedule, sorted by country and GitHub-measured TCP latency. Country is GeoIP of the ingress IP, not a guaranteed exit location.</p>
     <p class="updated" id="updatedAt"></p>
     <div class="hero-links">
                 <button class="btn btn-accent" data-icon="copy" data-copy="mainSubUrl">Copy default link</button>
@@ -321,8 +321,8 @@ select{cursor:pointer;flex:0 1 320px}
 </header>
 
 <section class="stats" aria-label="Summary">
-    <div><div class="stat-val" id="totalNodes">--</div><div class="stat-label">Active nodes</div></div>
-    <div><div class="stat-val" id="fastestPing">--</div><div class="stat-label">Fastest (GitHub)</div></div>
+    <div><div class="stat-val" id="totalNodes">--</div><div class="stat-label">Listed nodes</div></div>
+    <div><div class="stat-val" id="fastestPing">--</div><div class="stat-label">Lowest TCP (GitHub)</div></div>
     <div><div class="stat-val" id="totalCountries">--</div><div class="stat-label">Countries</div></div>
 </section>
 
@@ -330,7 +330,7 @@ select{cursor:pointer;flex:0 1 320px}
 
     <section class="tile">
         <h2>Default subscription</h2>
-        <p class="lede">One link with all active nodes from every country.</p>
+        <p class="lede">One link with all listed nodes. TCP-checked where possible; UDP nodes are DNS-checked only.</p>
         <div class="tile-body">
             <div class="sub-box">
                 <input type="text" id="mainSubUrl" class="sub-input" readonly aria-label="Default subscription link">
@@ -348,7 +348,7 @@ select{cursor:pointer;flex:0 1 320px}
 
     <section class="tile">
         <h2>Clash / sing-box</h2>
-        <p class="lede">Top100 in Clash YAML and sing-box JSON, auto-updated like other subscriptions.</p>
+        <p class="lede">Top 100 lowest GitHub-measured TCP latency, in Clash YAML and sing-box JSON.</p>
         <div class="tile-body">
             <div class="sub-box"><input type="text" id="clashUrl" class="sub-input" readonly aria-label="Clash subscription link"><button class="btn btn-sm" data-icon="copy" data-copy="clashUrl">Copy</button></div>
             <div class="sub-box"><input type="text" id="singboxUrl" class="sub-input" readonly aria-label="sing-box subscription link"><button class="btn btn-sm" data-icon="copy" data-copy="singboxUrl">Copy</button></div>
@@ -417,7 +417,7 @@ select{cursor:pointer;flex:0 1 320px}
 
     <section class="tile">
         <h2>Nodes</h2>
-        <p class="lede">Up to 50 of the fastest nodes matching your filters.</p>
+        <p class="lede">Up to 50 nodes with the lowest GitHub-measured TCP latency matching your filters.</p>
         <div class="tile-body">
             <input type="text" id="nodeSearchInput" class="search-bar" placeholder="Search by country or protocol (SG, JP, VLESS…)" aria-label="Search nodes">
             <div class="node-list" id="nodePreviewList">
@@ -529,28 +529,28 @@ select{cursor:pointer;flex:0 1 320px}
     document.querySelectorAll('[data-import]').forEach((button) => {
         button.addEventListener('click', () => importTo(button.dataset.import));
     });
-    document.getElementById('countrySelect').addEventListener('change', () => {
+    document.getElementById('countrySelect')?.addEventListener('change', () => {
         onCountryChange();
         const cc = document.getElementById('countrySelect').value;
         if (cc) loadCountryNodes(cc);
     });
-    document.getElementById('myanmarSwitch').addEventListener('click', toggleMyanmarBest);
-    document.getElementById('nodeSearchInput').addEventListener('input', renderNodeList);
+    document.getElementById('myanmarSwitch')?.addEventListener('click', toggleMyanmarBest);
+    document.getElementById('nodeSearchInput')?.addEventListener('input', renderNodeList);
     const ad = document.getElementById('floatAd');
     const adClose = document.getElementById('adClose');
     try {
-        if (localStorage.getItem('mysub-ad-dismissed') === '1') ad.hidden = true;
+        if (ad && localStorage.getItem('mysub-ad-dismissed') === '1') if (ad) ad.hidden = true;
     } catch (e) {}
-    adClose.addEventListener('click', () => {
-        ad.hidden = true;
+    adClose?.addEventListener('click', () => {
+        if (ad) ad.hidden = true;
         try { localStorage.setItem('mysub-ad-dismissed', '1'); } catch (e) {}
     });
 
     // Default subscription is the base64 file at sub/base64.txt.
     const mainUrl = BASE + 'sub/base64.txt';
-    document.getElementById('mainSubUrl').value = mainUrl;
-    document.getElementById('clashUrl').value = BASE + 'clash.yaml';
-    document.getElementById('singboxUrl').value = BASE + 'singbox.json';
+    (document.getElementById('mainSubUrl')||{}).value = mainUrl;
+    (document.getElementById('clashUrl')||{}).value = BASE + 'clash.yaml';
+    (document.getElementById('singboxUrl')||{}).value = BASE + 'singbox.json';
 
     let allParsedNodes = [];
     // Keep on window: a top-level `let` is not exposed as window.myChart.
