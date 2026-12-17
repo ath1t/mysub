@@ -99,6 +99,8 @@ jobs:
           check "TOP100.md is non-empty" test -s TOP100.md
           check "clash.yaml is non-empty" test -s clash.yaml
           check "singbox.json is non-empty" test -s singbox.json
+         check  "singbox.json  parses"  python  -c  "import  json;json.load(open('singbox.json'))"
+         check  "sub/base64.txt  decodes"  python  -c  "import  base64;assert  base64.b64decode(b''.join(open('sub/base64.txt','rb').read().split()),validate=True)"
 
           check "country/ directory exists" test -d country
           check "country/ is not empty" test -n "$(ls -A country 2>/dev/null)"
