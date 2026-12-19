@@ -769,6 +769,15 @@ def _transport_fields(query):
         "security": (query.get("security") or "").lower(),
         "pbk": query.get("pbk") or "",
         "sid": query.get("sid") or "",
+        "alpn": [
+            value.strip()
+            for value in (query.get("alpn") or "").split(",")
+            if value.strip()
+        ],
+        "pcs": (query.get("pcs") or "").strip(),
+        "encryption": (query.get("encryption") or "").strip(),
+        "extra": query.get("extra") or "",
+        "vcn": query.get("vcn") or "",
     }
 
 
@@ -857,7 +866,16 @@ def parse_node(link):
                 "type": "vmess",
                 "uuid": data.get("id") or "",
                 "alterId": int(data.get("aid") or 0),
-                "cipher": "auto",
+                "cipher": (data.get("scy") or "auto").lower(),
+                "alpn": [
+                    value.strip()
+                    for value in str(data.get("alpn") or "").split(",")
+                    if value.strip()
+                ],
+                "pcs": "",
+                "encryption": "",
+                "extra": "",
+                "vcn": "",
                 "tls": str(data.get("tls") or "").lower() == "tls",
                 "network": network,
                 "path": data.get("path") or "/",
@@ -889,6 +907,11 @@ def parse_node(link):
             "mode": fields["mode"],
             "flow": fields["flow"],
             "fp": fields["fp"],
+            "alpn": fields["alpn"],
+            "pcs": fields["pcs"],
+            "encryption": fields["encryption"],
+            "extra": fields["extra"],
+            "vcn": fields["vcn"],
             "servername": _server_name(fields["sni"], fields["host"], parsed.hostname),
         }
 
@@ -938,6 +961,90 @@ def _header_host(node):
     return node.get("servername") or ""
 
 
+# Transports vanilla sing-box implements (its V2Ray transport docs list
+# HTTP, WebSocket, QUIC, gRPC, HTTPUpgrade; no XHTTP/SplitHTTP, no mKCP).
+# "tcp" means no transport block. QUIC needs a build tag, so it is not
+# emitted either.
+SINGBOX_TRANSPORTS = {"tcp", "ws", "grpc", "httpupgrade", "http", "h2"}
+CLASH_TRANSPORTS = {
+    "tcp", "ws", "grpc", "xhttp", "splithttp", "httpupgrade", "http", "h2",
+}
+VMESS_CIPHERS = {"auto", "aes-128-gcm", "chacha20-poly1305", "none"}
+# AEAD/2022 Shadowsocks ciphers both cores implement; legacy stream
+# ciphers (rc4-md5, aes-*-cfb) are excluded from converted outputs.
+SS_CIPHERS = {
+    "none", "aes-128-gcm", "aes-192-gcm", "aes-256-gcm",
+    "chacha20-ietf-poly1305", "xchacha20-ietf-poly1305",
+    "2022-blake3-aes-128-gcm", "2022-blake3-aes-256-gcm",
+    "2022-blake3-chacha20-poly1305",
+}
+# uTLS fingerprints both cores accept; anything else (e.g. "unsafe")
+# is dropped rather than emitted, as an unknown value fails config load.
+UTLS_FINGERPRINTS = {
+    "chrome", "firefox", "safari", "ios", "android", "edge", "360",
+    "qq", "random",
+}
+
+
+def _utls_fp(node):
+    fp = (node.get("fp") or "").lower()
+    return fp if fp in UTLS_FINGERPRINTS else ""
+
+
+def _tcp_alpn(node):
+    # h3 is QUIC-only; offering it on a TCP TLS handshake is invalid.
+    return [value for value in node.get("alpn") or [] if value != "h3"]
+
+
+def _encryption_active(node):
+    return (node.get("encryption") or "").lower() not in ("", "none")
+
+
+def singbox_ok(node):
+    """True if vanilla sing-box can represent this node faithfully.
+
+    Excluded (backfilled from the ranked pool instead): XHTTP/SplitHTTP
+    and other unsupported transports, VLESS encryption (mlkem768; only
+    forks implement it), pcs certificate pins (sing-box pins the SPKI
+    hash, which cannot be derived from a certificate fingerprint), and
+    a vcn verify-name different from the SNI.
+    """
+    if (node.get("network") or "tcp") not in SINGBOX_TRANSPORTS:
+        return False
+    if _encryption_active(node) or node.get("pcs"):
+        return False
+    if node.get("vcn") and node["vcn"] != node.get("servername"):
+        return False
+    if node["type"] == "vmess" and (node.get("cipher") or "auto") not in VMESS_CIPHERS:
+        return False
+    if node["type"] == "ss" and node.get("cipher") not in SS_CIPHERS:
+        return False
+    return True
+
+
+def clash_ok(node):
+    """True if mihomo/Clash.Meta can represent this node faithfully.
+
+    mihomo carries alpn, the pcs certificate fingerprint, and VLESS
+    encryption, and implements XHTTP. XHTTP `extra` blobs with keys we
+    cannot map (xmux, padding) are excluded rather than silently dropped.
+    """
+    if (node.get("network") or "tcp") not in CLASH_TRANSPORTS:
+        return False
+    if node.get("extra"):
+        try:
+            extra = json.loads(node["extra"])
+        except Exception:
+            return False
+        if not isinstance(extra, dict) or set(extra) - {"mode"}:
+            return False
+    if node["type"] == "vmess" and (node.get("cipher") or "auto") not in VMESS_CIPHERS:
+        return False
+    if node["type"] == "ss" and node.get("cipher") not in SS_CIPHERS:
+        return False
+    return True
+
+
 def clash_proxy(node):
 
     network = node.get("network") or "tcp"
@@ -980,12 +1087,23 @@ def clash_proxy(node):
     elif network == "grpc":
         proxy["grpc-opts"] = {"grpc-service-name": node.get("service_name") or ""}
     elif network == "httpupgrade":
-        opts = {"path": node.get("path") or "/"}
+        # mihomo has no httpupgrade network; it is ws-opts with
+        # v2ray-http-upgrade.
+        proxy["network"] = "ws"
+        opts = {"path": node.get("path") or "/", "v2ray-http-upgrade": True}
 
         if host:
-            opts["host"] = host
+            opts["headers"] = {"Host": host}
 
-        proxy["httpupgrade-opts"] = opts
+        proxy["ws-opts"] = opts
+    elif network in ("http", "h2"):
+        proxy["network"] = "h2"
+        opts = {"path": [node.get("path") or "/"]}
+
+        if host:
+            opts["host"] = [host]
+
+        proxy["h2-opts"] = opts
     elif network in ("xhttp", "splithttp"):
         opts = {"path": node.get("path") or "/"}
 
@@ -1010,8 +1128,22 @@ def clash_proxy(node):
         if node.get("servername"):
             proxy["servername"] = node["servername"]
 
-        if node.get("fp"):
-            proxy["client-fingerprint"] = node["fp"]
+        if _utls_fp(node):
+            proxy["client-fingerprint"] = _utls_fp(node)
+
+        if _tcp_alpn(node):
+            proxy["alpn"] = _tcp_alpn(node)
+
+        if node.get("pcs"):
+            # Xray pcs = SHA-256 certificate fingerprint = mihomo
+            # `fingerprint` (not client-fingerprint, the uTLS one).
+            proxy["fingerprint"] = node["pcs"]
+
+        if node.get("vcn"):
+            proxy["name-cert-verify"] = node["vcn"]
+
+    if _encryption_active(node) and node["type"] == "vless":
+        proxy["encryption"] = node["encryption"]
 
     if reality.get("public-key"):
         proxy["reality-opts"] = {
@@ -1049,7 +1181,11 @@ def singbox_outbound(node):
         outbound["security"] = node.get("cipher") or "auto"
 
     if node.get("flow") and node["type"] == "vless":
-        outbound["flow"] = node["flow"]
+        outbound["flow"] = (
+            "xtls-rprx-vision"
+            if node["flow"].startswith("xtls-rprx-vision")
+            else node["flow"]
+        )
 
     reality = node.get("reality-opts") or {}
     needs_tls = (
@@ -1068,8 +1204,11 @@ def singbox_outbound(node):
         if server_name:
             tls["server_name"] = server_name
 
-        if node.get("fp"):
-            tls["utls"] = {"enabled": True, "fingerprint": node["fp"]}
+        if _utls_fp(node):
+            tls["utls"] = {"enabled": True, "fingerprint": _utls_fp(node)}
+
+        if _tcp_alpn(node):
+            tls["alpn"] = _tcp_alpn(node)
 
         if reality.get("public-key"):
             tls["reality"] = {
@@ -1101,16 +1240,16 @@ def singbox_outbound(node):
             transport["host"] = host
 
         outbound["transport"] = transport
-    elif network in ("xhttp", "splithttp"):
-        transport = {"type": "xhttp", "path": node.get("path") or "/"}
+    elif network in ("http", "h2"):
+        transport = {"type": "http", "path": node.get("path") or "/"}
 
         if host:
-            transport["host"] = host
-
-        if node.get("mode"):
-            transport["mode"] = node["mode"]
+            transport["host"] = [host]
 
         outbound["transport"] = transport
+    # xhttp/splithttp and anything else: no transport block is emitted;
+    # singbox_ok() excludes those nodes from singbox.json entirely, so
+    # this builder is never asked to represent them.
 
     return outbound
 
@@ -1321,24 +1460,42 @@ def write_sub_bundle(all_nodes, top_links):
                 write_file(os.path.join("sub", "country", filename), handle.read())
 
 
-def write_clash_singbox(links):
+def _select_convertible(links, pool, predicate, limit):
+    """First `limit` parseable nodes the target format can represent.
 
-    nodes = []
-    seen = set()
+    `links` are the ranked top set; `pool` is the wider ranked list used
+    to backfill slots freed by nodes the format cannot carry faithfully
+    (e.g. XHTTP in sing-box), so the config still holds `limit` nodes.
+    """
+    selected = []
+    seen_links = set()
+    seen_names = set()
 
-    for link in links:
+    for link in list(links) + list(pool or []):
+        if len(selected) >= limit:
+            break
+        if link in seen_links:
+            continue
+        seen_links.add(link)
         node = parse_node(link)
-
         if not node or not node.get("server") or not node.get("port"):
             continue
+        if not predicate(node):
+            continue
+        if node["name"] in seen_names:
+            node["name"] = f"{node['name']}-{len(selected)}"
+        seen_names.add(node["name"])
+        selected.append(node)
 
-        if node["name"] in seen:
-            node["name"] = f"{node['name']}-{len(nodes)}"
+    return selected
 
-        seen.add(node["name"])
-        nodes.append(node)
 
-    proxies = [clash_proxy(node) for node in nodes]
+def write_clash_singbox(links, pool=None):
+    limit = len(links) if links else TOP_N
+    clash_nodes = _select_convertible(links, pool, clash_ok, limit)
+    singbox_nodes = _select_convertible(links, pool, singbox_ok, limit)
+
+    proxies = [clash_proxy(node) for node in clash_nodes]
     names = [proxy["name"] for proxy in proxies]
     lines = ["proxies:"]
 
@@ -1355,22 +1512,24 @@ def write_clash_singbox(links):
     )
     lines.extend(["rules:", "  - MATCH,AUTO"])
     write_file("clash.yaml", "\n".join(lines) + "\n")
+
+    outbounds = [singbox_outbound(node) for node in singbox_nodes]
     config = {
         "outbounds": [
             {
                 "type": "urltest",
                 "tag": "AUTO",
-                "outbounds": names,
+                "outbounds": [item["tag"] for item in outbounds],
                 "url": "https://www.gstatic.com/generate_204",
                 "interval": "5m",
             }
         ]
-        + [singbox_outbound(node) for node in nodes]
+        + outbounds
         + [{"type": "direct", "tag": "direct"}],
         "route": {"final": "AUTO"},
     }
     write_file("singbox.json", json.dumps(config, ensure_ascii=False, indent=1))
-    print(f"clash/singbox: {len(nodes)} nodes")
+    print(f"clash/singbox: {len(clash_nodes)}/{len(singbox_nodes)} nodes")
 
 
 def _b64_lines(path):
@@ -1399,9 +1558,16 @@ def verify_outputs(expected_nodes, expected_top):
     check("top100.txt", lambda: eq("top100", len(_b64_lines("top100.txt")), expected_top))
     def _singbox():
         cfg = json.load(open("singbox.json", encoding="utf-8"))
-        tags = [o.get("tag") for o in cfg["outbounds"] if o.get("type") not in ("urltest", "direct")]
-        if not tags or len(tags) > expected_top:
-            raise ValueError(f"singbox outbounds {len(tags)}")
+        nodes = [o for o in cfg["outbounds"] if o.get("type") not in ("urltest", "direct")]
+        if not nodes or len(nodes) > expected_top:
+            raise ValueError(f"singbox outbounds {len(nodes)}")
+        # Vanilla sing-box has no XHTTP transport: one unknown transport
+        # fails the whole config load, so allowlist, don't just parse.
+        allowed = {"ws", "grpc", "httpupgrade", "http"}
+        bad = [o.get("transport", {}).get("type") for o in nodes
+               if o.get("transport") and o["transport"].get("type") not in allowed]
+        if bad:
+            raise ValueError(f"singbox unsupported transports {sorted(set(bad))}")
     check("singbox.json", _singbox)
     def _clash():
         lines = open("clash.yaml", encoding="utf-8").read().splitlines()
@@ -1780,7 +1946,10 @@ def main():
         write_subscription(f"country/{cc}.txt", country_nodes)
 
     write_subscription("top100.txt", [item["link"] for item in top_nodes])
-    write_clash_singbox([item["link"] for item in top_nodes])
+    write_clash_singbox(
+        [item["link"] for item in top_nodes],
+        pool=[item["link"] for item in ranked_candidates],
+    )
     write_sub_bundle(all_nodes, [item["link"] for item in top_nodes])
     try:
         verify_outputs(len(all_nodes), len(top_nodes))
@@ -1826,13 +1995,17 @@ def main():
         "",
         f"All nodes (Base64): `{base}/sub/base64.txt`",
         "",
-        f"Clash: `{base}/clash.yaml`",
+        f"Clash (Top {TOP_N} subset): `{base}/clash.yaml`",
         "",
-        f"sing-box: `{base}/singbox.json`",
+        f"sing-box (Top {TOP_N} subset): `{base}/singbox.json`",
         "",
         f"Top {TOP_N} lowest GitHub-measured TCP latency: `{base}/top100.txt`",
         "",
         "## Country subscriptions",
+        "",
+        "Country is the GeoIP country of each node's ingress IP, not a",
+        "guaranteed exit location. Each country list is capped at",
+        f"{MAX_PER_COUNTRY} nodes (lowest GitHub-measured TCP latency first).",
         "",
         "| Country | Nodes | Subscription link |",
         "| --- | ---: | --- |",
@@ -1920,7 +2093,7 @@ def emit_local():
     if not top:
         top = nodes[:TOP_N]
 
-    write_clash_singbox(top)
+    write_clash_singbox(top, pool=nodes)
     write_sub_bundle(nodes, top)
     print(f"emit-local: {len(nodes)} nodes, {len(top)} ranked")
 

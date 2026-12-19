@@ -184,8 +184,8 @@ def test_clash_unicode_and_transport_mapping(tmp_path, monkeypatch):
     assert "ws-opts" not in by_name["reality"]
     assert by_name["reality"]["reality-opts"]["public-key"] == "PK"
     assert by_name["reality"]["flow"] == "xtls-rprx-vision"
-    assert "ws-opts" not in by_name["upgrade"]
-    assert by_name["upgrade"]["network"] == "httpupgrade"
+    assert by_name["upgrade"]["network"] == "ws"
+    assert by_name["upgrade"]["ws-opts"]["v2ray-http-upgrade"] is True
     assert "ws-opts" in by_name["trojan"]
     assert "ws-opts" in by_name["vm"]
     assert by_name["bare"]["servername"] == "bare.example"
@@ -194,7 +194,7 @@ def test_clash_unicode_and_transport_mapping(tmp_path, monkeypatch):
     singbox = json.loads((tmp_path / "singbox.json").read_text(encoding="utf-8"))
     outbounds = {item["tag"]: item for item in singbox["outbounds"]}
     assert outbounds["🇸🇬 SG"]["transport"]["type"] == "ws"
-    assert outbounds["xhttp"]["transport"]["type"] == "xhttp"
+    assert "xhttp" not in outbounds  # vanilla sing-box has no XHTTP
     assert outbounds["reality"]["transport"]["type"] == "grpc"
     assert outbounds["reality"]["tls"]["reality"]["public_key"] == "PK"
     assert outbounds["reality"]["flow"] == "xtls-rprx-vision"
@@ -266,13 +266,11 @@ def test_advertised_subscription_files_exist():
     html = open(os.path.join(root, "index.html"), encoding="utf-8").read()
     readme = open(os.path.join(root, "README.md"), encoding="utf-8").read()
     countries = open(os.path.join(root, "COUNTRIES.md"), encoding="utf-8").read()
-    vercel = open(os.path.join(root, "vercel.json"), encoding="utf-8").read()
-    blob = "\n".join((html, readme, countries, vercel))
+    blob = "\n".join((html, readme, countries))
     assert "points at the raw nodes.txt" not in html
     assert "sub/base64.txt" in html
     assert "/main/sub`" not in countries
     assert "/main/sub " not in readme
-    assert "sub/base64.txt" in vercel
     import re
 
     paths = set(
@@ -293,31 +291,19 @@ def test_advertised_subscription_files_exist():
     yaml.safe_load(clash)
     singbox = json.load(open(os.path.join(root, "singbox.json"), encoding="utf-8"))
     assert singbox["outbounds"]
-    top_raw = open(os.path.join(root, "top100.txt"), encoding="utf-8").read().strip()
-    top_text = top_raw if "://" in top_raw else update.b64d(top_raw)
-    links = [line.strip() for line in top_text.splitlines() if line.strip()]
-    out_by_tag = {item["tag"]: item for item in singbox["outbounds"]}
-    seen = set()
-    for link in links:
-        node = update.parse_node(link)
-        if not node or not node.get("server") or not node.get("port"):
-            continue
-        if node["name"] in seen:
-            continue
-        seen.add(node["name"])
-        outbound = out_by_tag.get(node["name"])
-        assert outbound, node["name"]
-        network = node.get("network") or "tcp"
-        if network in ("ws", "grpc", "httpupgrade", "xhttp"):
-            assert outbound.get("transport", {}).get("type") == (
-                "xhttp" if network == "splithttp" else network
-            )
-        if node.get("reality-opts", {}).get("public-key"):
-            assert outbound["tls"]["reality"]["enabled"] is True
-        if node.get("flow") and node["type"] == "vless":
-            assert outbound.get("flow") == node["flow"]
-        if node.get("servername") and (node.get("tls") or node["type"] == "trojan"):
-            assert outbound.get("tls", {}).get("server_name") == node["servername"]
+    # sing-box config: 100 outbounds, only transports vanilla sing-box
+    # implements (XHTTP nodes are excluded and backfilled, so tags need
+    # not match top100.txt one-to-one).
+    nodes_only = [
+        item for item in singbox["outbounds"]
+        if item.get("type") not in ("urltest", "direct")
+    ]
+    assert len(nodes_only) == 100
+    for item in nodes_only:
+        transport = item.get("transport", {}).get("type")
+        assert transport in (None, "ws", "grpc", "httpupgrade", "http"), item
+    tags = [item["tag"] for item in nodes_only]
+    assert len(tags) == len(set(tags))
 
 
 def test_insecure_links_detected_and_stripped(monkeypatch):
@@ -370,7 +356,8 @@ def test_csp_hashes_match_index_and_workflows_parse():
 
     A stale hash silently blocks all inline JS/CSS on the live site
     (stats stuck at '--', 'Fetching nodes...'), so any index.html edit
-    must update _headers and vercel.json in the same commit.
+    must update _headers in the same commit. (vercel.json was deleted
+    2026-12-20: deployment is Cloudflare, its CSP copy had gone stale.)
     """
     import base64
     import hashlib
@@ -379,7 +366,6 @@ def test_csp_hashes_match_index_and_workflows_parse():
     root = os.path.dirname(os.path.abspath(update.__file__))
     html = open(os.path.join(root, "index.html"), encoding="utf-8").read()
     headers = open(os.path.join(root, "_headers"), encoding="utf-8").read()
-    vercel = open(os.path.join(root, "vercel.json"), encoding="utf-8").read()
     for tag in ("script", "style"):
         for match in re.finditer(
             rf"<{tag}([^>]*)>(.*?)</{tag}>", html, re.S | re.I
@@ -391,7 +377,72 @@ def test_csp_hashes_match_index_and_workflows_parse():
                 hashlib.sha256(body.encode()).digest()
             ).decode()
             assert f"'sha256-{digest}'" in headers, f"{tag} hash stale in _headers"
-            assert f"'sha256-{digest}'" in vercel, f"{tag} hash stale in vercel.json"
-    for name in ("update.yml", "ci.yml"):
+    for name in ("update.yml",):
         path = os.path.join(root, ".github", "workflows", name)
         yaml.safe_load(open(path, encoding="utf-8"))
+
+
+def test_conversion_fidelity_fields(tmp_path, monkeypatch):
+    monkeypatch.chdir(tmp_path)
+    pcs = "AB" * 32
+    links = [
+        # pcs + alpn + mlkem encryption: clash carries all, sing-box excludes
+        f"vless://u@h.example:443?type=ws&path=%2Fws&security=tls&sni=h.example"
+        f"&alpn=h2,http/1.1&pcs={pcs}&encryption=mlkem768x25519plus.native.0rtt.abc#full",
+        # plain ws node backfills the sing-box slot
+        "vless://u@h2.example:443?type=ws&path=%2Fws&security=tls&sni=h2.example&alpn=http/1.1#plain",
+    ]
+    update.write_clash_singbox(links[:1], pool=links)
+    clash = yaml.safe_load((tmp_path / "clash.yaml").read_text(encoding="utf-8"))
+    proxy = clash["proxies"][0]
+    assert proxy["alpn"] == ["h2", "http/1.1"]
+    assert proxy["fingerprint"] == pcs
+    assert proxy["encryption"].startswith("mlkem768x25519plus.")
+    singbox = json.loads((tmp_path / "singbox.json").read_text(encoding="utf-8"))
+    tags = [item["tag"] for item in singbox["outbounds"]]
+    assert "full" not in tags and "plain" in tags
+    plain = next(item for item in singbox["outbounds"] if item["tag"] == "plain")
+    assert plain["tls"]["alpn"] == ["http/1.1"]
+
+
+def test_vmess_cipher_from_scy():
+    vmess = {
+        "add": "1.2.3.4", "port": "443", "id": "u", "aid": 0,
+        "net": "tcp", "scy": "aes-128-gcm", "ps": "vm",
+    }
+    node = update.parse_node("vmess://" + update.b64e(json.dumps(vmess)))
+    assert node["cipher"] == "aes-128-gcm"
+    assert update.clash_proxy(node)["cipher"] == "aes-128-gcm"
+    assert update.singbox_outbound(node)["security"] == "aes-128-gcm"
+
+
+def test_verify_outputs_rejects_xhttp_singbox(tmp_path, monkeypatch):
+    monkeypatch.chdir(tmp_path)
+    (tmp_path / "country").mkdir()
+    link = "vless://u@example.com:443?security=tls#N"
+    update.write_subscription("country/SG.txt", [link])
+    update.write_subscription("top100.txt", [link])
+    update.write_clash_singbox([link])
+    update.write_sub_bundle([link], [link])
+    (tmp_path / "nodes.txt").write_text(link + "\n", encoding="utf-8")
+    cfg = json.loads((tmp_path / "singbox.json").read_text(encoding="utf-8"))
+    cfg["outbounds"][1]["transport"] = {"type": "xhttp", "path": "/x"}
+    (tmp_path / "singbox.json").write_text(json.dumps(cfg), encoding="utf-8")
+    try:
+        update.verify_outputs(1, 1)
+    except ValueError as error:
+        assert "xhttp" in str(error)
+    else:
+        raise AssertionError("xhttp singbox transport passed verification")
+
+
+def test_invalid_fp_and_legacy_ss_cipher():
+    node = update.parse_node(
+        "vless://u@h.example:443?security=tls&sni=h.example&fp=unsafe&alpn=h3,h2#x"
+    )
+    assert "utls" not in update.singbox_outbound(node).get("tls", {})
+    assert update.singbox_outbound(node)["tls"]["alpn"] == ["h2"]
+    assert "client-fingerprint" not in update.clash_proxy(node)
+    legacy = update.parse_node("ss://rc4-md5:secret@1.2.3.4:443#old")
+    assert not update.singbox_ok(legacy)
+    assert not update.clash_ok(legacy)

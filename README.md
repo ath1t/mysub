@@ -31,8 +31,8 @@ Browse and copy links directly in the browser: **[mysub.ath1t.workers.dev](https
 | Top 100 Lowest GitHub-Measured TCP Latency (Base64) | https://raw.githubusercontent.com/ath1t/mysub/main/top100.txt |
 | All Nodes (Base64) | https://raw.githubusercontent.com/ath1t/mysub/main/sub/base64.txt |
 | All Nodes (Plain text) | https://raw.githubusercontent.com/ath1t/mysub/main/nodes.txt |
-| Clash | https://raw.githubusercontent.com/ath1t/mysub/main/clash.yaml |
-| sing-box | https://raw.githubusercontent.com/ath1t/mysub/main/singbox.json |
+| Clash (Top 100 subset) | https://raw.githubusercontent.com/ath1t/mysub/main/clash.yaml |
+| sing-box (Top 100 subset) | https://raw.githubusercontent.com/ath1t/mysub/main/singbox.json |
 | Shadowsocks (Base64) | https://raw.githubusercontent.com/ath1t/mysub/main/sub/ss.txt |
 | VLESS (Base64) | https://raw.githubusercontent.com/ath1t/mysub/main/sub/vless.txt |
 | VMess (Base64) | https://raw.githubusercontent.com/ath1t/mysub/main/sub/vmess.txt |
@@ -40,8 +40,8 @@ Browse and copy links directly in the browser: **[mysub.ath1t.workers.dev](https
 | Hysteria2 (Base64) | https://raw.githubusercontent.com/ath1t/mysub/main/sub/hysteria2.txt |
 | Xray — VLESS & VMess (Base64) | https://raw.githubusercontent.com/ath1t/mysub/main/sub/xray.txt |
 | Shadowrocket (Base64) | https://raw.githubusercontent.com/ath1t/mysub/main/sub/shadowrocket.txt |
-| Quantumult X | https://raw.githubusercontent.com/ath1t/mysub/main/sub/quantumultx.txt |
-| Surge | https://raw.githubusercontent.com/ath1t/mysub/main/sub/surge.conf |
+| Quantumult X (up to 100 compatible nodes) | https://raw.githubusercontent.com/ath1t/mysub/main/sub/quantumultx.txt |
+| Surge (up to 100 compatible nodes) | https://raw.githubusercontent.com/ath1t/mysub/main/sub/surge.conf |
 | Singapore Nodes (Base64) | https://raw.githubusercontent.com/ath1t/mysub/main/sub/country/SG.txt |
 | Latency Ranking | [TOP100.md](TOP100.md) |
 | Countries Index | [COUNTRIES.md](COUNTRIES.md) |
@@ -51,6 +51,7 @@ Browse and copy links directly in the browser: **[mysub.ath1t.workers.dev](https
 - **Plain text & client configs:** `nodes.txt` (along with `sub/all.txt` and `sub/mixed.txt`) provides raw node URIs, while `sub/surge.conf` and `sub/quantumultx.txt` target Surge and Quantumult X respectively.
 - **Per-country feeds:** `sub/country/<CC>.txt` splits Base64 subscriptions by ISO country code (`SG.txt` above; see [COUNTRIES.md](COUNTRIES.md) for the full list).
 - **Mirror paths:** `sub/clash.yaml` and `sub/singbox.json` mirror the root `clash.yaml` and `singbox.json` files.
+- **Config scope:** Clash and sing-box configs contain a Top 100 subset (lowest GitHub-measured TCP latency; nodes a format cannot represent faithfully are skipped and backfilled from the ranked list), not all nodes. Quantumult X and Surge contain up to 100 compatible Shadowsocks/VMess/Trojan nodes. Per-country lists are capped at 100 nodes per country.
 
 ## Freshness
 
@@ -66,7 +67,11 @@ Use at your own risk. All nodes are operated by third parties, may log traffic, 
 
 ## Sources
 
-Nodes are aggregated from public GitHub repositories and community feeds listed in `sources.txt`. Sources track active branches rather than pinned commits so scheduled runs pick up fresh nodes automatically. IP geolocation uses the ipinfo country database (`https://ipinfo.zip/download/country.mmdb`). This repository does not host or operate any of the listed proxy servers.
+Nodes are aggregated from public GitHub repositories and community feeds listed in `sources.txt`. Sources track active branches rather than pinned commits so scheduled runs pick up fresh nodes automatically. This repository does not host or operate any of the listed proxy servers.
+
+Source licenses, as evidenced upstream: [barry-far/V2ray-config](https://github.com/barry-far/V2ray-config) (MIT), [Au1rxx/free-vpn-subscriptions](https://github.com/Au1rxx/free-vpn-subscriptions) (MIT), [Danialsamadi/v2go](https://github.com/Danialsamadi/v2go) (GPL-3.0 per upstream metadata). No license was found upstream for zhuhaiuk/free-nodes or Pawdroid/Free-servers; their content remains their respective owners'. Node lists are aggregated third-party content and are not covered by this repository's MIT license (see `LICENSE`).
+
+IP geolocation uses the [IPinfo](https://ipinfo.io) country database, licensed under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/); country assignments derived from it are shared under the same license. The web UI's Myanmar text uses the Pyidaungsu font (SIL Open Font License), loaded from a CDN and not bundled in this repository.
 
 ## Local Development
 
@@ -77,3 +82,4 @@ python -m pip install -r requirements.txt pytest==8.3.5 PyYAML==6.0.2
 python -m py_compile update.py
 pytest -q
 python -m http.server 8000
+```

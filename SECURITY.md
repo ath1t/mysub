@@ -1,21 +1,17 @@
 # Security Policy
 
-## Supported Versions
+MySub aggregates public proxy node lists from third-party sources. All listed
+nodes are operated by third parties: they may log traffic, go offline, or
+change location without notice. Never send sensitive credentials or personal
+data over public proxy nodes.
 
-Use this section to tell people about which versions of your project are
-currently being supported with security updates.
+## Reporting a vulnerability
 
-| Version | Supported          |
-| ------- | ------------------ |
-| 5.1.x   | :white_check_mark: |
-| 5.0.x   | :x:                |
-| 4.0.x   | :white_check_mark: |
-| < 4.0   | :x:                |
+If you find a security issue in this repository's code, website, or
+automation, please open a GitHub issue describing the problem. Do not include
+credentials, private keys, or other secrets in the report. For anything
+sensitive, contact the maintainer through their GitHub profile instead of
+posting details publicly.
 
-## Reporting a Vulnerability
-
-Use this section to tell people how to report a vulnerability.
-
-Tell them where to go, how often they can expect to get an update on a
-reported vulnerability, what to expect if the vulnerability is accepted or
-declined, etc.
+Only the current `main` branch is maintained; there are no supported release
+versions.

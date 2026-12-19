@@ -2,13 +2,17 @@
 
 All nodes (Base64): `https://raw.githubusercontent.com/ath1t/mysub/main/sub/base64.txt`
 
-Clash: `https://raw.githubusercontent.com/ath1t/mysub/main/clash.yaml`
+Clash (Top 100 subset): `https://raw.githubusercontent.com/ath1t/mysub/main/clash.yaml`
 
-sing-box: `https://raw.githubusercontent.com/ath1t/mysub/main/singbox.json`
+sing-box (Top 100 subset): `https://raw.githubusercontent.com/ath1t/mysub/main/singbox.json`
 
 Top 100 lowest GitHub-measured TCP latency: `https://raw.githubusercontent.com/ath1t/mysub/main/top100.txt`
 
 ## Country subscriptions
+
+Country is the GeoIP country of each node's ingress IP, not a guaranteed
+exit location. Each country list is capped at 100 nodes (lowest
+GitHub-measured TCP latency first).
 
 | Country | Nodes | Subscription link |
 | --- | ---: | --- |

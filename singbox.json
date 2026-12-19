@@ -4,48 +4,22 @@
    "type": "urltest",
    "tag": "AUTO",
    "outbounds": [
-    "🇺🇸 US-001 VLESS 1.5ms",
-    "🇺🇸 US-002 Trojan 1.6ms",
-    "🇺🇸 US-003 VLESS 1.6ms",
-    "🇺🇸 US-004 VLESS 1.6ms",
-    "🇺🇸 US-005 VLESS 1.6ms",
     "🇺🇸 US-006 VLESS 1.6ms",
-    "🇺🇸 US-007 Trojan 1.6ms",
-    "🇺🇸 US-008 Trojan 1.6ms",
-    "🇺🇸 US-009 VLESS 1.6ms",
-    "🇺🇸 US-010 VLESS 1.7ms",
-    "🇺🇸 US-011 VLESS 1.7ms",
-    "🇺🇸 US-012 Trojan 1.7ms",
-    "🇺🇸 US-013 VLESS 1.7ms",
-    "🇺🇸 US-014 VLESS 1.7ms",
-    "🇺🇸 US-015 VLESS 1.7ms",
     "🇺🇸 US-016 VLESS 1.7ms",
     "🇺🇸 US-017 VLESS 1.7ms",
     "🇺🇸 US-018 VLESS 1.7ms",
-    "🇺🇸 US-019 VLESS 1.7ms",
-    "🇺🇸 US-020 VLESS 1.7ms",
     "🇺🇸 US-021 VLESS 1.7ms",
     "🇺🇸 US-022 VLESS 1.7ms",
     "🇺🇸 US-023 VLESS 1.7ms",
-    "🇺🇸 US-024 VLESS 1.7ms",
     "🇺🇸 US-025 VLESS 1.7ms",
-    "🇺🇸 US-026 Trojan 1.7ms",
-    "🇺🇸 US-027 Trojan 1.7ms",
     "🇺🇸 US-028 VLESS 1.8ms",
     "🇺🇸 US-029 VLESS 1.8ms",
     "🇺🇸 US-030 VLESS 1.8ms",
     "🇺🇸 US-031 VLESS 1.8ms",
     "🇺🇸 US-032 VLESS 1.8ms",
-    "🇺🇸 US-033 VLESS 1.8ms",
-    "🇺🇸 US-034 Trojan 1.8ms",
     "🇺🇸 US-035 VLESS 1.8ms",
     "🇺🇸 US-036 VMess 1.8ms",
     "🇺🇸 US-037 VLESS 1.8ms",
-    "🇺🇸 US-038 VLESS 1.8ms",
-    "🇺🇸 US-039 VLESS 1.8ms",
-    "🇺🇸 US-040 VLESS 1.8ms",
-    "🇺🇸 US-041 VLESS 1.8ms",
-    "🇺🇸 US-042 VLESS 1.8ms",
     "🇺🇸 US-043 Shadowsocks 1.8ms",
     "🇺🇸 US-044 VLESS 1.8ms",
     "🇺🇸 US-045 VLESS 1.8ms",
@@ -53,49 +27,32 @@
     "🇺🇸 US-047 Shadowsocks 1.8ms",
     "🇺🇸 US-048 VLESS 1.8ms",
     "🇺🇸 US-049 VMess 1.8ms",
-    "🇺🇸 US-050 VLESS 1.8ms",
-    "🇺🇸 US-051 VLESS 1.8ms",
     "🇺🇸 US-052 VLESS 1.8ms",
-    "🇺🇸 US-053 Trojan 1.8ms",
-    "🇺🇸 US-054 VLESS 1.8ms",
     "🇺🇸 US-055 VLESS 1.8ms",
     "🇺🇸 US-056 VLESS 1.8ms",
     "🇺🇸 US-057 VLESS 1.8ms",
-    "🇺🇸 US-058 VLESS 1.8ms",
     "🇺🇸 US-059 Shadowsocks 1.8ms",
     "🇺🇸 US-060 Shadowsocks 1.9ms",
-    "🇺🇸 US-061 Trojan 1.9ms",
     "🇨🇼 CW-001 VLESS 1.9ms",
     "🇺🇸 US-062 VLESS 1.9ms",
-    "🇺🇸 US-063 VLESS 1.9ms",
     "🇺🇸 US-064 VLESS 1.9ms",
-    "🇺🇸 US-065 VLESS 1.9ms",
     "🇺🇸 US-066 VLESS 1.9ms",
-    "🇺🇸 US-067 VLESS 1.9ms",
     "🇷🇺 RU-001 VLESS 1.9ms",
     "🇺🇸 US-068 VLESS 1.9ms",
     "🇺🇸 US-069 VLESS 1.9ms",
-    "🇩🇪 DE-001 VLESS 1.9ms",
     "🇺🇸 US-070 VLESS 1.9ms",
-    "🇺🇸 US-071 Trojan 1.9ms",
     "🇺🇸 US-072 VLESS 1.9ms",
     "🇺🇸 US-073 VLESS 1.9ms",
     "🇺🇸 US-074 VLESS 1.9ms",
-    "🇺🇸 US-075 Trojan 1.9ms",
     "🇺🇸 US-076 VLESS 1.9ms",
     "🇺🇸 US-077 VLESS 1.9ms",
     "🇺🇸 US-078 Trojan 1.9ms",
-    "🇺🇸 US-079 VLESS 1.9ms",
     "🇺🇸 US-080 VLESS 1.9ms",
-    "🇺🇸 US-081 VLESS 1.9ms",
     "🇺🇸 US-082 VLESS 1.9ms",
     "🇳🇱 NL-001 Trojan 1.9ms",
     "🇺🇸 US-083 Shadowsocks 1.9ms",
-    "🇺🇸 US-084 VLESS 1.9ms",
     "🇸🇪 SE-001 VLESS 1.9ms",
     "🇺🇸 US-085 VLESS 1.9ms",
-    "🇺🇸 US-086 VLESS 1.9ms",
-    "🇺🇸 US-087 VLESS 1.9ms",
     "🇺🇸 US-088 Trojan 1.9ms",
     "🇺🇸 US-089 VLESS 1.9ms",
     "🇺🇸 US-090 VLESS 1.9ms",
@@ -103,112 +60,53 @@
     "🇺🇸 US-092 VLESS 2.0ms",
     "🇸🇨 SC-001 VLESS 2.0ms",
     "🇺🇸 US-093 Shadowsocks 2.0ms",
-    "🇺🇸 US-094 VLESS 2.0ms"
+    "🇺🇸 US-094 VLESS 2.0ms",
+    "🇺🇸 US-095 VLESS 2.0ms",
+    "🇺🇸 US-097 Shadowsocks 2.0ms",
+    "🇺🇸 US-098 VLESS 2.0ms",
+    "🇺🇸 US-099 Trojan 2.0ms",
+    "🇺🇸 US-100 Shadowsocks 2.0ms",
+    "🇸🇪 SE-002 VLESS 2.0ms",
+    "🇧🇿 BZ-001 VLESS 2.1ms",
+    "🇸🇪 SE-003 VLESS 2.1ms",
+    "🇳🇿 NZ-001 VLESS 2.1ms",
+    "🇩🇪 DE-003 VLESS 2.1ms",
+    "🇬🇧 GB-001 VLESS 2.1ms",
+    "🇸🇪 SE-005 VLESS 2.1ms",
+    "🇰🇿 KZ-001 VLESS 2.1ms",
+    "🇧🇿 BZ-002 VLESS 2.2ms",
+    "🇪🇸 ES-001 VLESS 2.2ms",
+    "🇩🇪 DE-004 Trojan 2.2ms",
+    "🇸🇨 SC-004 VLESS 2.2ms",
+    "🇭🇰 HK-001 Trojan 2.2ms",
+    "🇩🇪 DE-005 VLESS 2.2ms",
+    "🇨🇭 CH-001 VLESS 2.3ms",
+    "🇬🇧 GB-002 VLESS 2.3ms",
+    "🇳🇱 NL-002 VLESS 2.3ms",
+    "🇸🇨 SC-006 VLESS 2.3ms",
+    "🇬🇧 GB-003 VMess 2.3ms",
+    "🇬🇧 GB-004 VLESS 2.3ms",
+    "🇧🇿 BZ-003 VLESS 2.3ms",
+    "🇸🇨 SC-007 VLESS 2.3ms",
+    "🇸🇨 SC-008 VLESS 2.4ms",
+    "🇳🇿 NZ-002 VLESS 2.4ms",
+    "🇧🇿 BZ-004 VLESS 2.4ms",
+    "🇸🇪 SE-006 VLESS 2.4ms",
+    "🇸🇨 SC-010 VLESS 2.4ms",
+    "🇸🇪 SE-007 VLESS 2.5ms",
+    "🇸🇨 SC-011 VLESS 2.6ms",
+    "🇧🇿 BZ-005 VLESS 2.6ms",
+    "🇸🇨 SC-012 VLESS 2.7ms",
+    "🇸🇨 SC-013 VLESS 2.7ms",
+    "🇸🇪 SE-008 VLESS 2.7ms",
+    "🇬🇧 GB-005 VLESS 2.7ms",
+    "🇬🇧 GB-006 Trojan 2.8ms",
+    "🇸🇪 SE-009 VLESS 2.8ms",
+    "🇸🇪 SE-010 VLESS 3.0ms",
+    "🇧🇿 BZ-006 VLESS 3.3ms"
    ],
    "url": "https://www.gstatic.com/generate_204",
    "interval": "5m"
-  },
-  {
-   "type": "vless",
-   "tag": "🇺🇸 US-001 VLESS 1.5ms",
-   "server": "ipfaast2.kingmna.com",
-   "server_port": 443,
-   "uuid": "c3a8fe3a-5203-44dd-b301-28815e71dcf6",
-   "tls": {
-    "enabled": true,
-    "server_name": "office.net",
-    "utls": {
-     "enabled": true,
-     "fingerprint": "chrome"
-    }
-   },
-   "transport": {
-    "type": "xhttp",
-    "path": "/",
-    "host": "gpyhvm0bmbrc.global.ssl.fastly.net",
-    "mode": "auto"
-   }
-  },
-  {
-   "type": "trojan",
-   "tag": "🇺🇸 US-002 Trojan 1.6ms",
-   "server": "ipfast.kingmna.com",
-   "server_port": 443,
-   "password": "Z-jckziI1rW4yrUMorrv0Q",
-   "tls": {
-    "enabled": true,
-    "server_name": "cdn.akamai.steamstatic.com"
-   },
-   "transport": {
-    "type": "ws",
-    "path": "/TELEGRAM-@NUFiLTER-TELEGRAM-@NUFiLTER-TELEGRAM-@NUFiLTER-TELEGRAM-@NUFiLTER-TELEGRAM-@NUFiLTER-TELEGRAM-@NUFiLTER-TELEGRAM-@NUFiLTER-TELEGRAM-@NUFiLTER",
-    "headers": {
-     "Host": "looasaaa2boijji.global.ssl.fastly.net"
-    }
-   }
-  },
-  {
-   "type": "vless",
-   "tag": "🇺🇸 US-003 VLESS 1.6ms",
-   "server": "ipfaast3.kingmna.com",
-   "server_port": 443,
-   "uuid": "c3a8fe3a-5203-44dd-b301-28815e71dcf6",
-   "tls": {
-    "enabled": true,
-    "server_name": "office.net",
-    "utls": {
-     "enabled": true,
-     "fingerprint": "chrome"
-    }
-   },
-   "transport": {
-    "type": "xhttp",
-    "path": "/",
-    "host": "uaie43mz98ro.global.ssl.fastly.net",
-    "mode": "auto"
-   }
-  },
-  {
-   "type": "vless",
-   "tag": "🇺🇸 US-004 VLESS 1.6ms",
-   "server": "ipfaast2.kingmna.com",
-   "server_port": 443,
-   "uuid": "3921ead0-84a9-4ea6-8e1c-e15510bd67e5",
-   "tls": {
-    "enabled": true,
-    "server_name": "office.net",
-    "utls": {
-     "enabled": true,
-     "fingerprint": "chrome"
-    }
-   },
-   "transport": {
-    "type": "xhttp",
-    "path": "/",
-    "host": "zrtgepon22qq.global.ssl.fastly.net",
-    "mode": "auto"
-   }
-  },
-  {
-   "type": "vless",
-   "tag": "🇺🇸 US-005 VLESS 1.6ms",
-   "server": "ipfaast2.kingmna.com",
-   "server_port": 443,
-   "uuid": "c3a8fe3a-5203-44dd-b301-28815e71dcf6",
-   "tls": {
-    "enabled": true,
-    "server_name": "office.net",
-    "utls": {
-     "enabled": true,
-     "fingerprint": "chrome"
-    }
-   },
-   "transport": {
-    "type": "xhttp",
-    "path": "/",
-    "host": "zrtgepon22qq.global.ssl.fastly.net",
-    "mode": "auto"
-   }
   },
   {
    "type": "vless",
@@ -222,7 +120,10 @@
     "utls": {
      "enabled": true,
      "fingerprint": "chrome"
-    }
+    },
+    "alpn": [
+     "h2"
+    ]
    },
    "transport": {
     "type": "ws",
@@ -230,182 +131,6 @@
     "headers": {
      "Host": "api-edge-production-96392d10.up.railway.app"
     }
-   }
-  },
-  {
-   "type": "trojan",
-   "tag": "🇺🇸 US-007 Trojan 1.6ms",
-   "server": "ipfast.kingmna.com",
-   "server_port": 443,
-   "password": "b4TkTkxFpVHgQa6QCfAkAg",
-   "tls": {
-    "enabled": true,
-    "server_name": "cdn.akamai.steamstatic.com"
-   },
-   "transport": {
-    "type": "xhttp",
-    "path": "/",
-    "host": "ml8foff8rqo3.global.ssl.fastly.net",
-    "mode": "auto"
-   }
-  },
-  {
-   "type": "trojan",
-   "tag": "🇺🇸 US-008 Trojan 1.6ms",
-   "server": "ipfast.kingmna.com",
-   "server_port": 443,
-   "password": "lDU6Jpl4nSXA-x4sWmb1LQ",
-   "tls": {
-    "enabled": true,
-    "server_name": "cdn.akamai.steamstatic.com"
-   },
-   "transport": {
-    "type": "ws",
-    "path": "/TELEGRAM-@NUFiLTER-TELEGRAM-@NUFiLTER-TELEGRAM-@NUFiLTER-TELEGRAM-@NUFiLTER-TELEGRAM-@NUFiLTER-TELEGRAM-@NUFiLTER-TELEGRAM-@NUFiLTER-TELEGRAM-@NUFiLTER",
-    "headers": {
-     "Host": "copy_az_channel_NUFiLTER_17i.global.ssl.fastly.net."
-    }
-   }
-  },
-  {
-   "type": "vless",
-   "tag": "🇺🇸 US-009 VLESS 1.6ms",
-   "server": "ipfaast3.kingmna.com",
-   "server_port": 443,
-   "uuid": "3921ead0-84a9-4ea6-8e1c-e15510bd67e5",
-   "tls": {
-    "enabled": true,
-    "server_name": "office.net",
-    "utls": {
-     "enabled": true,
-     "fingerprint": "chrome"
-    }
-   },
-   "transport": {
-    "type": "xhttp",
-    "path": "/",
-    "host": "wikskz8rytdd.global.ssl.fastly.net",
-    "mode": "auto"
-   }
-  },
-  {
-   "type": "vless",
-   "tag": "🇺🇸 US-010 VLESS 1.7ms",
-   "server": "vpnosiris-id-1.avngshop.ir",
-   "server_port": 443,
-   "uuid": "0dfd64b9-3592-40dd-a73a-194a5686cdc2",
-   "tls": {
-    "enabled": true,
-    "server_name": "office.net",
-    "utls": {
-     "enabled": true,
-     "fingerprint": "chrome"
-    }
-   },
-   "transport": {
-    "type": "xhttp",
-    "path": "/",
-    "host": "bernard.global.ssl.fastly.net",
-    "mode": "auto"
-   }
-  },
-  {
-   "type": "vless",
-   "tag": "🇺🇸 US-011 VLESS 1.7ms",
-   "server": "ipfaast3.kingmna.com",
-   "server_port": 443,
-   "uuid": "c3a8fe3a-5203-44dd-b301-28815e71dcf6",
-   "tls": {
-    "enabled": true,
-    "server_name": "office.net",
-    "utls": {
-     "enabled": true,
-     "fingerprint": "chrome"
-    }
-   },
-   "transport": {
-    "type": "xhttp",
-    "path": "/",
-    "host": "drau0gfgsqdn.global.ssl.fastly.net",
-    "mode": "auto"
-   }
-  },
-  {
-   "type": "trojan",
-   "tag": "🇺🇸 US-012 Trojan 1.7ms",
-   "server": "ipfast.kingmna.com",
-   "server_port": 443,
-   "password": "lDU6Jpl4nSXA-x4sWmb1LQ",
-   "tls": {
-    "enabled": true,
-    "server_name": "cdn.akamai.steamstatic.com"
-   },
-   "transport": {
-    "type": "ws",
-    "path": "/TELEGRAM-@NUFiLTER-TELEGRAM-@NUFiLTER-TELEGRAM-@NUFiLTER-TELEGRAM-@NUFiLTER-TELEGRAM-@NUFiLTER-TELEGRAM-@NUFiLTER-TELEGRAM-@NUFiLTER-TELEGRAM-@NUFiLTER",
-    "headers": {
-     "Host": "copy_az_channel_NUFiLTER_7i.global.ssl.fastly.net."
-    }
-   }
-  },
-  {
-   "type": "vless",
-   "tag": "🇺🇸 US-013 VLESS 1.7ms",
-   "server": "ipfaast1.kingmna.com",
-   "server_port": 443,
-   "uuid": "3921ead0-84a9-4ea6-8e1c-e15510bd67e5",
-   "tls": {
-    "enabled": true,
-    "server_name": "office.net",
-    "utls": {
-     "enabled": true,
-     "fingerprint": "chrome"
-    }
-   },
-   "transport": {
-    "type": "xhttp",
-    "path": "/",
-    "host": "drau0gfgsqdn.global.ssl.fastly.net",
-    "mode": "auto"
-   }
-  },
-  {
-   "type": "vless",
-   "tag": "🇺🇸 US-014 VLESS 1.7ms",
-   "server": "ipfast.kingmna.com",
-   "server_port": 443,
-   "uuid": "0b7f8d97-44ed-403b-a8f6-39f49a6160ed",
-   "tls": {
-    "enabled": true,
-    "server_name": "cdn.akamai.steamstatic.com"
-   },
-   "transport": {
-    "type": "ws",
-    "path": "/",
-    "headers": {
-     "Host": "nazunidi375.global.ssl.fastly.net."
-    }
-   }
-  },
-  {
-   "type": "vless",
-   "tag": "🇺🇸 US-015 VLESS 1.7ms",
-   "server": "vpnosiris-id-3.avngshop.ir",
-   "server_port": 443,
-   "uuid": "0dfd64b9-3592-40dd-a73a-194a5686cdc2",
-   "tls": {
-    "enabled": true,
-    "server_name": "office.net",
-    "utls": {
-     "enabled": true,
-     "fingerprint": "chrome"
-    }
-   },
-   "transport": {
-    "type": "xhttp",
-    "path": "/",
-    "host": "bobby.freetls.fastly.net",
-    "mode": "auto"
    }
   },
   {
@@ -420,7 +145,10 @@
     "utls": {
      "enabled": true,
      "fingerprint": "chrome"
-    }
+    },
+    "alpn": [
+     "http/1.1"
+    ]
    },
    "transport": {
     "type": "ws",
@@ -442,7 +170,10 @@
     "utls": {
      "enabled": true,
      "fingerprint": "chrome"
-    }
+    },
+    "alpn": [
+     "http/1.1"
+    ]
    },
    "transport": {
     "type": "ws",
@@ -475,48 +206,6 @@
   },
   {
    "type": "vless",
-   "tag": "🇺🇸 US-019 VLESS 1.7ms",
-   "server": "ipfaast2.kingmna.com",
-   "server_port": 443,
-   "uuid": "c3a8fe3a-5203-44dd-b301-28815e71dcf6",
-   "tls": {
-    "enabled": true,
-    "server_name": "office.net",
-    "utls": {
-     "enabled": true,
-     "fingerprint": "chrome"
-    }
-   },
-   "transport": {
-    "type": "xhttp",
-    "path": "/",
-    "host": "wikskz8rytdd.global.ssl.fastly.net",
-    "mode": "auto"
-   }
-  },
-  {
-   "type": "vless",
-   "tag": "🇺🇸 US-020 VLESS 1.7ms",
-   "server": "ipfaast1.kingmna.com",
-   "server_port": 443,
-   "uuid": "c3a8fe3a-5203-44dd-b301-28815e71dcf6",
-   "tls": {
-    "enabled": true,
-    "server_name": "office.net",
-    "utls": {
-     "enabled": true,
-     "fingerprint": "chrome"
-    }
-   },
-   "transport": {
-    "type": "xhttp",
-    "path": "/",
-    "host": "wikskz8rytdd.global.ssl.fastly.net",
-    "mode": "auto"
-   }
-  },
-  {
-   "type": "vless",
    "tag": "🇺🇸 US-021 VLESS 1.7ms",
    "server": "69.46.46.71",
    "server_port": 443,
@@ -527,7 +216,10 @@
     "utls": {
      "enabled": true,
      "fingerprint": "chrome"
-    }
+    },
+    "alpn": [
+     "http/1.1"
+    ]
    },
    "transport": {
     "type": "ws",
@@ -549,7 +241,10 @@
     "utls": {
      "enabled": true,
      "fingerprint": "chrome"
-    }
+    },
+    "alpn": [
+     "http/1.1"
+    ]
    },
    "transport": {
     "type": "ws",
@@ -571,7 +266,10 @@
     "utls": {
      "enabled": true,
      "fingerprint": "chrome"
-    }
+    },
+    "alpn": [
+     "http/1.1"
+    ]
    },
    "transport": {
     "type": "ws",
@@ -579,27 +277,6 @@
     "headers": {
      "Host": "aizen-app-production.up.railway.app"
     }
-   }
-  },
-  {
-   "type": "vless",
-   "tag": "🇺🇸 US-024 VLESS 1.7ms",
-   "server": "90.98.1.104",
-   "server_port": 443,
-   "uuid": "0315ec31-b79d-4142-8e9b-d31471152e56",
-   "tls": {
-    "enabled": true,
-    "server_name": "office.net",
-    "utls": {
-     "enabled": true,
-     "fingerprint": "chrome"
-    }
-   },
-   "transport": {
-    "type": "xhttp",
-    "path": "/",
-    "host": "farnqazoren.global.ssl.fastly.net",
-    "mode": "auto"
    }
   },
   {
@@ -614,49 +291,16 @@
     "utls": {
      "enabled": true,
      "fingerprint": "chrome"
-    }
+    },
+    "alpn": [
+     "http/1.1"
+    ]
    },
    "transport": {
     "type": "ws",
     "path": "/ws/f2a9068a-ee81-3e89-c443-7bf86f32be6d",
     "headers": {
      "Host": "multipanel-production-f5dd.up.railway.app"
-    }
-   }
-  },
-  {
-   "type": "trojan",
-   "tag": "🇺🇸 US-026 Trojan 1.7ms",
-   "server": "ipfast.kingmna.com",
-   "server_port": 443,
-   "password": "Z-jckziI1rW4yrUMorrv0Q",
-   "tls": {
-    "enabled": true,
-    "server_name": "cdn.akamai.steamstatic.com"
-   },
-   "transport": {
-    "type": "ws",
-    "path": "/TELEGRAM-@NUFiLTER-TELEGRAM-@NUFiLTER-TELEGRAM-@NUFiLTER-TELEGRAM-@NUFiLTER-TELEGRAM-@NUFiLTER-TELEGRAM-@NUFiLTER-TELEGRAM-@NUFiLTER-TELEGRAM-@NUFiLTER",
-    "headers": {
-     "Host": "loosnsj5aboijji.global.ssl.fastly.net"
-    }
-   }
-  },
-  {
-   "type": "trojan",
-   "tag": "🇺🇸 US-027 Trojan 1.7ms",
-   "server": "ipfast.kingmna.com",
-   "server_port": 443,
-   "password": "Z-jckziI1rW4yrUMorrv0Q",
-   "tls": {
-    "enabled": true,
-    "server_name": "cdn.akamai.steamstatic.com"
-   },
-   "transport": {
-    "type": "ws",
-    "path": "/TELEGRAM-@NUFiLTER-TELEGRAM-@NUFiLTER-TELEGRAM-@NUFiLTER-TELEGRAM-@NUFiLTER-TELEGRAM-@NUFiLTER-TELEGRAM-@NUFiLTER-TELEGRAM-@NUFiLTER-TELEGRAM-@NUFiLTER",
-    "headers": {
-     "Host": "looazzboijji.global.ssl.fastly.net."
     }
    }
   },
@@ -672,7 +316,10 @@
     "utls": {
      "enabled": true,
      "fingerprint": "chrome"
-    }
+    },
+    "alpn": [
+     "http/1.1"
+    ]
    },
    "transport": {
     "type": "ws",
@@ -694,7 +341,10 @@
     "utls": {
      "enabled": true,
      "fingerprint": "chrome"
-    }
+    },
+    "alpn": [
+     "http/1.1"
+    ]
    },
    "transport": {
     "type": "ws",
@@ -759,7 +409,10 @@
     "utls": {
      "enabled": true,
      "fingerprint": "chrome"
-    }
+    },
+    "alpn": [
+     "http/1.1"
+    ]
    },
    "transport": {
     "type": "ws",
@@ -767,48 +420,6 @@
     "headers": {
      "Host": "multipanel-production-c545.up.railway.app"
     }
-   }
-  },
-  {
-   "type": "vless",
-   "tag": "🇺🇸 US-033 VLESS 1.8ms",
-   "server": "ipfaast1.kingmna.com",
-   "server_port": 443,
-   "uuid": "3921ead0-84a9-4ea6-8e1c-e15510bd67e5",
-   "tls": {
-    "enabled": true,
-    "server_name": "office.net",
-    "utls": {
-     "enabled": true,
-     "fingerprint": "chrome"
-    }
-   },
-   "transport": {
-    "type": "xhttp",
-    "path": "/",
-    "host": "szstelcir4l0.global.ssl.fastly.net",
-    "mode": "auto"
-   }
-  },
-  {
-   "type": "trojan",
-   "tag": "🇺🇸 US-034 Trojan 1.8ms",
-   "server": "90.98.22.143",
-   "server_port": 443,
-   "password": "PZ21Lf0lOv43ISp3wWtpOg",
-   "tls": {
-    "enabled": true,
-    "server_name": "office.net",
-    "utls": {
-     "enabled": true,
-     "fingerprint": "chrome"
-    }
-   },
-   "transport": {
-    "type": "xhttp",
-    "path": "/",
-    "host": "109hzdgypyx2.global.ssl.fastly.net",
-    "mode": "auto"
    }
   },
   {
@@ -823,7 +434,10 @@
     "utls": {
      "enabled": true,
      "fingerprint": "chrome"
-    }
+    },
+    "alpn": [
+     "http/1.1"
+    ]
    },
    "transport": {
     "type": "ws",
@@ -840,7 +454,7 @@
    "server_port": 18000,
    "uuid": "f8c8dc3d-0d37-46b0-8b34-a7232882fcfe",
    "alter_id": 0,
-   "security": "auto"
+   "security": "none"
   },
   {
    "type": "vless",
@@ -854,110 +468,16 @@
     "utls": {
      "enabled": true,
      "fingerprint": "chrome"
-    }
+    },
+    "alpn": [
+     "http/1.1"
+    ]
    },
    "transport": {
     "type": "ws",
     "path": "/api/v2/telemetry/stream/1bff1ac6-8e68-40d2-b7c3-202c5570e617?ed=2560",
     "headers": {
      "Host": "aizen-panel-production-e4903cbd.up.railway.app"
-    }
-   }
-  },
-  {
-   "type": "vless",
-   "tag": "🇺🇸 US-038 VLESS 1.8ms",
-   "server": "configfori3.up.railway.app",
-   "server_port": 443,
-   "uuid": "a78a95bd-7d15-4b09-ad7f-f1b77387e8e6",
-   "tls": {
-    "enabled": true,
-    "server_name": "configfori3.up.railway.app"
-   },
-   "transport": {
-    "type": "xhttp",
-    "path": "/Telegram3:@Configfori",
-    "host": "configfori3.up.railway.app",
-    "mode": "auto"
-   }
-  },
-  {
-   "type": "vless",
-   "tag": "🇺🇸 US-039 VLESS 1.8ms",
-   "server": "ipfaast3.kingmna.com",
-   "server_port": 443,
-   "uuid": "c3a8fe3a-5203-44dd-b301-28815e71dcf6",
-   "tls": {
-    "enabled": true,
-    "server_name": "office.net",
-    "utls": {
-     "enabled": true,
-     "fingerprint": "chrome"
-    }
-   },
-   "transport": {
-    "type": "xhttp",
-    "path": "/",
-    "host": "bqae5x9t68mu.global.ssl.fastly.net",
-    "mode": "auto"
-   }
-  },
-  {
-   "type": "vless",
-   "tag": "🇺🇸 US-040 VLESS 1.8ms",
-   "server": "ipfaast3.kingmna.com",
-   "server_port": 443,
-   "uuid": "c3a8fe3a-5203-44dd-b301-28815e71dcf6",
-   "tls": {
-    "enabled": true,
-    "server_name": "office.net",
-    "utls": {
-     "enabled": true,
-     "fingerprint": "chrome"
-    }
-   },
-   "transport": {
-    "type": "xhttp",
-    "path": "/",
-    "host": "yzklmlk2mfmd.global.ssl.fastly.net",
-    "mode": "auto"
-   }
-  },
-  {
-   "type": "vless",
-   "tag": "🇺🇸 US-041 VLESS 1.8ms",
-   "server": "vpnosiris-id-1.avngshop.ir",
-   "server_port": 443,
-   "uuid": "0dfd64b9-3592-40dd-a73a-194a5686cdc2",
-   "tls": {
-    "enabled": true,
-    "server_name": "office.net",
-    "utls": {
-     "enabled": true,
-     "fingerprint": "chrome"
-    }
-   },
-   "transport": {
-    "type": "xhttp",
-    "path": "/",
-    "host": "office.net"
-   }
-  },
-  {
-   "type": "vless",
-   "tag": "🇺🇸 US-042 VLESS 1.8ms",
-   "server": "ipfast.kingmna.com",
-   "server_port": 443,
-   "uuid": "0b7f8d97-44ed-403b-a8f6-39f49a6160ed",
-   "tls": {
-    "enabled": true,
-    "server_name": "cdn.akamai.steamstatic.com"
-   },
-   "transport": {
-    "type": "ws",
-    "path": "/",
-    "headers": {
-     "Host": "fraboijji.global.ssl.fastly.net."
     }
    }
   },
@@ -981,7 +501,10 @@
     "utls": {
      "enabled": true,
      "fingerprint": "chrome"
-    }
+    },
+    "alpn": [
+     "http/1.1"
+    ]
    },
    "transport": {
     "type": "ws",
@@ -1003,7 +526,10 @@
     "utls": {
      "enabled": true,
      "fingerprint": "chrome"
-    }
+    },
+    "alpn": [
+     "http/1.1"
+    ]
    },
    "transport": {
     "type": "ws",
@@ -1025,7 +551,10 @@
     "utls": {
      "enabled": true,
      "fingerprint": "chrome"
-    }
+    },
+    "alpn": [
+     "http/1.1"
+    ]
    },
    "transport": {
     "type": "ws",
@@ -1066,49 +595,7 @@
    "server_port": 18000,
    "uuid": "f8c8dc3d-0d37-46b0-8b34-a7232882fcfe",
    "alter_id": 0,
-   "security": "auto"
-  },
-  {
-   "type": "vless",
-   "tag": "🇺🇸 US-050 VLESS 1.8ms",
-   "server": "90.98.32.6",
-   "server_port": 443,
-   "uuid": "1597dfa1-3a1e-4c01-be39-4aada0cefb64",
-   "tls": {
-    "enabled": true,
-    "server_name": "cdn.akamai.steamstatic.com",
-    "utls": {
-     "enabled": true,
-     "fingerprint": "chrome"
-    }
-   },
-   "transport": {
-    "type": "xhttp",
-    "path": "/?Telegram---@VPsave---@VPsave---@VPsave---@VPsave",
-    "host": "huxqzoren.global.ssl.fastly.net",
-    "mode": "packet-up"
-   }
-  },
-  {
-   "type": "vless",
-   "tag": "🇺🇸 US-051 VLESS 1.8ms",
-   "server": "vpnosiris-id-2.avngshop.ir",
-   "server_port": 443,
-   "uuid": "0dfd64b9-3592-40dd-a73a-194a5686cdc2",
-   "tls": {
-    "enabled": true,
-    "server_name": "office.net",
-    "utls": {
-     "enabled": true,
-     "fingerprint": "chrome"
-    }
-   },
-   "transport": {
-    "type": "xhttp",
-    "path": "/",
-    "host": "brad.global.ssl.fastly.net",
-    "mode": "auto"
-   }
+   "security": "aes-128-gcm"
   },
   {
    "type": "vless",
@@ -1122,53 +609,16 @@
     "utls": {
      "enabled": true,
      "fingerprint": "chrome"
-    }
+    },
+    "alpn": [
+     "http/1.1"
+    ]
    },
    "transport": {
     "type": "ws",
     "path": "/ws/822742fa-c732-53fe-46ce-0866edb4e30c",
     "headers": {
      "Host": "multipanel-production-9f1b.up.railway.app"
-    }
-   }
-  },
-  {
-   "type": "trojan",
-   "tag": "🇺🇸 US-053 Trojan 1.8ms",
-   "server": "ipfast.kingmna.com",
-   "server_port": 443,
-   "password": "Z-jckziI1rW4yrUMorrv0Q",
-   "tls": {
-    "enabled": true,
-    "server_name": "cdn.akamai.steamstatic.com"
-   },
-   "transport": {
-    "type": "ws",
-    "path": "/TELEGRAM-@NUFiLTER-TELEGRAM-@NUFiLTER-TELEGRAM-@NUFiLTER-TELEGRAM-@NUFiLTER-TELEGRAM-@NUFiLTER-TELEGRAM-@NUFiLTER-TELEGRAM-@NUFiLTER-TELEGRAM-@NUFiLTER",
-    "headers": {
-     "Host": "looaboi4jji.global.ssl.fastly.net."
-    }
-   }
-  },
-  {
-   "type": "vless",
-   "tag": "🇺🇸 US-054 VLESS 1.8ms",
-   "server": "ipfast.kingmna.com",
-   "server_port": 443,
-   "uuid": "8e626387-6fc8-4d3c-9877-dc1fbaf2bc68",
-   "tls": {
-    "enabled": true,
-    "server_name": "cdn.akamai.steamstatic.com",
-    "utls": {
-     "enabled": true,
-     "fingerprint": "chrome"
-    }
-   },
-   "transport": {
-    "type": "ws",
-    "path": "/?Telegram---@pirozi_ArGaP---@pirozi_ArGaP---@pirozi_ArGaP---@pirozi_ArGaP",
-    "headers": {
-     "Host": "netherji.global.ssl.fastly.net."
     }
    }
   },
@@ -1184,7 +634,10 @@
     "utls": {
      "enabled": true,
      "fingerprint": "chrome"
-    }
+    },
+    "alpn": [
+     "http/1.1"
+    ]
    },
    "transport": {
     "type": "ws",
@@ -1224,23 +677,6 @@
    }
   },
   {
-   "type": "vless",
-   "tag": "🇺🇸 US-058 VLESS 1.8ms",
-   "server": "configfori.up.railway.app",
-   "server_port": 443,
-   "uuid": "47d25a89-1535-40d4-b2ac-cb443d95b227",
-   "tls": {
-    "enabled": true,
-    "server_name": "configfori.up.railway.app"
-   },
-   "transport": {
-    "type": "xhttp",
-    "path": "/Telegram3:@Configfori",
-    "host": "configfori.up.railway.app",
-    "mode": "auto"
-   }
-  },
-  {
    "type": "ss",
    "tag": "🇺🇸 US-059 Shadowsocks 1.8ms",
    "server": "172.111.38.151",
@@ -1257,27 +693,6 @@
    "method": "aes-256-gcm"
   },
   {
-   "type": "trojan",
-   "tag": "🇺🇸 US-061 Trojan 1.9ms",
-   "server": "90.98.22.223",
-   "server_port": 443,
-   "password": "PZ21Lf0lOv43ISp3wWtpOg",
-   "tls": {
-    "enabled": true,
-    "server_name": "office.net",
-    "utls": {
-     "enabled": true,
-     "fingerprint": "chrome"
-    }
-   },
-   "transport": {
-    "type": "xhttp",
-    "path": "/",
-    "host": "8ffnoqoxjjfr.global.ssl.fastly.net",
-    "mode": "auto"
-   }
-  },
-  {
    "type": "vless",
    "tag": "🇨🇼 CW-001 VLESS 1.9ms",
    "server": "5.10.247.142",
@@ -1289,7 +704,10 @@
     "utls": {
      "enabled": true,
      "fingerprint": "chrome"
-    }
+    },
+    "alpn": [
+     "http/1.1"
+    ]
    },
    "transport": {
     "type": "ws",
@@ -1321,13 +739,6 @@
   },
   {
    "type": "vless",
-   "tag": "🇺🇸 US-063 VLESS 1.9ms",
-   "server": "jjmamad.qevmar.ir",
-   "server_port": 443,
-   "uuid": "dba03ab6-b6d0-4872-b6a3-3ab136c15663"
-  },
-  {
-   "type": "vless",
    "tag": "🇺🇸 US-064 VLESS 1.9ms",
    "server": "configfori.up.railway.app",
    "server_port": 443,
@@ -1343,13 +754,6 @@
      "Host": "configfori.up.railway.app"
     }
    }
-  },
-  {
-   "type": "vless",
-   "tag": "🇺🇸 US-065 VLESS 1.9ms",
-   "server": "jjmamad.qevmar.ir",
-   "server_port": 443,
-   "uuid": "dba03ab6-b6d0-4872-b6a3-3ab136c15663"
   },
   {
    "type": "vless",
@@ -1374,24 +778,6 @@
   },
   {
    "type": "vless",
-   "tag": "🇺🇸 US-067 VLESS 1.9ms",
-   "server": "ipfast.kingmna.com",
-   "server_port": 443,
-   "uuid": "8adcefc9-36cd-4dd4-8aac-12f76e3da0a1",
-   "tls": {
-    "enabled": true,
-    "server_name": "cdn.akamai.steamstatic.com"
-   },
-   "transport": {
-    "type": "ws",
-    "path": "/",
-    "headers": {
-     "Host": "ukoijji.global.ssl.fastly.net"
-    }
-   }
-  },
-  {
-   "type": "vless",
    "tag": "🇷🇺 RU-001 VLESS 1.9ms",
    "server": "45.67.215.159",
    "server_port": 2087,
@@ -1402,7 +788,10 @@
     "utls": {
      "enabled": true,
      "fingerprint": "chrome"
-    }
+    },
+    "alpn": [
+     "http/1.1"
+    ]
    },
    "transport": {
     "type": "ws",
@@ -1424,7 +813,10 @@
     "utls": {
      "enabled": true,
      "fingerprint": "chrome"
-    }
+    },
+    "alpn": [
+     "http/1.1"
+    ]
    },
    "transport": {
     "type": "ws",
@@ -1457,27 +849,6 @@
   },
   {
    "type": "vless",
-   "tag": "🇩🇪 DE-001 VLESS 1.9ms",
-   "server": "31.185.108.84",
-   "server_port": 443,
-   "uuid": "JoinShin-_-",
-   "tls": {
-    "enabled": true,
-    "server_name": "daredevil2.manufacturingcity.ir",
-    "utls": {
-     "enabled": true,
-     "fingerprint": "chrome"
-    }
-   },
-   "transport": {
-    "type": "xhttp",
-    "path": "/TelegramChannel:@daredevil_404",
-    "host": "daredevil2.manufacturingcity.ir",
-    "mode": "auto"
-   }
-  },
-  {
-   "type": "vless",
    "tag": "🇺🇸 US-070 VLESS 1.9ms",
    "server": "5.161.29.23",
    "server_port": 443,
@@ -1498,24 +869,6 @@
    }
   },
   {
-   "type": "trojan",
-   "tag": "🇺🇸 US-071 Trojan 1.9ms",
-   "server": "ipfast.kingmna.com",
-   "server_port": 443,
-   "password": "Z-jckziI1rW4yrUMorrv0Q",
-   "tls": {
-    "enabled": true,
-    "server_name": "cdn.akamai.steamstatic.com"
-   },
-   "transport": {
-    "type": "ws",
-    "path": "/TELEGRAM-@NUFiLTER-TELEGRAM-@NUFiLTER-TELEGRAM-@NUFiLTER-TELEGRAM-@NUFiLTER-TELEGRAM-@NUFiLTER-TELEGRAM-@NUFiLTER-TELEGRAM-@NUFiLTER-TELEGRAM-@NUFiLTER",
-    "headers": {
-     "Host": "looasaaaboijji.global.ssl.fastly.net."
-    }
-   }
-  },
-  {
    "type": "vless",
    "tag": "🇺🇸 US-072 VLESS 1.9ms",
    "server": "multipanel-production-f5dd.up.railway.app",
@@ -1527,7 +880,10 @@
     "utls": {
      "enabled": true,
      "fingerprint": "chrome"
-    }
+    },
+    "alpn": [
+     "http/1.1"
+    ]
    },
    "transport": {
     "type": "ws",
@@ -1549,7 +905,10 @@
     "utls": {
      "enabled": true,
      "fingerprint": "chrome"
-    }
+    },
+    "alpn": [
+     "http/1.1"
+    ]
    },
    "transport": {
     "type": "ws",
@@ -1581,27 +940,6 @@
    }
   },
   {
-   "type": "trojan",
-   "tag": "🇺🇸 US-075 Trojan 1.9ms",
-   "server": "90.98.22.173",
-   "server_port": 443,
-   "password": "PZ21Lf0lOv43ISp3wWtpOg",
-   "tls": {
-    "enabled": true,
-    "server_name": "office.net",
-    "utls": {
-     "enabled": true,
-     "fingerprint": "chrome"
-    }
-   },
-   "transport": {
-    "type": "xhttp",
-    "path": "/",
-    "host": "0yh5fx0h24pv.global.ssl.fastly.net",
-    "mode": "auto"
-   }
-  },
-  {
    "type": "vless",
    "tag": "🇺🇸 US-076 VLESS 1.9ms",
    "server": "69.46.46.100",
@@ -1613,7 +951,10 @@
     "utls": {
      "enabled": true,
      "fingerprint": "chrome"
-    }
+    },
+    "alpn": [
+     "http/1.1"
+    ]
    },
    "transport": {
     "type": "ws",
@@ -1635,7 +976,10 @@
     "utls": {
      "enabled": true,
      "fingerprint": "chrome"
-    }
+    },
+    "alpn": [
+     "http/1.1"
+    ]
    },
    "transport": {
     "type": "ws",
@@ -1665,27 +1009,6 @@
   },
   {
    "type": "vless",
-   "tag": "🇺🇸 US-079 VLESS 1.9ms",
-   "server": "ipfaast1.kingmna.com",
-   "server_port": 443,
-   "uuid": "c3a8fe3a-5203-44dd-b301-28815e71dcf6",
-   "tls": {
-    "enabled": true,
-    "server_name": "office.net",
-    "utls": {
-     "enabled": true,
-     "fingerprint": "chrome"
-    }
-   },
-   "transport": {
-    "type": "xhttp",
-    "path": "/",
-    "host": "szstelcir4l0.global.ssl.fastly.net",
-    "mode": "auto"
-   }
-  },
-  {
-   "type": "vless",
    "tag": "🇺🇸 US-080 VLESS 1.9ms",
    "server": "multipanel-production-c923.up.railway.app",
    "server_port": 443,
@@ -1696,7 +1019,10 @@
     "utls": {
      "enabled": true,
      "fingerprint": "chrome"
-    }
+    },
+    "alpn": [
+     "http/1.1"
+    ]
    },
    "transport": {
     "type": "ws",
@@ -1704,27 +1030,6 @@
     "headers": {
      "Host": "multipanel-production-c923.up.railway.app"
     }
-   }
-  },
-  {
-   "type": "vless",
-   "tag": "🇺🇸 US-081 VLESS 1.9ms",
-   "server": "ipfaast1.kingmna.com",
-   "server_port": 443,
-   "uuid": "3921ead0-84a9-4ea6-8e1c-e15510bd67e5",
-   "tls": {
-    "enabled": true,
-    "server_name": "office.net",
-    "utls": {
-     "enabled": true,
-     "fingerprint": "chrome"
-    }
-   },
-   "transport": {
-    "type": "xhttp",
-    "path": "/",
-    "host": "gpyhvm0bmbrc.global.ssl.fastly.net",
-    "mode": "auto"
    }
   },
   {
@@ -1760,7 +1065,10 @@
     "utls": {
      "enabled": true,
      "fingerprint": "chrome"
-    }
+    },
+    "alpn": [
+     "http/1.1"
+    ]
    },
    "transport": {
     "type": "ws",
@@ -1777,23 +1085,6 @@
    "server_port": 19999,
    "password": "ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=",
    "method": "aes-256-gcm"
-  },
-  {
-   "type": "vless",
-   "tag": "🇺🇸 US-084 VLESS 1.9ms",
-   "server": "configfori.up.railway.app",
-   "server_port": 443,
-   "uuid": "a70646b9-a42b-48a9-80f6-a74e4eeb0d54",
-   "tls": {
-    "enabled": true,
-    "server_name": "configfori.up.railway.app"
-   },
-   "transport": {
-    "type": "xhttp",
-    "path": "/Telegram3:@Configfori",
-    "host": "configfori.up.railway.app",
-    "mode": "auto"
-   }
   },
   {
    "type": "vless",
@@ -1821,7 +1112,10 @@
     "utls": {
      "enabled": true,
      "fingerprint": "chrome"
-    }
+    },
+    "alpn": [
+     "http/1.1"
+    ]
    },
    "transport": {
     "type": "ws",
@@ -1829,45 +1123,6 @@
     "headers": {
      "Host": "tsaj-production-9b39.up.railway.app"
     }
-   }
-  },
-  {
-   "type": "vless",
-   "tag": "🇺🇸 US-086 VLESS 1.9ms",
-   "server": "ipfast.kingmna.com",
-   "server_port": 443,
-   "uuid": "8adcefc9-36cd-4dd4-8aac-12f76e3da0a1",
-   "tls": {
-    "enabled": true,
-    "server_name": "cdn.akamai.steamstatic.com"
-   },
-   "transport": {
-    "type": "ws",
-    "path": "/",
-    "headers": {
-     "Host": "kabibe594.global.ssl.fastly.net."
-    }
-   }
-  },
-  {
-   "type": "vless",
-   "tag": "🇺🇸 US-087 VLESS 1.9ms",
-   "server": "ipfaast1.kingmna.com",
-   "server_port": 443,
-   "uuid": "c3a8fe3a-5203-44dd-b301-28815e71dcf6",
-   "tls": {
-    "enabled": true,
-    "server_name": "office.net",
-    "utls": {
-     "enabled": true,
-     "fingerprint": "chrome"
-    }
-   },
-   "transport": {
-    "type": "xhttp",
-    "path": "/",
-    "host": "ljqmi4ak4vmp.global.ssl.fastly.net",
-    "mode": "auto"
    }
   },
   {
@@ -1930,7 +1185,10 @@
     "utls": {
      "enabled": true,
      "fingerprint": "chrome"
-    }
+    },
+    "alpn": [
+     "http/1.1"
+    ]
    },
    "transport": {
     "type": "ws",
@@ -1973,7 +1231,10 @@
     "utls": {
      "enabled": true,
      "fingerprint": "chrome"
-    }
+    },
+    "alpn": [
+     "http/1.1"
+    ]
    },
    "transport": {
     "type": "ws",
@@ -2009,6 +1270,806 @@
      "enabled": true,
      "public_key": "JUkCK2CiHZ92Em3r49FEwQ8HXflDOnPXYWnrSmDG22s",
      "short_id": "d4b7e8c1a9f2b3e5"
+    }
+   }
+  },
+  {
+   "type": "vless",
+   "tag": "🇺🇸 US-095 VLESS 2.0ms",
+   "server": "69.46.46.71",
+   "server_port": 443,
+   "uuid": "4afbc5bba252bf79d95f5c1eaae11a37",
+   "tls": {
+    "enabled": true,
+    "server_name": "srv-16eb07-23a65a-production.up.railway.app",
+    "utls": {
+     "enabled": true,
+     "fingerprint": "chrome"
+    },
+    "alpn": [
+     "http/1.1"
+    ]
+   },
+   "transport": {
+    "type": "ws",
+    "path": "/ws/4afbc5bba252bf79d95f5c1eaae11a37",
+    "headers": {
+     "Host": "srv-16eb07-23a65a-production.up.railway.app"
+    }
+   }
+  },
+  {
+   "type": "ss",
+   "tag": "🇺🇸 US-097 Shadowsocks 2.0ms",
+   "server": "38.107.226.194",
+   "server_port": 19999,
+   "password": "ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=",
+   "method": "aes-256-gcm"
+  },
+  {
+   "type": "vless",
+   "tag": "🇺🇸 US-098 VLESS 2.0ms",
+   "server": "159.112.235.52",
+   "server_port": 2083,
+   "uuid": "bd6c11e0-0233-4fb1-ba97-8d5f16d7155f",
+   "tls": {
+    "enabled": true,
+    "server_name": "site.check-looks.space",
+    "utls": {
+     "enabled": true,
+     "fingerprint": "chrome"
+    }
+   },
+   "transport": {
+    "type": "ws",
+    "path": "/",
+    "headers": {
+     "Host": "site.check-looks.space"
+    }
+   }
+  },
+  {
+   "type": "trojan",
+   "tag": "🇺🇸 US-099 Trojan 2.0ms",
+   "server": "8.47.69.0",
+   "server_port": 443,
+   "password": "humanity",
+   "tls": {
+    "enabled": true,
+    "server_name": "www.pleadcourt.org",
+    "alpn": [
+     "http/1.1"
+    ]
+   },
+   "transport": {
+    "type": "ws",
+    "path": "/assignment",
+    "headers": {
+     "Host": "www.pleadcourt.org"
+    }
+   }
+  },
+  {
+   "type": "ss",
+   "tag": "🇺🇸 US-100 Shadowsocks 2.0ms",
+   "server": "172.111.38.72",
+   "server_port": 19999,
+   "password": "ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=",
+   "method": "aes-256-gcm"
+  },
+  {
+   "type": "vless",
+   "tag": "🇸🇪 SE-002 VLESS 2.0ms",
+   "server": "185.146.173.59",
+   "server_port": 80,
+   "uuid": "Telegram-ipV2Ray",
+   "transport": {
+    "type": "ws",
+    "path": "/Telegram-ipV2Ray?ed=2048",
+    "headers": {
+     "Host": "1.ftp.debian.org.www.speedtest.net.免费上网69.Site."
+    }
+   }
+  },
+  {
+   "type": "vless",
+   "tag": "🇧🇿 BZ-001 VLESS 2.1ms",
+   "server": "45.131.4.152",
+   "server_port": 443,
+   "uuid": "50414e45-4c5f-5a45-5553-872babc7e24d",
+   "tls": {
+    "enabled": true,
+    "server_name": "1jzx8seluqcs.mahdiharchegani.workers.dev"
+   },
+   "transport": {
+    "type": "ws",
+    "path": "/stream/PANEL_ZEUS/872babc7e24d/loc-0",
+    "headers": {
+     "Host": "1jzx8seluqcs.mahdiharchegani.workers.dev"
+    }
+   }
+  },
+  {
+   "type": "vless",
+   "tag": "🇸🇪 SE-003 VLESS 2.1ms",
+   "server": "185.146.173.20",
+   "server_port": 80,
+   "uuid": "afad5d99-a4a7-47ae-c999-157a1c01e4a7",
+   "transport": {
+    "type": "ws",
+    "path": "/cart",
+    "headers": {
+     "Host": "PhILoSOphy.oppEnuP.cOm"
+    }
+   }
+  },
+  {
+   "type": "vless",
+   "tag": "🇳🇿 NZ-001 VLESS 2.1ms",
+   "server": "202.37.33.80",
+   "server_port": 443,
+   "uuid": "5aafc2be-9348-4dec-b896-f4a91253bbca",
+   "tls": {
+    "enabled": true,
+    "server_name": "support.zoom.us.yxls.eu.cc"
+   },
+   "transport": {
+    "type": "ws",
+    "path": "/id-tksi/?TELEGRAM-leviconfigs_leviconfigs?ed=512",
+    "headers": {
+     "Host": "support.zoom.us.yxls.eu.cc"
+    }
+   }
+  },
+  {
+   "type": "vless",
+   "tag": "🇩🇪 DE-003 VLESS 2.1ms",
+   "server": "155.212.240.147",
+   "server_port": 2087,
+   "uuid": "probabblynot-ch",
+   "tls": {
+    "enabled": true,
+    "server_name": "probabblynot.fazelextremeisreal.com",
+    "utls": {
+     "enabled": true,
+     "fingerprint": "chrome"
+    },
+    "alpn": [
+     "http/1.1"
+    ]
+   },
+   "transport": {
+    "type": "ws",
+    "path": "/@probabblynot",
+    "headers": {
+     "Host": "probabblynot.fazelextremeisreal.com"
+    }
+   }
+  },
+  {
+   "type": "vless",
+   "tag": "🇬🇧 GB-001 VLESS 2.1ms",
+   "server": "164.38.155.135",
+   "server_port": 443,
+   "uuid": "AlfredConfig",
+   "tls": {
+    "enabled": true,
+    "server_name": "alfi.yas-nowin.ir",
+    "utls": {
+     "enabled": true,
+     "fingerprint": "chrome"
+    },
+    "alpn": [
+     "http/1.1"
+    ]
+   },
+   "transport": {
+    "type": "ws",
+    "path": "/?ed=2048",
+    "headers": {
+     "Host": "alfi.yas-nowin.ir"
+    }
+   }
+  },
+  {
+   "type": "vless",
+   "tag": "🇸🇪 SE-005 VLESS 2.1ms",
+   "server": "185.146.173.59",
+   "server_port": 80,
+   "uuid": "Telegram-ipV2Ray",
+   "transport": {
+    "type": "ws",
+    "path": "/Telegram-ipV2Ray?ed=2048",
+    "headers": {
+     "Host": "2.www.speedtest.net.www.checkhost.net.免费上网68.Site."
+    }
+   }
+  },
+  {
+   "type": "vless",
+   "tag": "🇰🇿 KZ-001 VLESS 2.1ms",
+   "server": "194.76.18.126",
+   "server_port": 2087,
+   "uuid": "probabblynot-ch",
+   "tls": {
+    "enabled": true,
+    "server_name": "probabblynot.fazelextremeisreal.com",
+    "utls": {
+     "enabled": true,
+     "fingerprint": "chrome"
+    },
+    "alpn": [
+     "http/1.1"
+    ]
+   },
+   "transport": {
+    "type": "ws",
+    "path": "/@probabblynot",
+    "headers": {
+     "Host": "probabblynot.fazelextremeisreal.com"
+    }
+   }
+  },
+  {
+   "type": "vless",
+   "tag": "🇧🇿 BZ-002 VLESS 2.2ms",
+   "server": "45.131.4.115",
+   "server_port": 80,
+   "uuid": "74ed78f1-4095-47e6-b043-094e494fb7e5",
+   "transport": {
+    "type": "ws",
+    "path": "/sVnT0vhrV7WAl52Z",
+    "headers": {
+     "Host": "worker3.gisenoj224.workers.dev"
+    }
+   }
+  },
+  {
+   "type": "vless",
+   "tag": "🇪🇸 ES-001 VLESS 2.2ms",
+   "server": "185.18.250.245",
+   "server_port": 443,
+   "uuid": "17540a16-a0dd-5694-7e1e-14e281ccc032",
+   "tls": {
+    "enabled": true,
+    "server_name": "crm.lotussec.com"
+   },
+   "transport": {
+    "type": "ws",
+    "path": "/@JavidnamanIran/Javid-SHAH-KingRezaPahlavi/",
+    "headers": {
+     "Host": "crm.lotussec.com"
+    }
+   }
+  },
+  {
+   "type": "trojan",
+   "tag": "🇩🇪 DE-004 Trojan 2.2ms",
+   "server": "45.128.76.242",
+   "server_port": 443,
+   "password": "humanity",
+   "tls": {
+    "enabled": true,
+    "server_name": "www.trusteeforward.com",
+    "alpn": [
+     "http/1.1"
+    ]
+   },
+   "transport": {
+    "type": "ws",
+    "path": "/assignment",
+    "headers": {
+     "Host": "www.trusteeforward.com"
+    }
+   }
+  },
+  {
+   "type": "vless",
+   "tag": "🇸🇨 SC-004 VLESS 2.2ms",
+   "server": "45.130.125.201",
+   "server_port": 80,
+   "uuid": "dc8a9493-c54a-459e-d060-81a700000001",
+   "transport": {
+    "type": "ws",
+    "path": "/sync",
+    "headers": {
+     "Host": "nahan-core.netizo09.workers.dev"
+    }
+   }
+  },
+  {
+   "type": "trojan",
+   "tag": "🇭🇰 HK-001 Trojan 2.2ms",
+   "server": "27.50.48.49",
+   "server_port": 443,
+   "password": "mitivpn",
+   "tls": {
+    "enabled": true,
+    "server_name": "gamingdll.ir",
+    "utls": {
+     "enabled": true,
+     "fingerprint": "chrome"
+    },
+    "alpn": [
+     "http/1.1"
+    ]
+   },
+   "transport": {
+    "type": "ws",
+    "path": "/index.html/ed=mitivpn",
+    "headers": {
+     "Host": "gamingdll.ir"
+    }
+   }
+  },
+  {
+   "type": "vless",
+   "tag": "🇩🇪 DE-005 VLESS 2.2ms",
+   "server": "154.197.75.40",
+   "server_port": 8880,
+   "uuid": "6202b230-417c-4d8e-b624-0f71afa9c75d",
+   "transport": {
+    "type": "ws",
+    "path": "/",
+    "headers": {
+     "Host": "vms.lifetime37.workers.dev"
+    }
+   }
+  },
+  {
+   "type": "vless",
+   "tag": "🇨🇭 CH-001 VLESS 2.3ms",
+   "server": "185.18.250.252",
+   "server_port": 443,
+   "uuid": "17540a16-a0dd-5694-7e1e-14e281ccc032",
+   "tls": {
+    "enabled": true,
+    "server_name": "crm.lotussec.com"
+   },
+   "transport": {
+    "type": "ws",
+    "path": "/@JavidnamanIran/Javid-SHAH-KingRezaPahlavi/",
+    "headers": {
+     "Host": "crm.lotussec.com"
+    }
+   }
+  },
+  {
+   "type": "vless",
+   "tag": "🇬🇧 GB-002 VLESS 2.3ms",
+   "server": "c-1.mrcloudi.ir",
+   "server_port": 443,
+   "uuid": "c26fe2f0-5c69-001F-8a1a-bf116ceb9215",
+   "tls": {
+    "enabled": true,
+    "server_name": "jsv-p-us1.donick.ir"
+   },
+   "transport": {
+    "type": "ws",
+    "path": "/?ed=2560",
+    "headers": {
+     "Host": "jsv-p-us1.donick.ir"
+    }
+   }
+  },
+  {
+   "type": "vless",
+   "tag": "🇳🇱 NL-002 VLESS 2.3ms",
+   "server": "185.207.199.7",
+   "server_port": 8443,
+   "uuid": "7967bf59-57e3-4cde-9898-527b0fe60022",
+   "tls": {
+    "enabled": true,
+    "server_name": "speed.dulacloud.store"
+   },
+   "transport": {
+    "type": "ws",
+    "path": "/dula?Telegram-WangCai2",
+    "headers": {
+     "Host": "speed.dulacloud.store"
+    }
+   }
+  },
+  {
+   "type": "vless",
+   "tag": "🇸🇨 SC-006 VLESS 2.3ms",
+   "server": "45.130.125.126",
+   "server_port": 443,
+   "uuid": "b69b43d1-091d-4d7c-90b2-7a8bbad9d6a9",
+   "tls": {
+    "enabled": true,
+    "server_name": "BItter-CreDIT-61b8.b76EbA0aBb.wORkerS.dEv",
+    "alpn": [
+     "http/1.1"
+    ]
+   },
+   "transport": {
+    "type": "ws",
+    "path": "/eyJqdW5rIjoiY0U2T212Y21yeEhUZHRKYSIsInByb3RvY29sIjoidmwiLCJtb2RlIjoicHJveHlpcCIsInBhbmVsSVBzIjpbXX0",
+    "headers": {
+     "Host": "BItter-CreDIT-61b8.b76EbA0aBb.wORkerS.dEv"
+    }
+   }
+  },
+  {
+   "type": "vmess",
+   "tag": "🇬🇧 GB-003 VMess 2.3ms",
+   "server": "102.177.189.101",
+   "server_port": 443,
+   "uuid": "8f74ec8a-971c-11ed-a8fc-0242ac120002",
+   "alter_id": 0,
+   "security": "auto",
+   "tls": {
+    "enabled": true,
+    "server_name": "4fc128ce-4845-11f0-a948-6a75f667b472.ShomaParvazRoYadetonNist-BypassIsHere.lat",
+    "utls": {
+     "enabled": true,
+     "fingerprint": "chrome"
+    },
+    "alpn": [
+     "h2",
+     "http/1.1"
+    ]
+   },
+   "transport": {
+    "type": "ws",
+    "path": "/4fc128ce-4845-11f0-a948-6a75f667b472?ed=2365",
+    "headers": {
+     "Host": "4fc128ce-4845-11f0-a948-6a75f667b472.ShomaParvazRoYadetonNist-BypassIsHere.lat"
+    }
+   }
+  },
+  {
+   "type": "vless",
+   "tag": "🇬🇧 GB-004 VLESS 2.3ms",
+   "server": "c-1.mrcloudi.ir",
+   "server_port": 443,
+   "uuid": "c26fe2f0-5c69-000B-8a1a-bf116ceb9215",
+   "tls": {
+    "enabled": true,
+    "server_name": "jsv-p-de1.donick.ir"
+   },
+   "transport": {
+    "type": "ws",
+    "path": "/?ed=2560",
+    "headers": {
+     "Host": "jsv-p-de1.donick.ir"
+    }
+   }
+  },
+  {
+   "type": "vless",
+   "tag": "🇧🇿 BZ-003 VLESS 2.3ms",
+   "server": "45.131.4.255",
+   "server_port": 2083,
+   "uuid": "bd6c11e0-0233-4fb1-ba97-8d5f16d7155f",
+   "tls": {
+    "enabled": true,
+    "server_name": "site.check-looks.space",
+    "utls": {
+     "enabled": true,
+     "fingerprint": "chrome"
+    }
+   },
+   "transport": {
+    "type": "ws",
+    "path": "/?Telegram---PLANB_NET---PLANB_NET---PLANB_NET---PLANB_NET",
+    "headers": {
+     "Host": "site.check-looks.space"
+    }
+   }
+  },
+  {
+   "type": "vless",
+   "tag": "🇸🇨 SC-007 VLESS 2.3ms",
+   "server": "45.130.125.0",
+   "server_port": 443,
+   "uuid": "d08d180d-cb07-4d82-b1bd-1e42fa523cd7",
+   "tls": {
+    "enabled": true,
+    "server_name": "ads.ruangguru.com.cyylr.eu.cc"
+   },
+   "transport": {
+    "type": "ws",
+    "path": "/sg-orcl",
+    "headers": {
+     "Host": "ads.ruangguru.com.cyylr.eu.cc"
+    }
+   }
+  },
+  {
+   "type": "vless",
+   "tag": "🇸🇨 SC-008 VLESS 2.4ms",
+   "server": "45.130.125.160",
+   "server_port": 2095,
+   "uuid": "dca945d2-6d9b-434f-8754-3626a6a75e21",
+   "transport": {
+    "type": "httpupgrade",
+    "path": "/?ed=2096",
+    "host": "aza002.vaslbash.site"
+   }
+  },
+  {
+   "type": "vless",
+   "tag": "🇳🇿 NZ-002 VLESS 2.4ms",
+   "server": "202.37.33.80",
+   "server_port": 443,
+   "uuid": "53bbdad4-2f4e-45db-8df4-fa491a6a7227",
+   "tls": {
+    "enabled": true,
+    "server_name": "freeceshi6.frii.site",
+    "utls": {
+     "enabled": true,
+     "fingerprint": "chrome"
+    },
+    "alpn": [
+     "http/1.1"
+    ]
+   },
+   "transport": {
+    "type": "ws",
+    "path": "/?Telegram---PLANB_NET---PLANB_NET---PLANB_NET---PLANB_NET",
+    "headers": {
+     "Host": "freeceshi6.frii.site"
+    }
+   }
+  },
+  {
+   "type": "vless",
+   "tag": "🇧🇿 BZ-004 VLESS 2.4ms",
+   "server": "45.135.235.255",
+   "server_port": 443,
+   "uuid": "d9ce74bb-c0da-4865-80d3-32fedb7e2829",
+   "tls": {
+    "enabled": true,
+    "server_name": "worker3.mepepek404.workers.dev",
+    "utls": {
+     "enabled": true,
+     "fingerprint": "chrome"
+    }
+   },
+   "transport": {
+    "type": "ws",
+    "path": "/NxEvrDKOG7eWhZ20",
+    "headers": {
+     "Host": "worker3.mepepek404.workers.dev"
+    }
+   }
+  },
+  {
+   "type": "vless",
+   "tag": "🇸🇪 SE-006 VLESS 2.4ms",
+   "server": "185.146.173.59",
+   "server_port": 80,
+   "uuid": "--DIGiV2RAY---",
+   "transport": {
+    "type": "ws",
+    "path": "/Digiv2ray-",
+    "headers": {
+     "Host": "digi--v2raycncfs.RadioTeHran.oRG."
+    }
+   }
+  },
+  {
+   "type": "vless",
+   "tag": "🇸🇨 SC-010 VLESS 2.4ms",
+   "server": "45.130.125.76",
+   "server_port": 2096,
+   "uuid": "dd24f07d-5ed1-4e51-8073-5733e904fa88",
+   "tls": {
+    "enabled": true,
+    "server_name": "THin-MInDwHvf6bQUdn.SaMSUNGoveNs.ir",
+    "utls": {
+     "enabled": true,
+     "fingerprint": "chrome"
+    },
+    "alpn": [
+     "h2",
+     "http/1.1"
+    ]
+   },
+   "transport": {
+    "type": "grpc",
+    "service_name": "yjc.ir.alalamtv.net.fararu.com.iranprimer.usip.org.hamshahrionline.ir.alalamtv.net.tasnimnews.com"
+   }
+  },
+  {
+   "type": "vless",
+   "tag": "🇸🇪 SE-007 VLESS 2.5ms",
+   "server": "185.146.173.58",
+   "server_port": 80,
+   "uuid": "Telegram-ipV2Ray-zew",
+   "transport": {
+    "type": "ws",
+    "path": "/Telegram-ipV2Ray?ed=2048",
+    "headers": {
+     "Host": "16.ftp.debian.org.www.speedtest.net.免费上网68.Site."
+    }
+   }
+  },
+  {
+   "type": "vless",
+   "tag": "🇸🇨 SC-011 VLESS 2.6ms",
+   "server": "45.130.125.66",
+   "server_port": 443,
+   "uuid": "AlfredConfig",
+   "tls": {
+    "enabled": true,
+    "server_name": "alfi.yas-nowin.ir",
+    "utls": {
+     "enabled": true,
+     "fingerprint": "chrome"
+    },
+    "alpn": [
+     "http/1.1"
+    ]
+   },
+   "transport": {
+    "type": "ws",
+    "path": "/?ed=2048",
+    "headers": {
+     "Host": "alfi.yas-nowin.ir"
+    }
+   }
+  },
+  {
+   "type": "vless",
+   "tag": "🇧🇿 BZ-005 VLESS 2.6ms",
+   "server": "45.131.4.255",
+   "server_port": 2083,
+   "uuid": "bd6c11e0-0233-4fb1-ba97-8d5f16d7155f",
+   "tls": {
+    "enabled": true,
+    "server_name": "site.check-looks.space",
+    "utls": {
+     "enabled": true,
+     "fingerprint": "chrome"
+    }
+   },
+   "transport": {
+    "type": "ws",
+    "path": "/",
+    "headers": {
+     "Host": "site.check-looks.space"
+    }
+   }
+  },
+  {
+   "type": "vless",
+   "tag": "🇸🇨 SC-012 VLESS 2.7ms",
+   "server": "45.130.125.76",
+   "server_port": 8443,
+   "uuid": "b37be529-83c9-4851-a3cf-73d7d05bf308",
+   "tls": {
+    "enabled": true,
+    "server_name": "drrfddgbv.turbooserver.net.tr"
+   },
+   "transport": {
+    "type": "ws",
+    "path": "/",
+    "headers": {
+     "Host": "drrfddgbv.turbooserver.net.tr"
+    }
+   }
+  },
+  {
+   "type": "vless",
+   "tag": "🇸🇨 SC-013 VLESS 2.7ms",
+   "server": "45.130.125.160",
+   "server_port": 443,
+   "uuid": "47422044-85e3-426b-b6c4-3588cb24a3e5",
+   "tls": {
+    "enabled": true,
+    "server_name": "s.blibli.com.cyylr.eu.cc"
+   },
+   "transport": {
+    "type": "ws",
+    "path": "/ae-bo",
+    "headers": {
+     "Host": "s.blibli.com.cyylr.eu.cc"
+    }
+   }
+  },
+  {
+   "type": "vless",
+   "tag": "🇸🇪 SE-008 VLESS 2.7ms",
+   "server": "185.146.173.59",
+   "server_port": 80,
+   "uuid": "Telegram-ipV2Ray",
+   "transport": {
+    "type": "ws",
+    "path": "/Telegram-ipV2Ray?ed=2048",
+    "headers": {
+     "Host": "www.cafebazaar.ir.www.myket.ir.免费上网69.site."
+    }
+   }
+  },
+  {
+   "type": "vless",
+   "tag": "🇬🇧 GB-005 VLESS 2.7ms",
+   "server": "c-1.mrcloudi.ir",
+   "server_port": 443,
+   "uuid": "c26fe2f0-5c69-0015-8a1a-bf116ceb9215",
+   "tls": {
+    "enabled": true,
+    "server_name": "jsv-p-tr1.donick.ir"
+   },
+   "transport": {
+    "type": "ws",
+    "path": "/?ed=2560",
+    "headers": {
+     "Host": "jsv-p-tr1.donick.ir"
+    }
+   }
+  },
+  {
+   "type": "trojan",
+   "tag": "🇬🇧 GB-006 Trojan 2.8ms",
+   "server": "89.116.46.68",
+   "server_port": 443,
+   "password": "de4dbc41-fe13-4498-b5b4-083e451270f6",
+   "tls": {
+    "enabled": true,
+    "server_name": "zaintest.vuclip.com.cyylr.eu.cc"
+   },
+   "transport": {
+    "type": "ws",
+    "path": "/my-wbv",
+    "headers": {
+     "Host": "zaintest.vuclip.com.cyylr.eu.cc"
+    }
+   }
+  },
+  {
+   "type": "vless",
+   "tag": "🇸🇪 SE-009 VLESS 2.8ms",
+   "server": "185.146.173.59",
+   "server_port": 80,
+   "uuid": "-DIGiV2RAY",
+   "transport": {
+    "type": "ws",
+    "path": "/Digiv2ray-",
+    "headers": {
+     "Host": "digi--v2raycncfs.RadioTeHran.oRG."
+    }
+   }
+  },
+  {
+   "type": "vless",
+   "tag": "🇸🇪 SE-010 VLESS 3.0ms",
+   "server": "185.146.173.20",
+   "server_port": 80,
+   "uuid": "a1acd85e-857f-4b89-9a5f-4ad83a35ef86",
+   "transport": {
+    "type": "ws",
+    "path": "/",
+    "headers": {
+     "Host": "AERo.SHoKR.DE"
+    }
+   }
+  },
+  {
+   "type": "vless",
+   "tag": "🇧🇿 BZ-006 VLESS 3.3ms",
+   "server": "45.131.4.255",
+   "server_port": 2083,
+   "uuid": "bd6c11e0-0233-4fb1-ba97-8d5f16d7155f",
+   "tls": {
+    "enabled": true,
+    "server_name": "site.check-looks.space",
+    "utls": {
+     "enabled": true,
+     "fingerprint": "chrome"
+    },
+    "alpn": [
+     "http/1.1"
+    ]
+   },
+   "transport": {
+    "type": "ws",
+    "path": "/?TELEGRAM--MARAMBASHI--MARAMBASHI--MARAMBASHI--MARAMBASHI?ed=2560",
+    "headers": {
+     "Host": "site.check-looks.space"
     }
    }
   },
