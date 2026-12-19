@@ -266,13 +266,11 @@ def test_advertised_subscription_files_exist():
     html = open(os.path.join(root, "index.html"), encoding="utf-8").read()
     readme = open(os.path.join(root, "README.md"), encoding="utf-8").read()
     countries = open(os.path.join(root, "COUNTRIES.md"), encoding="utf-8").read()
-    vercel = open(os.path.join(root, "vercel.json"), encoding="utf-8").read()
-    blob = "\n".join((html, readme, countries, vercel))
+    blob = "\n".join((html, readme, countries))
     assert "points at the raw nodes.txt" not in html
     assert "sub/base64.txt" in html
     assert "/main/sub`" not in countries
     assert "/main/sub " not in readme
-    assert "sub/base64.txt" in vercel
     import re
 
     paths = set(
@@ -370,7 +368,7 @@ def test_csp_hashes_match_index_and_workflows_parse():
 
     A stale hash silently blocks all inline JS/CSS on the live site
     (stats stuck at '--', 'Fetching nodes...'), so any index.html edit
-    must update _headers and vercel.json in the same commit.
+    must update _headers in the same commit.
     """
     import base64
     import hashlib
@@ -379,7 +377,6 @@ def test_csp_hashes_match_index_and_workflows_parse():
     root = os.path.dirname(os.path.abspath(update.__file__))
     html = open(os.path.join(root, "index.html"), encoding="utf-8").read()
     headers = open(os.path.join(root, "_headers"), encoding="utf-8").read()
-    vercel = open(os.path.join(root, "vercel.json"), encoding="utf-8").read()
     for tag in ("script", "style"):
         for match in re.finditer(
             rf"<{tag}([^>]*)>(.*?)</{tag}>", html, re.S | re.I
@@ -391,7 +388,6 @@ def test_csp_hashes_match_index_and_workflows_parse():
                 hashlib.sha256(body.encode()).digest()
             ).decode()
             assert f"'sha256-{digest}'" in headers, f"{tag} hash stale in _headers"
-            assert f"'sha256-{digest}'" in vercel, f"{tag} hash stale in vercel.json"
     for name in ("update.yml", "ci.yml"):
         path = os.path.join(root, ".github", "workflows", name)
         yaml.safe_load(open(path, encoding="utf-8"))
