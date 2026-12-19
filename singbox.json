@@ -46,7 +46,6 @@
     "🇺🇸 US-074 VLESS 1.9ms",
     "🇺🇸 US-076 VLESS 1.9ms",
     "🇺🇸 US-077 VLESS 1.9ms",
-    "🇺🇸 US-078 Trojan 1.9ms",
     "🇺🇸 US-080 VLESS 1.9ms",
     "🇺🇸 US-082 VLESS 1.9ms",
     "🇳🇱 NL-001 Trojan 1.9ms",
@@ -58,7 +57,6 @@
     "🇺🇸 US-090 VLESS 1.9ms",
     "🇺🇸 US-091 VLESS 1.9ms",
     "🇺🇸 US-092 VLESS 2.0ms",
-    "🇸🇨 SC-001 VLESS 2.0ms",
     "🇺🇸 US-093 Shadowsocks 2.0ms",
     "🇺🇸 US-094 VLESS 2.0ms",
     "🇺🇸 US-095 VLESS 2.0ms",
@@ -69,7 +67,6 @@
     "🇸🇪 SE-002 VLESS 2.0ms",
     "🇧🇿 BZ-001 VLESS 2.1ms",
     "🇸🇪 SE-003 VLESS 2.1ms",
-    "🇳🇿 NZ-001 VLESS 2.1ms",
     "🇩🇪 DE-003 VLESS 2.1ms",
     "🇬🇧 GB-001 VLESS 2.1ms",
     "🇸🇪 SE-005 VLESS 2.1ms",
@@ -103,7 +100,10 @@
     "🇬🇧 GB-006 Trojan 2.8ms",
     "🇸🇪 SE-009 VLESS 2.8ms",
     "🇸🇪 SE-010 VLESS 3.0ms",
-    "🇧🇿 BZ-006 VLESS 3.3ms"
+    "🇧🇿 BZ-006 VLESS 3.3ms",
+    "🇸🇪 SE-011 VLESS 3.3ms",
+    "🇧🇿 BZ-007 VLESS 3.9ms",
+    "🇧🇿 BZ-008 VLESS 4.3ms"
    ],
    "url": "https://www.gstatic.com/generate_204",
    "interval": "5m"
@@ -990,24 +990,6 @@
    }
   },
   {
-   "type": "trojan",
-   "tag": "🇺🇸 US-078 Trojan 1.9ms",
-   "server": "141.193.213.172",
-   "server_port": 443,
-   "password": "humanity",
-   "tls": {
-    "enabled": true,
-    "server_name": "www.calmlunch.com"
-   },
-   "transport": {
-    "type": "ws",
-    "path": "/assignment",
-    "headers": {
-     "Host": "www.calmlunch.com"
-    }
-   }
-  },
-  {
    "type": "vless",
    "tag": "🇺🇸 US-080 VLESS 1.9ms",
    "server": "multipanel-production-c923.up.railway.app",
@@ -1220,31 +1202,6 @@
    }
   },
   {
-   "type": "vless",
-   "tag": "🇸🇨 SC-001 VLESS 2.0ms",
-   "server": "45.130.125.66",
-   "server_port": 443,
-   "uuid": "d98c757d-2be3-49ff-8b9f-76ffdc924a61",
-   "tls": {
-    "enabled": true,
-    "server_name": "chrome.yas-nowin.ir",
-    "utls": {
-     "enabled": true,
-     "fingerprint": "chrome"
-    },
-    "alpn": [
-     "http/1.1"
-    ]
-   },
-   "transport": {
-    "type": "ws",
-    "path": "/cloud-vps",
-    "headers": {
-     "Host": "chrome.yas-nowin.ir"
-    }
-   }
-  },
-  {
    "type": "ss",
    "tag": "🇺🇸 US-093 Shadowsocks 2.0ms",
    "server": "142.202.49.109",
@@ -1400,24 +1357,6 @@
     "path": "/cart",
     "headers": {
      "Host": "PhILoSOphy.oppEnuP.cOm"
-    }
-   }
-  },
-  {
-   "type": "vless",
-   "tag": "🇳🇿 NZ-001 VLESS 2.1ms",
-   "server": "202.37.33.80",
-   "server_port": 443,
-   "uuid": "5aafc2be-9348-4dec-b896-f4a91253bbca",
-   "tls": {
-    "enabled": true,
-    "server_name": "support.zoom.us.yxls.eu.cc"
-   },
-   "transport": {
-    "type": "ws",
-    "path": "/id-tksi/?TELEGRAM-leviconfigs_leviconfigs?ed=512",
-    "headers": {
-     "Host": "support.zoom.us.yxls.eu.cc"
     }
    }
   },
@@ -2068,6 +2007,70 @@
    "transport": {
     "type": "ws",
     "path": "/?TELEGRAM--MARAMBASHI--MARAMBASHI--MARAMBASHI--MARAMBASHI?ed=2560",
+    "headers": {
+     "Host": "site.check-looks.space"
+    }
+   }
+  },
+  {
+   "type": "vless",
+   "tag": "🇸🇪 SE-011 VLESS 3.3ms",
+   "server": "185.146.173.58",
+   "server_port": 80,
+   "uuid": "Telegram-ipV2Ray-cep",
+   "transport": {
+    "type": "ws",
+    "path": "/Telegram-ipV2Ray?ed=2048",
+    "headers": {
+     "Host": "15.ftp.debian.org.www.speedtest.net.免费上网69.Site."
+    }
+   }
+  },
+  {
+   "type": "vless",
+   "tag": "🇧🇿 BZ-007 VLESS 3.9ms",
+   "server": "45.131.4.255",
+   "server_port": 2083,
+   "uuid": "bd6c11e0-0233-4fb1-ba97-8d5f16d7155f",
+   "tls": {
+    "enabled": true,
+    "server_name": "site.check-looks.space",
+    "utls": {
+     "enabled": true,
+     "fingerprint": "chrome"
+    },
+    "alpn": [
+     "http/1.1"
+    ]
+   },
+   "transport": {
+    "type": "ws",
+    "path": "/",
+    "headers": {
+     "Host": "site.check-looks.space"
+    }
+   }
+  },
+  {
+   "type": "vless",
+   "tag": "🇧🇿 BZ-008 VLESS 4.3ms",
+   "server": "45.131.4.255",
+   "server_port": 2083,
+   "uuid": "bd6c11e0-0233-4fb1-ba97-8d5f16d7155f",
+   "tls": {
+    "enabled": true,
+    "server_name": "site.check-looks.space",
+    "utls": {
+     "enabled": true,
+     "fingerprint": "chrome"
+    },
+    "alpn": [
+     "http/1.1"
+    ]
+   },
+   "transport": {
+    "type": "ws",
+    "path": "/?Telegram---PLANB_NET---PLANB_NET---PLANB_NET---PLANB_NET",
     "headers": {
      "Host": "site.check-looks.space"
     }

@@ -778,6 +778,8 @@ def _transport_fields(query):
         "encryption": (query.get("encryption") or "").strip(),
         "extra": query.get("extra") or "",
         "vcn": query.get("vcn") or "",
+        "ech": query.get("ech") or "",
+        "fm": query.get("fm") or "",
     }
 
 
@@ -876,6 +878,8 @@ def parse_node(link):
                 "encryption": "",
                 "extra": "",
                 "vcn": "",
+                "ech": str(data.get("ech") or ""),
+                "fm": "",
                 "tls": str(data.get("tls") or "").lower() == "tls",
                 "network": network,
                 "path": data.get("path") or "/",
@@ -912,6 +916,8 @@ def parse_node(link):
             "encryption": fields["encryption"],
             "extra": fields["extra"],
             "vcn": fields["vcn"],
+            "ech": fields["ech"],
+            "fm": fields["fm"],
             "servername": _server_name(fields["sni"], fields["host"], parsed.hostname),
         }
 
@@ -1013,6 +1019,8 @@ def singbox_ok(node):
         return False
     if _encryption_active(node) or node.get("pcs"):
         return False
+    if node.get("ech") or node.get("fm"):
+        return False
     if node.get("vcn") and node["vcn"] != node.get("servername"):
         return False
     if node["type"] == "vmess" and (node.get("cipher") or "auto") not in VMESS_CIPHERS:
@@ -1030,6 +1038,13 @@ def clash_ok(node):
     cannot map (xmux, padding) are excluded rather than silently dropped.
     """
     if (node.get("network") or "tcp") not in CLASH_TRANSPORTS:
+        return False
+    if node.get("ech") or node.get("fm"):
+        return False
+    if (node.get("network") in ("xhttp", "splithttp")
+            and node["type"] != "vless"):
+        return False
+    if node.get("pcs") and not node.get("tls"):
         return False
     if node.get("extra"):
         try:
@@ -1125,11 +1140,16 @@ def clash_proxy(node):
     if needs_tls:
         proxy["tls"] = True
 
-        if node.get("servername"):
+        if node["type"] == "hysteria2":
+            if node.get("sni") or node.get("servername"):
+                proxy["sni"] = node.get("sni") or node["servername"]
+        elif node.get("servername"):
             proxy["servername"] = node["servername"]
 
         if _utls_fp(node):
             proxy["client-fingerprint"] = _utls_fp(node)
+        elif reality.get("public-key"):
+            proxy["client-fingerprint"] = "chrome"
 
         if _tcp_alpn(node):
             proxy["alpn"] = _tcp_alpn(node)
@@ -1206,6 +1226,8 @@ def singbox_outbound(node):
 
         if _utls_fp(node):
             tls["utls"] = {"enabled": True, "fingerprint": _utls_fp(node)}
+        elif reality.get("public-key"):
+            tls["utls"] = {"enabled": True, "fingerprint": "chrome"}
 
         if _tcp_alpn(node):
             tls["alpn"] = _tcp_alpn(node)
@@ -1482,8 +1504,11 @@ def _select_convertible(links, pool, predicate, limit):
             continue
         if not predicate(node):
             continue
-        if node["name"] in seen_names:
-            node["name"] = f"{node['name']}-{len(selected)}"
+        base_name = node["name"]
+        suffix = len(selected)
+        while node["name"] in seen_names:
+            node["name"] = f"{base_name}-{suffix}"
+            suffix += 1
         seen_names.add(node["name"])
         selected.append(node)
 
@@ -1491,7 +1516,7 @@ def _select_convertible(links, pool, predicate, limit):
 
 
 def write_clash_singbox(links, pool=None):
-    limit = len(links) if links else TOP_N
+    limit = max(len(links), TOP_N) if pool else (len(links) or TOP_N)
     clash_nodes = _select_convertible(links, pool, clash_ok, limit)
     singbox_nodes = _select_convertible(links, pool, singbox_ok, limit)
 
@@ -1568,6 +1593,13 @@ def verify_outputs(expected_nodes, expected_top):
                if o.get("transport") and o["transport"].get("type") not in allowed]
         if bad:
             raise ValueError(f"singbox unsupported transports {sorted(set(bad))}")
+        tags = [o.get("tag") for o in nodes]
+        if len(tags) != len(set(tags)):
+            raise ValueError("singbox duplicate tags")
+        for o in nodes:
+            tls = o.get("tls") or {}
+            if tls.get("reality", {}).get("enabled") and not tls.get("utls"):
+                raise ValueError(f"singbox reality without utls: {o.get('tag')}")
     check("singbox.json", _singbox)
     def _clash():
         lines = open("clash.yaml", encoding="utf-8").read().splitlines()

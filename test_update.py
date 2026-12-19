@@ -446,3 +446,17 @@ def test_invalid_fp_and_legacy_ss_cipher():
     legacy = update.parse_node("ss://rc4-md5:secret@1.2.3.4:443#old")
     assert not update.singbox_ok(legacy)
     assert not update.clash_ok(legacy)
+
+
+def test_reality_defaults_utls_and_ech_excluded():
+    node = update.parse_node(
+        "vless://u@h.example:443?security=reality&pbk=PK&sid=ab&sni=www.example#r"
+    )
+    outbound = update.singbox_outbound(node)
+    assert outbound["tls"]["utls"]["fingerprint"] == "chrome"
+    assert update.clash_proxy(node)["client-fingerprint"] == "chrome"
+    ech = update.parse_node(
+        "vless://u@h.example:443?security=tls&sni=h.example&ech=abc#e"
+    )
+    assert not update.singbox_ok(ech)
+    assert not update.clash_ok(ech)
