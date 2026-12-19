@@ -67,12 +67,40 @@
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;500;700;800&display=swap" rel="stylesheet">
 
 <style>
+/*
+ * Pyidaungsu 2.5.3 (SIL Open Font License) for Myanmar text.
+ * unicode-range limits it to Myanmar codepoints, so Latin text
+ * keeps Source Sans 3. local() first: no download when installed.
+ */
+@font-face {
+    font-family:"Pyidaungsu";
+    src:local("Pyidaungsu"),
+        url("https://cdn.jsdelivr.net/gh/myomintun79/mm-unicode-guide-for-Linux@21a6d42bd233f70c99f6f69ae037b7e91d063cef/Pyidaungsu-2.5.3_Regular.ttf")
+        format("truetype");
+    font-weight:400 600;
+    font-style:normal;
+    font-display:swap;
+    unicode-range:U+1000-109F, U+A9E0-A9FF, U+AA60-AA7F, U+200C-200D;
+}
+
+@font-face {
+    font-family:"Pyidaungsu";
+    src:local("Pyidaungsu Bold"), local("Pyidaungsu"),
+        url("https://cdn.jsdelivr.net/gh/myomintun79/mm-unicode-guide-for-Linux@21a6d42bd233f70c99f6f69ae037b7e91d063cef/Pyidaungsu-2.5.3_Bold.ttf")
+        format("truetype");
+    font-weight:700 900;
+    font-style:normal;
+    font-display:swap;
+    unicode-range:U+1000-109F, U+A9E0-A9FF, U+AA60-AA7F, U+200C-200D;
+}
+
 :root {
     --font: "Adobe Clean", "Source Sans 3", "Source Sans Pro",
-        -apple-system, "Segoe UI", Roboto, "Noto Sans Myanmar",
+        -apple-system, "Segoe UI", Roboto, "Pyidaungsu", "Noto Sans Myanmar",
         "Myanmar Text", "Myanmar Sangam MN", Padauk, sans-serif;
 
     --g25:#111111;
@@ -350,6 +378,11 @@ a:hover {
     font-size:16px;
     font-weight:700;
     color:var(--link);
+}
+
+[lang="my"] {
+    font-family:"Pyidaungsu", var(--font);
+    line-height:1.7;
 }
 
 .hero .my {
