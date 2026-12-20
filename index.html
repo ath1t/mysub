@@ -1195,13 +1195,29 @@ select:focus-visible,
         </p>
 
         <div class="tile-body">
-            <div class="sub-box">
-                <input type="text" id="mainSubUrl" class="sub-input" readonly
-                    aria-label="Default subscription link">
+            <div class="sub-field">
+                <p class="field-label">Main link (GitHub raw)</p>
+                <div class="sub-box">
+                    <input type="text" id="mainSubUrl" class="sub-input" readonly
+                        aria-label="Default subscription link">
 
-                <button class="btn btn-sm" data-icon="copy" data-copy="mainSubUrl">
-                    Copy
-                </button>
+                    <button class="btn btn-sm" data-icon="copy" data-copy="mainSubUrl">
+                        Copy
+                    </button>
+                </div>
+            </div>
+
+            <div class="sub-field">
+                <p class="field-label">Mirror link (jsDelivr) — use if the main link won't load on your network; may update a little later</p>
+                <div class="sub-box">
+                    <input type="text" id="mirrorSubUrl" class="sub-input" readonly
+                        value="https://cdn.jsdelivr.net/gh/ath1t/mysub@main/sub/base64.txt"
+                        aria-label="Mirror subscription link">
+
+                    <button class="btn btn-sm" data-icon="copy" data-copy="mirrorSubUrl">
+                        Copy
+                    </button>
+                </div>
             </div>
 
             <div class="import-row">

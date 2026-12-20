@@ -46,6 +46,20 @@ Browse and copy links directly in the browser: **[mysub.ath1t.workers.dev](https
 | Latency Ranking | [TOP100.md](TOP100.md) |
 | Countries Index | [COUNTRIES.md](COUNTRIES.md) |
 
+### Mirror Links (jsDelivr)
+
+If `raw.githubusercontent.com` or the Web UI won't load on your network, the same files are mirrored through jsDelivr. The mirror may update a little later than the raw links above, so prefer raw when it works.
+
+| Category | Mirror URL |
+| :--- | :--- |
+| All Nodes (Base64) | https://cdn.jsdelivr.net/gh/ath1t/mysub@main/sub/base64.txt |
+| Top 100 (Base64) | https://cdn.jsdelivr.net/gh/ath1t/mysub@main/top100.txt |
+| Singapore Nodes (Base64) | https://cdn.jsdelivr.net/gh/ath1t/mysub@main/sub/country/SG.txt |
+| Clash (Top 100 subset) | https://cdn.jsdelivr.net/gh/ath1t/mysub@main/clash.yaml |
+| sing-box (Top 100 subset) | https://cdn.jsdelivr.net/gh/ath1t/mysub@main/singbox.json |
+
+Any other file above mirrors the same way: replace `https://raw.githubusercontent.com/ath1t/mysub/main/` with `https://cdn.jsdelivr.net/gh/ath1t/mysub@main/`.
+
 ### Usage Notes
 - **Base64 links:** Paste directly into your client's subscription manager.
 - **Plain text & client configs:** `nodes.txt` (along with `sub/all.txt` and `sub/mixed.txt`) provides raw node URIs, while `sub/surge.conf` and `sub/quantumultx.txt` target Surge and Quantumult X respectively.
