@@ -25,69 +25,69 @@ guaranteed exit location. Each country list is capped at
 | 🇳🇱 Netherlands (NL) | 100 | `https://raw.githubusercontent.com/ath1t/mysub/main/country/NL.txt` |
 | 🇸🇬 Singapore (SG) | 100 | `https://raw.githubusercontent.com/ath1t/mysub/main/country/SG.txt` |
 | 🇺🇸 United States (US) | 100 | `https://raw.githubusercontent.com/ath1t/mysub/main/country/US.txt` |
-| 🇧🇪 Belgium (BE) | 80 | `https://raw.githubusercontent.com/ath1t/mysub/main/country/BE.txt` |
-| 🇹🇷 Türkiye (TR) | 78 | `https://raw.githubusercontent.com/ath1t/mysub/main/country/TR.txt` |
-| 🇫🇮 Finland (FI) | 75 | `https://raw.githubusercontent.com/ath1t/mysub/main/country/FI.txt` |
-| 🇮🇹 Italy (IT) | 74 | `https://raw.githubusercontent.com/ath1t/mysub/main/country/IT.txt` |
+| 🇧🇪 Belgium (BE) | 96 | `https://raw.githubusercontent.com/ath1t/mysub/main/country/BE.txt` |
+| 🇮🇹 Italy (IT) | 77 | `https://raw.githubusercontent.com/ath1t/mysub/main/country/IT.txt` |
+| 🇫🇮 Finland (FI) | 73 | `https://raw.githubusercontent.com/ath1t/mysub/main/country/FI.txt` |
 | 🇸🇪 Sweden (SE) | 72 | `https://raw.githubusercontent.com/ath1t/mysub/main/country/SE.txt` |
-| 🇷🇺 Russia (RU) | 65 | `https://raw.githubusercontent.com/ath1t/mysub/main/country/RU.txt` |
-| 🇨🇭 Switzerland (CH) | 64 | `https://raw.githubusercontent.com/ath1t/mysub/main/country/CH.txt` |
-| 🇭🇰 Hong Kong SAR China (HK) | 55 | `https://raw.githubusercontent.com/ath1t/mysub/main/country/HK.txt` |
-| 🇪🇸 Spain (ES) | 47 | `https://raw.githubusercontent.com/ath1t/mysub/main/country/ES.txt` |
-| 🇵🇱 Poland (PL) | 42 | `https://raw.githubusercontent.com/ath1t/mysub/main/country/PL.txt` |
-| 🇺🇦 Ukraine (UA) | 42 | `https://raw.githubusercontent.com/ath1t/mysub/main/country/UA.txt` |
-| 🇮🇳 India (IN) | 35 | `https://raw.githubusercontent.com/ath1t/mysub/main/country/IN.txt` |
-| 🇰🇷 South Korea (KR) | 31 | `https://raw.githubusercontent.com/ath1t/mysub/main/country/KR.txt` |
-| 🇧🇬 Bulgaria (BG) | 30 | `https://raw.githubusercontent.com/ath1t/mysub/main/country/BG.txt` |
-| 🇮🇪 Ireland (IE) | 21 | `https://raw.githubusercontent.com/ath1t/mysub/main/country/IE.txt` |
-| 🇹🇼 Taiwan (TW) | 21 | `https://raw.githubusercontent.com/ath1t/mysub/main/country/TW.txt` |
-| 🇸🇨 Seychelles (SC) | 18 | `https://raw.githubusercontent.com/ath1t/mysub/main/country/SC.txt` |
-| 🇦🇹 Austria (AT) | 17 | `https://raw.githubusercontent.com/ath1t/mysub/main/country/AT.txt` |
-| 🇪🇪 Estonia (EE) | 15 | `https://raw.githubusercontent.com/ath1t/mysub/main/country/EE.txt` |
-| 🇦🇷 Argentina (AR) | 13 | `https://raw.githubusercontent.com/ath1t/mysub/main/country/AR.txt` |
-| 🇦🇺 Australia (AU) | 13 | `https://raw.githubusercontent.com/ath1t/mysub/main/country/AU.txt` |
+| 🇨🇭 Switzerland (CH) | 65 | `https://raw.githubusercontent.com/ath1t/mysub/main/country/CH.txt` |
+| 🇭🇰 Hong Kong SAR China (HK) | 65 | `https://raw.githubusercontent.com/ath1t/mysub/main/country/HK.txt` |
+| 🇷🇺 Russia (RU) | 59 | `https://raw.githubusercontent.com/ath1t/mysub/main/country/RU.txt` |
+| 🇪🇸 Spain (ES) | 50 | `https://raw.githubusercontent.com/ath1t/mysub/main/country/ES.txt` |
+| 🇺🇦 Ukraine (UA) | 44 | `https://raw.githubusercontent.com/ath1t/mysub/main/country/UA.txt` |
+| 🇵🇱 Poland (PL) | 41 | `https://raw.githubusercontent.com/ath1t/mysub/main/country/PL.txt` |
+| 🇹🇷 Türkiye (TR) | 34 | `https://raw.githubusercontent.com/ath1t/mysub/main/country/TR.txt` |
+| 🇦🇹 Austria (AT) | 29 | `https://raw.githubusercontent.com/ath1t/mysub/main/country/AT.txt` |
+| 🇧🇬 Bulgaria (BG) | 28 | `https://raw.githubusercontent.com/ath1t/mysub/main/country/BG.txt` |
+| 🇰🇷 South Korea (KR) | 27 | `https://raw.githubusercontent.com/ath1t/mysub/main/country/KR.txt` |
+| 🇮🇳 India (IN) | 21 | `https://raw.githubusercontent.com/ath1t/mysub/main/country/IN.txt` |
+| 🇹🇼 Taiwan (TW) | 20 | `https://raw.githubusercontent.com/ath1t/mysub/main/country/TW.txt` |
+| 🇪🇪 Estonia (EE) | 17 | `https://raw.githubusercontent.com/ath1t/mysub/main/country/EE.txt` |
+| 🇮🇪 Ireland (IE) | 14 | `https://raw.githubusercontent.com/ath1t/mysub/main/country/IE.txt` |
 | 🇲🇽 Mexico (MX) | 13 | `https://raw.githubusercontent.com/ath1t/mysub/main/country/MX.txt` |
+| 🇸🇨 Seychelles (SC) | 13 | `https://raw.githubusercontent.com/ath1t/mysub/main/country/SC.txt` |
+| 🇦🇷 Argentina (AR) | 12 | `https://raw.githubusercontent.com/ath1t/mysub/main/country/AR.txt` |
+| 🇦🇺 Australia (AU) | 12 | `https://raw.githubusercontent.com/ath1t/mysub/main/country/AU.txt` |
+| 🇲🇩 Moldova (MD) | 12 | `https://raw.githubusercontent.com/ath1t/mysub/main/country/MD.txt` |
 | 🇷🇸 Serbia (RS) | 12 | `https://raw.githubusercontent.com/ath1t/mysub/main/country/RS.txt` |
-| 🇲🇩 Moldova (MD) | 11 | `https://raw.githubusercontent.com/ath1t/mysub/main/country/MD.txt` |
+| 🇸🇰 Slovakia (SK) | 12 | `https://raw.githubusercontent.com/ath1t/mysub/main/country/SK.txt` |
+| 🇱🇺 Luxembourg (LU) | 11 | `https://raw.githubusercontent.com/ath1t/mysub/main/country/LU.txt` |
+| 🇳🇵 Nepal (NP) | 11 | `https://raw.githubusercontent.com/ath1t/mysub/main/country/NP.txt` |
+| 🇷🇴 Romania (RO) | 11 | `https://raw.githubusercontent.com/ath1t/mysub/main/country/RO.txt` |
+| 🇹🇲 Turkmenistan (TM) | 11 | `https://raw.githubusercontent.com/ath1t/mysub/main/country/TM.txt` |
+| 🇦🇱 Albania (AL) | 10 | `https://raw.githubusercontent.com/ath1t/mysub/main/country/AL.txt` |
 | 🇮🇩 Indonesia (ID) | 10 | `https://raw.githubusercontent.com/ath1t/mysub/main/country/ID.txt` |
 | 🇰🇿 Kazakhstan (KZ) | 10 | `https://raw.githubusercontent.com/ath1t/mysub/main/country/KZ.txt` |
-| 🇳🇵 Nepal (NP) | 10 | `https://raw.githubusercontent.com/ath1t/mysub/main/country/NP.txt` |
-| 🇹🇲 Turkmenistan (TM) | 10 | `https://raw.githubusercontent.com/ath1t/mysub/main/country/TM.txt` |
+| 🇲🇾 Malaysia (MY) | 10 | `https://raw.githubusercontent.com/ath1t/mysub/main/country/MY.txt` |
+| 🇳🇴 Norway (NO) | 10 | `https://raw.githubusercontent.com/ath1t/mysub/main/country/NO.txt` |
 | 🇮🇸 Iceland (IS) | 9 | `https://raw.githubusercontent.com/ath1t/mysub/main/country/IS.txt` |
-| 🇱🇹 Lithuania (LT) | 9 | `https://raw.githubusercontent.com/ath1t/mysub/main/country/LT.txt` |
-| 🇱🇻 Latvia (LV) | 9 | `https://raw.githubusercontent.com/ath1t/mysub/main/country/LV.txt` |
-| 🇲🇾 Malaysia (MY) | 9 | `https://raw.githubusercontent.com/ath1t/mysub/main/country/MY.txt` |
-| 🇳🇴 Norway (NO) | 9 | `https://raw.githubusercontent.com/ath1t/mysub/main/country/NO.txt` |
-| 🇷🇴 Romania (RO) | 9 | `https://raw.githubusercontent.com/ath1t/mysub/main/country/RO.txt` |
-| 🇦🇱 Albania (AL) | 8 | `https://raw.githubusercontent.com/ath1t/mysub/main/country/AL.txt` |
-| 🇨🇳 China (CN) | 8 | `https://raw.githubusercontent.com/ath1t/mysub/main/country/CN.txt` |
+| 🇭🇷 Croatia (HR) | 8 | `https://raw.githubusercontent.com/ath1t/mysub/main/country/HR.txt` |
+| 🇱🇻 Latvia (LV) | 8 | `https://raw.githubusercontent.com/ath1t/mysub/main/country/LV.txt` |
 | 🇵🇭 Philippines (PH) | 8 | `https://raw.githubusercontent.com/ath1t/mysub/main/country/PH.txt` |
-| 🇸🇰 Slovakia (SK) | 8 | `https://raw.githubusercontent.com/ath1t/mysub/main/country/SK.txt` |
 | 🇧🇿 Belize (BZ) | 7 | `https://raw.githubusercontent.com/ath1t/mysub/main/country/BZ.txt` |
 | 🇩🇰 Denmark (DK) | 7 | `https://raw.githubusercontent.com/ath1t/mysub/main/country/DK.txt` |
-| 🇭🇷 Croatia (HR) | 7 | `https://raw.githubusercontent.com/ath1t/mysub/main/country/HR.txt` |
-| 🇱🇺 Luxembourg (LU) | 7 | `https://raw.githubusercontent.com/ath1t/mysub/main/country/LU.txt` |
+| 🇪🇬 Egypt (EG) | 7 | `https://raw.githubusercontent.com/ath1t/mysub/main/country/EG.txt` |
 | 🇹🇯 Tajikistan (TJ) | 6 | `https://raw.githubusercontent.com/ath1t/mysub/main/country/TJ.txt` |
-| 🇦🇪 United Arab Emirates (AE) | 5 | `https://raw.githubusercontent.com/ath1t/mysub/main/country/AE.txt` |
-| 🇪🇬 Egypt (EG) | 5 | `https://raw.githubusercontent.com/ath1t/mysub/main/country/EG.txt` |
-| 🇮🇱 Israel (IL) | 5 | `https://raw.githubusercontent.com/ath1t/mysub/main/country/IL.txt` |
-| 🇹🇭 Thailand (TH) | 5 | `https://raw.githubusercontent.com/ath1t/mysub/main/country/TH.txt` |
-| 🇻🇳 Vietnam (VN) | 5 | `https://raw.githubusercontent.com/ath1t/mysub/main/country/VN.txt` |
+| 🇨🇿 Czechia (CZ) | 5 | `https://raw.githubusercontent.com/ath1t/mysub/main/country/CZ.txt` |
+| 🇱🇹 Lithuania (LT) | 5 | `https://raw.githubusercontent.com/ath1t/mysub/main/country/LT.txt` |
+| 🇦🇪 United Arab Emirates (AE) | 4 | `https://raw.githubusercontent.com/ath1t/mysub/main/country/AE.txt` |
 | 🇧🇷 Brazil (BR) | 4 | `https://raw.githubusercontent.com/ath1t/mysub/main/country/BR.txt` |
 | 🇨🇱 Chile (CL) | 4 | `https://raw.githubusercontent.com/ath1t/mysub/main/country/CL.txt` |
-| 🇨🇿 Czechia (CZ) | 4 | `https://raw.githubusercontent.com/ath1t/mysub/main/country/CZ.txt` |
 | 🇭🇺 Hungary (HU) | 4 | `https://raw.githubusercontent.com/ath1t/mysub/main/country/HU.txt` |
+| 🇹🇭 Thailand (TH) | 4 | `https://raw.githubusercontent.com/ath1t/mysub/main/country/TH.txt` |
+| 🇻🇳 Vietnam (VN) | 4 | `https://raw.githubusercontent.com/ath1t/mysub/main/country/VN.txt` |
+| 🇮🇱 Israel (IL) | 3 | `https://raw.githubusercontent.com/ath1t/mysub/main/country/IL.txt` |
 | 🇳🇿 New Zealand (NZ) | 3 | `https://raw.githubusercontent.com/ath1t/mysub/main/country/NZ.txt` |
 | 🇵🇹 Portugal (PT) | 3 | `https://raw.githubusercontent.com/ath1t/mysub/main/country/PT.txt` |
-| 🇿🇦 South Africa (ZA) | 3 | `https://raw.githubusercontent.com/ath1t/mysub/main/country/ZA.txt` |
-| 🇰🇭 Cambodia (KH) | 2 | `https://raw.githubusercontent.com/ath1t/mysub/main/country/KH.txt` |
-| 🇱🇰 Sri Lanka (LK) | 2 | `https://raw.githubusercontent.com/ath1t/mysub/main/country/LK.txt` |
+| 🇨🇳 China (CN) | 2 | `https://raw.githubusercontent.com/ath1t/mysub/main/country/CN.txt` |
 | 🇸🇮 Slovenia (SI) | 2 | `https://raw.githubusercontent.com/ath1t/mysub/main/country/SI.txt` |
-| 🇨🇴 Colombia (CO) | 1 | `https://raw.githubusercontent.com/ath1t/mysub/main/country/CO.txt` |
 | 🇨🇼 Curaçao (CW) | 1 | `https://raw.githubusercontent.com/ath1t/mysub/main/country/CW.txt` |
 | 🇬🇪 Georgia (GE) | 1 | `https://raw.githubusercontent.com/ath1t/mysub/main/country/GE.txt` |
 | 🇬🇷 Greece (GR) | 1 | `https://raw.githubusercontent.com/ath1t/mysub/main/country/GR.txt` |
-| 🇳🇬 Nigeria (NG) | 1 | `https://raw.githubusercontent.com/ath1t/mysub/main/country/NG.txt` |
+| 🇰🇭 Cambodia (KH) | 1 | `https://raw.githubusercontent.com/ath1t/mysub/main/country/KH.txt` |
+| 🇱🇰 Sri Lanka (LK) | 1 | `https://raw.githubusercontent.com/ath1t/mysub/main/country/LK.txt` |
+| 🇵🇪 Peru (PE) | 1 | `https://raw.githubusercontent.com/ath1t/mysub/main/country/PE.txt` |
+| 🇸🇦 Saudi Arabia (SA) | 1 | `https://raw.githubusercontent.com/ath1t/mysub/main/country/SA.txt` |
+| 🇿🇦 South Africa (ZA) | 1 | `https://raw.githubusercontent.com/ath1t/mysub/main/country/ZA.txt` |
 
 ## Latency ranking
 
