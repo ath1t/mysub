@@ -16,7 +16,7 @@ Public proxy node subscriptions collected on a schedule. TCP connect checks from
 
 ## Overview
 
-**MySub** is an open-source project that aggregates and updates on a schedule free public proxy subscriptions on a scheduled basis. It highlights **Singapore (SG)** nodes suited for Myanmar users alongside a **Top 100** list ranked by lowest TCP latency.
+**MySub** is an open-source project that collects free public proxy nodes and updates them on a schedule. It highlights **Singapore (SG)** nodes suited for Myanmar users alongside a **Top 100** list ranked by lowest TCP latency.
 
 All listed nodes are third-party servers. Country is GeoIP of the ingress IP, not a guaranteed exit location. Latency is TCP connect time from GitHub Actions runners, not your local network; nodes with `allowInsecure`/`insecure` TLS settings are dropped. Actual speeds from your device may vary. Avoid sending sensitive or personal data over public proxies.
 
@@ -82,14 +82,6 @@ Reported latency reflects **TCP connection time** measured from GitHub Actions r
 ## Security
 
 Use at your own risk. All nodes are operated by third parties, may log traffic, and can go offline or change geolocation without notice. Avoid sending sensitive credentials or personal data over public nodes, and follow applicable local laws.
-
-## Sources
-
-Nodes are aggregated from public GitHub repositories and community feeds listed in `sources.txt`. Sources track active branches rather than pinned commits so scheduled runs pick up fresh nodes automatically. This repository does not host or operate any of the listed proxy servers.
-
-Source licenses, as evidenced upstream: [barry-far/V2ray-config](https://github.com/barry-far/V2ray-config) (MIT), [Au1rxx/free-vpn-subscriptions](https://github.com/Au1rxx/free-vpn-subscriptions) (MIT), [Danialsamadi/v2go](https://github.com/Danialsamadi/v2go) (GPL-3.0 per upstream metadata). No license was found upstream for zhuhaiuk/free-nodes or Pawdroid/Free-servers; their content remains their respective owners'. Node lists are aggregated third-party content and are not covered by this repository's MIT license (see `LICENSE`).
-
-IP geolocation uses the [IPinfo](https://ipinfo.io) country database, licensed under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/); country assignments derived from it are shared under the same license. The web UI's Myanmar text uses the Pyidaungsu font (SIL Open Font License), loaded from a CDN and not bundled in this repository.
 
 ## Local Development
 

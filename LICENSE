@@ -28,8 +28,11 @@ The MIT license above covers this repository's own code and documentation.
 It does not cover aggregated third-party content published in the generated
 subscription lists (node URIs and derived country assignments), which remain
 subject to their respective owners' terms. Upstream sources and their
-licenses, where evidenced, are listed in README.md ("Sources"); where no
-upstream license was found, none is granted here. Country assignments are
+licenses, as evidenced upstream: barry-far/V2ray-config (MIT),
+Au1rxx/free-vpn-subscriptions (MIT), Danialsamadi/v2go (GPL-3.0 per
+upstream metadata). No license was found upstream for zhuhaiuk/free-nodes
+or Pawdroid/Free-servers; where no upstream license was found, none is
+granted here. Country assignments are
 derived from the IPinfo country database (CC BY-SA 4.0). The Pyidaungsu
 font used by the web UI is licensed under the SIL Open Font License and is
 loaded from a CDN, not redistributed in this repository. The banner image
