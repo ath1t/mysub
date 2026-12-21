@@ -1265,14 +1265,30 @@ select:focus-visible,
         </p>
 
         <div class="tile-body">
-            <div class="sub-box">
-                <input type="text" id="warpSubUrl" class="sub-input" readonly
-                    value="https://raw.githubusercontent.com/ath1t/mysub/main/warp.txt"
-                    aria-label="WARP subscription link">
+            <div class="sub-field">
+                <p class="field-label">Main link (GitHub raw)</p>
+                <div class="sub-box">
+                    <input type="text" id="warpSubUrl" class="sub-input" readonly
+                        value="https://raw.githubusercontent.com/ath1t/mysub/main/warp.txt"
+                        aria-label="WARP subscription link">
 
-                <button class="btn btn-sm" data-icon="copy" data-copy="warpSubUrl">
-                    Copy
-                </button>
+                    <button class="btn btn-sm" data-icon="copy" data-copy="warpSubUrl">
+                        Copy
+                    </button>
+                </div>
+            </div>
+
+            <div class="sub-field">
+                <p class="field-label">Mirror link (jsDelivr) — use if the main link won't load on your network; may update a little later</p>
+                <div class="sub-box">
+                    <input type="text" id="warpMirrorSubUrl" class="sub-input" readonly
+                        value="https://cdn.jsdelivr.net/gh/ath1t/mysub@main/warp.txt"
+                        aria-label="WARP mirror subscription link">
+
+                    <button class="btn btn-sm" data-icon="copy" data-copy="warpMirrorSubUrl">
+                        Copy
+                    </button>
+                </div>
             </div>
         </div>
     </section>
@@ -1541,6 +1557,7 @@ function updateSubscriptionUrls() {
     setValue('mainSubUrl', `${workingBase}sub/base64.txt`);
     setValue('clashUrl', `${workingBase}clash.yaml`);
     setValue('singboxUrl', `${workingBase}singbox.json`);
+    setValue('warpSubUrl', `${workingBase}warp.txt`);
 
     updateCountryLink();
 }
