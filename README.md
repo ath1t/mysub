@@ -45,6 +45,7 @@ Browse and copy links directly in the browser: **[mysub.ath1t.workers.dev](https
 | Quantumult X (up to 100 compatible nodes) | https://raw.githubusercontent.com/ath1t/mysub/main/sub/quantumultx.txt |
 | Surge (up to 100 compatible nodes) | https://raw.githubusercontent.com/ath1t/mysub/main/sub/surge.conf |
 | Singapore Nodes (Base64) | https://raw.githubusercontent.com/ath1t/mysub/main/sub/country/SG.txt |
+| WARP (Hiddify) | https://raw.githubusercontent.com/ath1t/mysub/main/warp.txt |
 | Latency Ranking | [TOP100.md](TOP100.md) |
 | Countries Index | [COUNTRIES.md](COUNTRIES.md) |
 
@@ -59,6 +60,7 @@ If `raw.githubusercontent.com` or the Web UI won't load on your network, the sam
 | Singapore Nodes (Base64) | https://cdn.jsdelivr.net/gh/ath1t/mysub@main/sub/country/SG.txt |
 | Clash (Top 100 subset) | https://cdn.jsdelivr.net/gh/ath1t/mysub@main/clash.yaml |
 | sing-box (Top 100 subset) | https://cdn.jsdelivr.net/gh/ath1t/mysub@main/singbox.json |
+| WARP (Hiddify) | https://cdn.jsdelivr.net/gh/ath1t/mysub@main/warp.txt |
 
 Any other file above mirrors the same way: replace `https://raw.githubusercontent.com/ath1t/mysub/main/` with `https://cdn.jsdelivr.net/gh/ath1t/mysub@main/`.
 
