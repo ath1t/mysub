@@ -24,6 +24,8 @@ All listed nodes are third-party servers. Country is GeoIP of the ingress IP, no
 
 Browse and copy links directly in the browser: **[mysub.ath1t.workers.dev](https://mysub.ath1t.workers.dev/)**
 
+> **In Myanmar?** The Web UI may not load without a VPN. You don't need it — copy a direct or mirror subscription link below and paste it into your app (Hiddify, v2rayNG, Shadowrocket, Clash, or sing-box).
+
 ## Direct Subscription Links
 
 | Category | URL |
