@@ -1312,15 +1312,32 @@ select:focus-visible,
                 </label>
             </div>
 
-            <div class="sub-box">
-                <input type="text" id="countrySubUrl" class="sub-input"
-                    readonly placeholder="Select a country above"
-                    aria-label="Country selection link">
+            <div class="sub-field">
+                <p class="field-label">Main link (GitHub raw)</p>
+                <div class="sub-box">
+                    <input type="text" id="countrySubUrl" class="sub-input"
+                        readonly placeholder="Select a country above"
+                        aria-label="Country selection link">
 
-                <button class="btn btn-sm" id="countryCopyBtn"
-                    data-icon="copy" data-copy="countrySubUrl" disabled>
-                    Copy
-                </button>
+                    <button class="btn btn-sm" id="countryCopyBtn"
+                        data-icon="copy" data-copy="countrySubUrl" disabled>
+                        Copy
+                    </button>
+                </div>
+            </div>
+
+            <div class="sub-field">
+                <p class="field-label">Mirror link (jsDelivr) — use if the main link won't load on your network; may update a little later</p>
+                <div class="sub-box">
+                    <input type="text" id="countryMirrorSubUrl" class="sub-input"
+                        readonly placeholder="Select a country above"
+                        aria-label="Country selection mirror link">
+
+                    <button class="btn btn-sm" id="countryMirrorCopyBtn"
+                        data-icon="copy" data-copy="countryMirrorSubUrl" disabled>
+                        Copy
+                    </button>
+                </div>
             </div>
 
             <p class="filter-note" id="myanmarBestNote">
@@ -1528,6 +1545,12 @@ function setValue(id, value) {
 
 function countryUrl(cc) {
     return `${workingBase}country/${encodeURIComponent(cc)}.txt`;
+}
+
+const MIRROR_BASE = 'https://cdn.jsdelivr.net/gh/ath1t/mysub@main/';
+
+function countryMirrorUrl(cc) {
+    return `${MIRROR_BASE}country/${encodeURIComponent(cc)}.txt`;
 }
 
 /*
@@ -1870,19 +1893,25 @@ function setMyanmarSwitch(enabled) {
 function updateCountryLink() {
     const selected = $('countrySelect').value;
     const input = $('countrySubUrl');
+    const mirrorInput = $('countryMirrorSubUrl');
     const copyButton = $('countryCopyBtn');
+    const mirrorCopyButton = $('countryMirrorCopyBtn');
     const note = $('myanmarBestNote');
 
-    if (isMyanmarBestActive) {
-        input.value = countryUrl('SG');
-    } else if (selected) {
-        input.value = countryUrl(selected);
-    } else {
-        input.value = '';
+    const code = isMyanmarBestActive ? 'SG' : selected;
+
+    input.value = code ? countryUrl(code) : '';
+
+    if (mirrorInput) {
+        mirrorInput.value = code ? countryMirrorUrl(code) : '';
     }
 
     if (copyButton) {
         copyButton.disabled = !input.value;
+    }
+
+    if (mirrorCopyButton) {
+        mirrorCopyButton.disabled = !mirrorInput || !mirrorInput.value;
     }
 
     if (note) {

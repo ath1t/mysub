@@ -64,6 +64,8 @@ If `raw.githubusercontent.com` or the Web UI won't load on your network, the sam
 
 Any other file above mirrors the same way: replace `https://raw.githubusercontent.com/ath1t/mysub/main/` with `https://cdn.jsdelivr.net/gh/ath1t/mysub@main/`.
 
+Per-country lists mirror the same way, for example Singapore: `https://cdn.jsdelivr.net/gh/ath1t/mysub@main/country/SG.txt` (swap `SG` for any country code).
+
 ### Usage Notes
 - **Base64 links:** Paste directly into your client's subscription manager.
 - **Plain text & client configs:** `nodes.txt` (along with `sub/all.txt` and `sub/mixed.txt`) provides raw node URIs, while `sub/surge.conf` and `sub/quantumultx.txt` target Surge and Quantumult X respectively.
