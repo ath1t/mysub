@@ -36,8 +36,7 @@
 <dialog class="coffee-dialog" id="coffeeDialog" aria-label="Buy me a coffee, scan to pay with KBZPay">
     <button type="button" class="coffee-close" id="coffeeClose" aria-label="Close">×</button>
     <video id="coffeeVideo" src="assets/coffee-cat.mp4" playsinline preload="metadata" aria-label="Cat asking for a coffee"></video>
-    <span class="coffee-skip" id="coffeeSkip">Tap video to skip</span>
-    <img id="coffeeQr" src="assets/kbzpay-qr.jpg" alt="Buy me a coffee — scan to pay with KBZPay" loading="lazy" hidden>
+    <img id="coffeeQr" src="assets/kbzpay-qr.jpg" alt="Buy me a coffee — scan to pay with KBZPay" hidden>
 </dialog>
 
 <script>
@@ -1161,17 +1160,6 @@ select:focus-visible,
     display:none;
 }
 
-.coffee-skip {
-    position:absolute;
-    left:12px;
-    bottom:12px;
-    padding:4px 10px;
-    border-radius:999px;
-    background:rgba(0,0,0,.45);
-    color:#fff;
-    font-size:12px;
-    pointer-events:none;
-}
 
 .coffee-close {
     position:absolute;
@@ -3061,28 +3049,33 @@ async function initializeMySub() {
     const close = $('coffeeClose');
     const video = $('coffeeVideo');
     const qr = $('coffeeQr');
-    const skip = $('coffeeSkip');
+    let qrTimer = null;
 
     if (!fab || !dialog) return;
 
     const showQr = () => {
+        if (qrTimer) {
+            clearTimeout(qrTimer);
+            qrTimer = null;
+        }
         if (video) {
             video.pause();
             video.hidden = true;
         }
-        if (skip) skip.hidden = true;
         if (qr) qr.hidden = false;
     };
 
     const showVideo = () => {
         if (qr) qr.hidden = true;
-        if (skip) skip.hidden = false;
         if (!video) {
             showQr();
             return;
         }
         video.hidden = false;
         try { video.currentTime = 0; } catch (e) { /* metadata not ready */ }
+        /* Hard fallback: QR appears even if 'ended' never fires (iOS Safari) */
+        if (qrTimer) clearTimeout(qrTimer);
+        qrTimer = setTimeout(showQr, 5600);
         const played = video.play();
         if (played && played.catch) {
             played.catch(() => {
@@ -3105,7 +3098,9 @@ async function initializeMySub() {
     if (video) {
         video.addEventListener('ended', showQr);
         video.addEventListener('error', showQr);
-        video.addEventListener('click', showQr);
+        video.addEventListener('timeupdate', () => {
+            if (video.duration && video.currentTime >= video.duration - 0.15) showQr();
+        });
     }
 
     if (close) {
@@ -3117,6 +3112,10 @@ async function initializeMySub() {
     });
 
     dialog.addEventListener('close', () => {
+        if (qrTimer) {
+            clearTimeout(qrTimer);
+            qrTimer = null;
+        }
         if (video) video.pause();
     });
 })();
