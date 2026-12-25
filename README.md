@@ -22,9 +22,9 @@ All listed nodes are third-party servers. Country is GeoIP of the ingress IP, no
 
 ## Live Web UI
 
-Browse and copy links directly in the browser: **[mysub.ath1t.workers.dev](https://mysub.ath1t.workers.dev/)**
+Browse and copy links directly in the browser: **[mysub.ath1t.workers.dev](https://mysub.ath1t.workers.dev/)** · Mirror: **[ath1t.is-a.dev/mysub](https://ath1t.is-a.dev/mysub/)**
 
-> **In Myanmar?** The Web UI may not load without a VPN. You don't need it — copy a direct or mirror subscription link below and paste it into your app (Hiddify, v2rayNG, Shadowrocket, Clash, or sing-box).
+> **In Myanmar?** The workers.dev Web UI may not load without a VPN — try the [mirror](https://ath1t.is-a.dev/mysub/), or copy a direct or mirror subscription link below and paste it into your app (Hiddify, v2rayNG, Shadowrocket, Clash, or sing-box).
 
 ## Direct Subscription Links
 
