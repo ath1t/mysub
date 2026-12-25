@@ -1,100 +1,100 @@
-trojan=ipfaast3.kingmna.com:443, password=uAr_Uq9D-o_fL-WLtpNPJA, over-tls=true, tls-host=office.net, tag=🇺🇸 US-001 Trojan 1.3ms
-shadowsocks=38.83.113.86:19999, method=aes-256-gcm, password=ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=, tag=🇺🇸 US-002 Shadowsocks 1.3ms
-shadowsocks=162.251.60.67:19999, method=aes-256-gcm, password=ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=, tag=🇺🇸 US-003 Shadowsocks 1.3ms
-shadowsocks=216.152.155.212:19999, method=aes-256-gcm, password=ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=, tag=🇺🇸 US-006 Shadowsocks 1.3ms
-vmess=216.152.155.212:1270, method=chacha20-poly1305, password=5c040f1d-45db-43bd-8d46-e4950e433735, over-tls=true, tag=🇺🇸 US-008 VMess 1.4ms
-shadowsocks=216.152.155.204:19999, method=aes-256-gcm, password=ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=, tag=🇺🇸 US-009 Shadowsocks 1.4ms
-shadowsocks=38.128.66.26:19999, method=aes-256-gcm, password=ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=, tag=🇺🇸 US-010 Shadowsocks 1.4ms
-shadowsocks=216.152.155.208:19999, method=aes-256-gcm, password=ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=, tag=🇺🇸 US-011 Shadowsocks 1.5ms
-shadowsocks=38.114.121.35:19999, method=aes-256-gcm, password=ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=, tag=🇺🇸 US-012 Shadowsocks 1.5ms
-vmess=216.106.178.169:1270, method=chacha20-poly1305, password=5c040f1d-45db-43bd-8d46-e4950e433735, over-tls=true, tag=🇺🇸 US-013 VMess 1.5ms
-shadowsocks=38.64.138.148:19999, method=aes-256-gcm, password=ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=, tag=🇺🇸 US-014 Shadowsocks 1.5ms
-trojan=ipfast.kingmna.com:443, password=lDU6Jpl4nSXA-x4sWmb1LQ, over-tls=true, tls-host=cdn.akamai.steamstatic.com, tag=🇺🇸 US-015 Trojan 1.5ms
-shadowsocks=216.106.178.233:19999, method=aes-256-gcm, password=ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=, tag=🇺🇸 US-016 Shadowsocks 1.5ms
-shadowsocks=216.152.155.210:19999, method=aes-256-gcm, password=ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=, tag=🇺🇸 US-018 Shadowsocks 1.6ms
-trojan=ipfaast1.kingmna.com:443, password=q40A_5jyfqg8X1i__GcNfA, over-tls=true, tls-host=office.net, tag=🇺🇸 US-019 Trojan 1.6ms
-trojan=ipfaast4.kingmna.com:443, password=uAr_Uq9D-o_fL-WLtpNPJA, over-tls=true, tls-host=office.net, tag=🇺🇸 US-020 Trojan 1.6ms
-shadowsocks=162.251.60.117:19999, method=aes-256-gcm, password=ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=, tag=🇺🇸 US-021 Shadowsocks 1.6ms
-shadowsocks=38.114.121.53:19999, method=aes-256-gcm, password=ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=, tag=🇺🇸 US-023 Shadowsocks 1.6ms
-trojan=ipfaast4.kingmna.com:443, password=uAr_Uq9D-o_fL-WLtpNPJA, over-tls=true, tls-host=office.net, tag=🇺🇸 US-024 Trojan 1.6ms
-vmess=67.220.73.222:1270, method=chacha20-poly1305, password=5c040f1d-45db-43bd-8d46-e4950e433735, over-tls=true, tag=🇺🇸 US-025 VMess 1.6ms
-trojan=ipfaast1.kingmna.com:443, password=uAr_Uq9D-o_fL-WLtpNPJA, over-tls=true, tls-host=office.net, tag=🇺🇸 US-028 Trojan 1.7ms
-trojan=ipfast.kingmna.com:443, password=lDU6Jpl4nSXA-x4sWmb1LQ, over-tls=true, tls-host=cdn.akamai.steamstatic.com, tag=🇺🇸 US-029 Trojan 1.7ms
-trojan=ipfaast1.kingmna.com:443, password=q40A_5jyfqg8X1i__GcNfA, over-tls=true, tls-host=office.net, tag=🇺🇸 US-030 Trojan 1.7ms
-shadowsocks=216.152.155.89:19999, method=aes-256-gcm, password=ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=, tag=🇺🇸 US-031 Shadowsocks 1.7ms
-trojan=ipfast.kingmna.com:443, password=Z-jckziI1rW4yrUMorrv0Q, over-tls=true, tls-host=cdn.akamai.steamstatic.com, tag=🇺🇸 US-033 Trojan 1.7ms
-shadowsocks=38.64.138.184:19999, method=aes-256-gcm, password=ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=, tag=🇺🇸 US-035 Shadowsocks 1.7ms
-vmess=38.128.66.242:1270, method=chacha20-poly1305, password=5c040f1d-45db-43bd-8d46-e4950e433735, over-tls=true, tag=🇺🇸 US-036 VMess 1.7ms
-shadowsocks=216.106.178.230:19999, method=aes-256-gcm, password=ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=, tag=🇺🇸 US-037 Shadowsocks 1.7ms
-shadowsocks=38.128.66.119:19999, method=aes-256-gcm, password=ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=, tag=🇺🇸 US-039 Shadowsocks 1.7ms
-vmess=162.251.61.16:1270, method=chacha20-poly1305, password=5c040f1d-45db-43bd-8d46-e4950e433735, over-tls=true, tag=🇺🇸 US-040 VMess 1.7ms
-vmess=162.251.60.11:1270, method=chacha20-poly1305, password=5c040f1d-45db-43bd-8d46-e4950e433735, over-tls=true, tag=🇺🇸 US-041 VMess 1.8ms
-shadowsocks=38.114.121.171:19999, method=aes-256-gcm, password=ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=, tag=🇺🇸 US-042 Shadowsocks 1.8ms
-trojan=ipfaast2.kingmna.com:443, password=q40A_5jyfqg8X1i__GcNfA, over-tls=true, tls-host=office.net, tag=🇺🇸 US-044 Trojan 1.8ms
-shadowsocks=38.64.138.121:19999, method=aes-256-gcm, password=ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=, tag=🇺🇸 US-045 Shadowsocks 1.8ms
-trojan=ipfaast1.kingmna.com:443, password=uAr_Uq9D-o_fL-WLtpNPJA, over-tls=true, tls-host=office.net, tag=🇺🇸 US-046 Trojan 1.8ms
-shadowsocks=162.251.60.25:19999, method=aes-256-gcm, password=ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=, tag=🇺🇸 US-047 Shadowsocks 1.8ms
-trojan=ipfaast1.kingmna.com:443, password=q40A_5jyfqg8X1i__GcNfA, over-tls=true, tls-host=office.net, tag=🇺🇸 US-048 Trojan 1.8ms
-trojan=ipfast.kingmna.com:443, password=lDU6Jpl4nSXA-x4sWmb1LQ, over-tls=true, tls-host=cdn.akamai.steamstatic.com, tag=🇺🇸 US-049 Trojan 1.8ms
-shadowsocks=216.106.178.242:19999, method=aes-256-gcm, password=ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=, tag=🇺🇸 US-050 Shadowsocks 1.8ms
-shadowsocks=67.220.73.147:19999, method=aes-256-gcm, password=ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=, tag=🇺🇸 US-055 Shadowsocks 1.8ms
-shadowsocks=216.106.178.234:19999, method=aes-256-gcm, password=ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=, tag=🇺🇸 US-056 Shadowsocks 1.8ms
-shadowsocks=216.106.178.169:19999, method=aes-256-gcm, password=ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=, tag=🇺🇸 US-058 Shadowsocks 1.9ms
-trojan=ipfaast2.kingmna.com:443, password=uAr_Uq9D-o_fL-WLtpNPJA, over-tls=true, tls-host=office.net, tag=🇺🇸 US-059 Trojan 1.9ms
-shadowsocks=38.128.66.98:19999, method=aes-256-gcm, password=ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=, tag=🇺🇸 US-060 Shadowsocks 1.9ms
-trojan=141.193.213.172:443, password=humanity, over-tls=true, tls-host=www.calmlunch.com, tag=🇺🇸 US-061 Trojan 1.9ms
-shadowsocks=38.128.66.190:19999, method=aes-256-gcm, password=ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=, tag=🇺🇸 US-062 Shadowsocks 1.9ms
-trojan=ipfast.kingmna.com:443, password=Z-jckziI1rW4yrUMorrv0Q, over-tls=true, tls-host=cdn.akamai.steamstatic.com, tag=🇺🇸 US-063 Trojan 1.9ms
-shadowsocks=38.64.138.253:19999, method=aes-256-gcm, password=ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=, tag=🇺🇸 US-064 Shadowsocks 1.9ms
-trojan=ipfaast2.kingmna.com:443, password=q40A_5jyfqg8X1i__GcNfA, over-tls=true, tls-host=office.net, tag=🇺🇸 US-065 Trojan 1.9ms
-shadowsocks=162.251.60.11:19999, method=aes-256-gcm, password=ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=, tag=🇺🇸 US-066 Shadowsocks 1.9ms
-shadowsocks=38.83.113.51:19999, method=aes-256-gcm, password=ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=, tag=🇺🇸 US-067 Shadowsocks 1.9ms
-trojan=ipfaast3.kingmna.com:443, password=uAr_Uq9D-o_fL-WLtpNPJA, over-tls=true, tls-host=office.net, tag=🇺🇸 US-068 Trojan 2.0ms
-vmess=162.251.61.16:1270, method=chacha20-poly1305, password=5c040f1d-45db-43bd-8d46-e4950e433735, over-tls=true, tag=🇺🇸 US-069 VMess 2.0ms
-trojan=90.98.0.5:443, password=uAr_Uq9D-o_fL-WLtpNPJA, over-tls=true, tls-host=office.net, tag=🇺🇸 US-070 Trojan 2.0ms
-shadowsocks=38.128.66.142:19999, method=aes-256-gcm, password=ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=, tag=🇺🇸 US-073 Shadowsocks 2.0ms
-vmess=38.64.138.103:1270, method=chacha20-poly1305, password=5c040f1d-45db-43bd-8d46-e4950e433735, over-tls=true, tag=🇺🇸 US-074 VMess 2.0ms
-shadowsocks=216.152.155.211:19999, method=aes-256-gcm, password=ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=, tag=🇺🇸 US-076 Shadowsocks 2.0ms
-shadowsocks=67.220.73.178:19999, method=aes-256-gcm, password=ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=, tag=🇺🇸 US-077 Shadowsocks 2.0ms
-vmess=162.251.61.225:1270, method=chacha20-poly1305, password=5c040f1d-45db-43bd-8d46-e4950e433735, over-tls=true, tag=🇺🇸 US-079 VMess 2.0ms
-shadowsocks=38.64.138.246:19999, method=aes-256-gcm, password=ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=, tag=🇺🇸 US-080 Shadowsocks 2.1ms
-shadowsocks=38.64.138.103:19999, method=aes-256-gcm, password=ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=, tag=🇺🇸 US-082 Shadowsocks 2.1ms
-trojan=ipfaast4.kingmna.com:443, password=uAr_Uq9D-o_fL-WLtpNPJA, over-tls=true, tls-host=office.net, tag=🇺🇸 US-083 Trojan 2.1ms
-shadowsocks=38.64.138.228:19999, method=aes-256-gcm, password=ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=, tag=🇺🇸 US-085 Shadowsocks 2.1ms
-shadowsocks=38.128.66.106:19999, method=aes-256-gcm, password=ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=, tag=🇺🇸 US-086 Shadowsocks 2.1ms
-shadowsocks=162.251.61.146:19999, method=aes-256-gcm, password=ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=, tag=🇺🇸 US-090 Shadowsocks 2.1ms
-vmess=38.64.138.108:1270, method=chacha20-poly1305, password=5c040f1d-45db-43bd-8d46-e4950e433735, over-tls=true, tag=🇺🇸 US-091 VMess 2.1ms
-vmess=162.251.61.162:1270, method=chacha20-poly1305, password=5c040f1d-45db-43bd-8d46-e4950e433735, over-tls=true, tag=🇺🇸 US-092 VMess 2.1ms
-vmess=38.64.138.148:1270, method=chacha20-poly1305, password=5c040f1d-45db-43bd-8d46-e4950e433735, over-tls=true, tag=🇺🇸 US-095 VMess 2.1ms
-shadowsocks=67.220.73.247:443, method=chacha20-ietf-poly1305, password=DGjtV63aPW3E, tag=🇺🇸 US-097 Shadowsocks 2.1ms
-shadowsocks=162.251.61.199:19999, method=aes-256-gcm, password=ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=, tag=🇺🇸 US-099 Shadowsocks 2.2ms
-trojan=ipfaast2.kingmna.com:443, password=uAr_Uq9D-o_fL-WLtpNPJA, over-tls=true, tls-host=office.net, tag=🇺🇸 US-100 Trojan 2.2ms
-trojan=185.18.250.252:443, password=humanity, over-tls=true, tls-host=www.calmlunch.com, tag=🇨🇭 CH-001 Trojan 2.3ms
-trojan=27.50.48.49:443, password=mitivpn, over-tls=true, tls-host=gamingdll.ir, tag=🇭🇰 HK-001 Trojan 2.4ms
-trojan=45.128.76.242:443, password=humanity, over-tls=true, tls-host=www.trusteeforward.com, tag=🇩🇪 DE-002 Trojan 2.4ms
-trojan=89.116.46.68:443, password=de4dbc41-fe13-4498-b5b4-083e451270f6, over-tls=true, tls-host=zaintest.vuclip.com.cyylr.eu.cc, tag=🇬🇧 GB-001 Trojan 2.8ms
-trojan=188.42.145.180:443, password=humanity, over-tls=true, tls-host=www.volumeroot.com, tag=🇳🇱 NL-002 Trojan 2.8ms
-vmess=102.177.189.101:443, method=chacha20-poly1305, password=8f74ec8a-971c-11ed-a8fc-0242ac120002, obfs=ws, obfs-host=4fc128ce-4845-11f0-a948-6a75f667b472.ShomaParvazRoYadetonNist-BypassIsHere.lat, obfs-uri=/4fc128ce-4845-11f0-a948-6a75f667b472?ed=2365, over-tls=true, tag=🇬🇧 GB-007 VMess 3.4ms
-trojan=216.152.147.74:443, password=0ab6c98dae3b48e8b9c4a776b6c9c19a, over-tls=true, tls-host=api.connectingpeoplewithgreatjobs.com, tag=🇨🇦 CA-003 Trojan 12.6ms
-vmess=134.195.196.211:18000, method=chacha20-poly1305, password=f8c8dc3d-0d37-46b0-8b34-a7232882fcfe, tag=🇨🇦 CA-004 VMess 12.6ms
-shadowsocks=178.93.212.117:19999, method=aes-256-gcm, password=ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=, tag=🇨🇦 CA-006 Shadowsocks 12.6ms
-vmess=134.195.196.211:18000, method=chacha20-poly1305, password=f8c8dc3d-0d37-46b0-8b34-a7232882fcfe, tag=🇨🇦 CA-008 VMess 12.6ms
-vmess=23.162.200.198:18000, method=chacha20-poly1305, password=f8c8dc3d-0d37-46b0-8b34-a7232882fcfe, tag=🇨🇦 CA-009 VMess 12.7ms
-vmess=23.162.200.198:18000, method=chacha20-poly1305, password=f8c8dc3d-0d37-46b0-8b34-a7232882fcfe, tag=🇨🇦 CA-010 VMess 12.7ms
-shadowsocks=178.93.212.36:19999, method=aes-256-gcm, password=ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=, tag=🇨🇦 CA-011 Shadowsocks 12.7ms
-vmess=134.195.196.211:18000, method=chacha20-poly1305, password=f8c8dc3d-0d37-46b0-8b34-a7232882fcfe, tag=🇨🇦 CA-012 VMess 12.7ms
-shadowsocks=178.93.212.81:19999, method=aes-256-gcm, password=ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=, tag=🇨🇦 CA-013 Shadowsocks 12.7ms
-shadowsocks=178.93.212.135:19999, method=aes-256-gcm, password=ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=, tag=🇨🇦 CA-014 Shadowsocks 12.8ms
-vmess=134.195.196.211:18000, method=chacha20-poly1305, password=f8c8dc3d-0d37-46b0-8b34-a7232882fcfe, tag=🇨🇦 CA-015 VMess 12.8ms
-shadowsocks=178.93.212.117:19999, method=aes-256-gcm, password=ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=, tag=🇨🇦 CA-016 Shadowsocks 12.8ms
-shadowsocks=178.93.212.234:19999, method=aes-256-gcm, password=ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=, tag=🇨🇦 CA-018 Shadowsocks 12.8ms
-vmess=23.162.200.198:18000, method=chacha20-poly1305, password=f8c8dc3d-0d37-46b0-8b34-a7232882fcfe, tag=🇨🇦 CA-019 VMess 12.9ms
-shadowsocks=178.93.212.189:19999, method=aes-256-gcm, password=ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=, tag=🇨🇦 CA-020 Shadowsocks 12.9ms
-shadowsocks=178.93.212.189:19999, method=aes-256-gcm, password=ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=, tag=🇨🇦 CA-021 Shadowsocks 12.9ms
-shadowsocks=178.93.212.108:19999, method=aes-256-gcm, password=ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=, tag=🇨🇦 CA-022 Shadowsocks 12.9ms
-vmess=134.195.196.211:18000, method=chacha20-poly1305, password=f8c8dc3d-0d37-46b0-8b34-a7232882fcfe, tag=🇨🇦 CA-023 VMess 12.9ms
-vmess=134.195.196.211:18000, method=chacha20-poly1305, password=f8c8dc3d-0d37-46b0-8b34-a7232882fcfe, tag=🇨🇦 CA-024 VMess 12.9ms
-vmess=178.93.212.206:1270, method=chacha20-poly1305, password=5c040f1d-45db-43bd-8d46-e4950e433735, over-tls=true, tag=🇨🇦 CA-025 VMess 12.9ms
-vmess=178.93.212.24:11371, method=chacha20-poly1305, password=5c040f1d-45db-43bd-8d46-e4950e433735, over-tls=true, tag=🇨🇦 CA-026 VMess 13.0ms
-shadowsocks=178.93.212.207:19999, method=aes-256-gcm, password=ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=, tag=🇨🇦 CA-027 Shadowsocks 13.0ms
-shadowsocks=178.93.212.27:19999, method=aes-256-gcm, password=ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=, tag=🇨🇦 CA-028 Shadowsocks 13.0ms
+trojan=ipfaast3.kingmna.com:443, password=uAr_Uq9D-o_fL-WLtpNPJA, over-tls=true, tls-host=office.net, tag=🇺🇸 US-002 Trojan 1.4ms
+trojan=90.98.0.5:443, password=uAr_Uq9D-o_fL-WLtpNPJA, over-tls=true, tls-host=office.net, tag=🇺🇸 US-003 Trojan 1.4ms
+trojan=ipfaast2.kingmna.com:443, password=q40A_5jyfqg8X1i__GcNfA, over-tls=true, tls-host=office.net, tag=🇺🇸 US-004 Trojan 1.4ms
+trojan=ipfast.kingmna.com:443, password=Z-jckziI1rW4yrUMorrv0Q, over-tls=true, tls-host=cdn.akamai.steamstatic.com, tag=🇺🇸 US-005 Trojan 1.4ms
+trojan=ipfast.kingmna.com:443, password=lDU6Jpl4nSXA-x4sWmb1LQ, over-tls=true, tls-host=cdn.akamai.steamstatic.com, tag=🇺🇸 US-007 Trojan 1.5ms
+trojan=ipfaast4.kingmna.com:443, password=uAr_Uq9D-o_fL-WLtpNPJA, over-tls=true, tls-host=office.net, tag=🇺🇸 US-010 Trojan 1.6ms
+trojan=ipfast.kingmna.com:443, password=Z-jckziI1rW4yrUMorrv0Q, over-tls=true, tls-host=cdn.akamai.steamstatic.com, tag=🇺🇸 US-014 Trojan 1.6ms
+trojan=ipfaast1.kingmna.com:443, password=q40A_5jyfqg8X1i__GcNfA, over-tls=true, tls-host=office.net, tag=🇺🇸 US-015 Trojan 1.6ms
+trojan=ipfaast1.kingmna.com:443, password=uAr_Uq9D-o_fL-WLtpNPJA, over-tls=true, tls-host=office.net, tag=🇺🇸 US-016 Trojan 1.6ms
+shadowsocks=216.106.176.248:19999, method=aes-256-gcm, password=ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=, tag=🇺🇸 US-019 Shadowsocks 1.6ms
+vmess=185.230.230.8:1270, method=chacha20-poly1305, password=5c040f1d-45db-43bd-8d46-e4950e433735, over-tls=true, tag=🇺🇸 US-022 VMess 1.6ms
+trojan=ipfaast4.kingmna.com:443, password=uAr_Uq9D-o_fL-WLtpNPJA, over-tls=true, tls-host=office.net, tag=🇺🇸 US-029 Trojan 1.7ms
+vmess=102.177.189.101:443, method=chacha20-poly1305, password=8f74ec8a-971c-11ed-a8fc-0242ac120002, obfs=ws, obfs-host=4fc128ce-4845-11f0-a948-6a75f667b472.ShomaParvazRoYadetonNist-BypassIsHere.lat, obfs-uri=/4fc128ce-4845-11f0-a948-6a75f667b472?ed=2365, over-tls=true, tag=🇬🇧 GB-001 VMess 1.7ms
+trojan=141.193.213.172:443, password=humanity, over-tls=true, tls-host=www.calmlunch.com, tag=🇺🇸 US-033 Trojan 1.7ms
+vmess=185.230.230.15:11371, method=chacha20-poly1305, password=5c040f1d-45db-43bd-8d46-e4950e433735, over-tls=true, tag=🇺🇸 US-036 VMess 1.7ms
+shadowsocks=23.154.136.104:19999, method=aes-256-gcm, password=ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=, tag=🇺🇸 US-038 Shadowsocks 1.7ms
+trojan=ipfast.kingmna.com:443, password=Z-jckziI1rW4yrUMorrv0Q, over-tls=true, tls-host=cdn.akamai.steamstatic.com, tag=🇺🇸 US-042 Trojan 1.7ms
+shadowsocks=142.202.49.107:19999, method=aes-256-gcm, password=ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=, tag=🇺🇸 US-043 Shadowsocks 1.7ms
+trojan=ipfaast4.kingmna.com:443, password=uAr_Uq9D-o_fL-WLtpNPJA, over-tls=true, tls-host=office.net, tag=🇺🇸 US-044 Trojan 1.7ms
+shadowsocks=38.107.226.107:19999, method=aes-256-gcm, password=ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=, tag=🇺🇸 US-049 Shadowsocks 1.7ms
+vmess=67.220.95.3:18000, method=chacha20-poly1305, password=f8c8dc3d-0d37-46b0-8b34-a7232882fcfe, tag=🇺🇸 US-051 VMess 1.7ms
+shadowsocks=38.107.226.37:19999, method=aes-256-gcm, password=ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=, tag=🇺🇸 US-058 Shadowsocks 1.8ms
+vmess=185.230.230.15:11371, method=chacha20-poly1305, password=5c040f1d-45db-43bd-8d46-e4950e433735, over-tls=true, tag=🇺🇸 US-061 VMess 1.8ms
+shadowsocks=172.111.38.114:19999, method=aes-256-gcm, password=ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=, tag=🇺🇸 US-063 Shadowsocks 1.8ms
+shadowsocks=172.111.38.61:19999, method=aes-256-gcm, password=ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=, tag=🇺🇸 US-064 Shadowsocks 1.8ms
+vmess=172.111.38.196:11371, method=chacha20-poly1305, password=5c040f1d-45db-43bd-8d46-e4950e433735, over-tls=true, tag=🇺🇸 US-066 VMess 1.8ms
+shadowsocks=67.220.95.246:19999, method=aes-256-gcm, password=ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=, tag=🇺🇸 US-072 Shadowsocks 1.9ms
+vmess=sparman-production-4426.up.railway.app:443, method=chacha20-poly1305, password=777cc639-7b19-4626-bde7-d301ae639c17, obfs=ws, obfs-host=sparman-production-4426.up.railway.app, obfs-uri=/gw/4454ff2f-4af5-4cce-8f8c-bf74c57e8c74?ed=2560, over-tls=true, tag=🇺🇸 US-074 VMess 1.9ms
+trojan=ipfaast1.kingmna.com:443, password=uAr_Uq9D-o_fL-WLtpNPJA, over-tls=true, tls-host=office.net, tag=🇺🇸 US-077 Trojan 1.9ms
+shadowsocks=142.202.49.80:19999, method=aes-256-gcm, password=ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=, tag=🇺🇸 US-078 Shadowsocks 1.9ms
+vmess=45.86.51.6:11371, method=chacha20-poly1305, password=5c040f1d-45db-43bd-8d46-e4950e433735, over-tls=true, tag=🇺🇸 US-082 VMess 1.9ms
+vmess=67.220.95.3:18000, method=chacha20-poly1305, password=f8c8dc3d-0d37-46b0-8b34-a7232882fcfe, tag=🇺🇸 US-089 VMess 1.9ms
+shadowsocks=38.86.135.125:19999, method=aes-256-gcm, password=ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=, tag=🇺🇸 US-090 Shadowsocks 1.9ms
+trojan=ipfast.kingmna.com:443, password=Z-jckziI1rW4yrUMorrv0Q, over-tls=true, tls-host=cdn.akamai.steamstatic.com, tag=🇺🇸 US-092 Trojan 1.9ms
+shadowsocks=23.154.136.122:19999, method=aes-256-gcm, password=ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=, tag=🇺🇸 US-093 Shadowsocks 1.9ms
+shadowsocks=67.220.95.169:19999, method=aes-256-gcm, password=ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=, tag=🇺🇸 US-095 Shadowsocks 2.0ms
+trojan=ipfaast1.kingmna.com:443, password=q40A_5jyfqg8X1i__GcNfA, over-tls=true, tls-host=office.net, tag=🇺🇸 US-097 Trojan 2.0ms
+vmess=67.220.95.24:1270, method=chacha20-poly1305, password=5c040f1d-45db-43bd-8d46-e4950e433735, over-tls=true, tag=🇺🇸 US-099 VMess 2.0ms
+trojan=27.50.48.49:443, password=mitivpn, over-tls=true, tls-host=gamingdll.ir, tag=🇭🇰 HK-001 Trojan 2.2ms
+trojan=89.116.46.68:443, password=de4dbc41-fe13-4498-b5b4-083e451270f6, over-tls=true, tls-host=zaintest.vuclip.com.cyylr.eu.cc, tag=🇬🇧 GB-005 Trojan 2.4ms
+trojan=185.18.250.252:443, password=humanity, over-tls=true, tls-host=www.calmlunch.com, tag=🇨🇭 CH-003 Trojan 2.4ms
+trojan=45.128.76.242:443, password=humanity, over-tls=true, tls-host=www.trusteeforward.com, tag=🇩🇪 DE-005 Trojan 3.9ms
+trojan=188.42.145.180:443, password=humanity, over-tls=true, tls-host=www.volumeroot.com, tag=🇳🇱 NL-006 Trojan 7.1ms
+shadowsocks=51.79.85.185:8118, method=aes-256-gcm, password=cdBIDV42DCwnfIN, tag=🇨🇦 CA-001 Shadowsocks 14.3ms
+shadowsocks=ca225.vpnbook.com:443, method=chacha20-ietf-poly1305, password=ytw2awn, tag=🇨🇦 CA-002 Shadowsocks 14.6ms
+shadowsocks=142.4.216.225:443, method=chacha20-ietf-poly1305, password=ytw2awn, tag=🇨🇦 CA-003 Shadowsocks 14.8ms
+shadowsocks=51.222.107.43:2083, method=2022-blake3-aes-256-gcm, password=cOiC+3JhAXMwdGV5exnrMSorJU0Rl5qlLCbCAuDlWY4=:HWFFJN19JkvbTKo/79AfnbRBK9uHUUaFNZJyLjEoJGs=, tag=🇨🇦 CA-004 Shadowsocks 14.8ms
+shadowsocks=198.100.154.175:8080, method=chacha20-ietf-poly1305, password=3h3hb2gptqz6suyt, tag=🇨🇦 CA-005 Shadowsocks 15.0ms
+shadowsocks=51.222.200.165:5000, method=aes-256-gcm, password=Y6R9pAtvxxzmGC, tag=🇨🇦 CA-006 Shadowsocks 15.1ms
+shadowsocks=51.79.49.116:8882, method=aes-256-gcm, password=kDWvXYZoTBcGkC4, tag=🇨🇦 CA-007 Shadowsocks 15.2ms
+shadowsocks=51.222.12.127:445, method=aes-256-gcm, password=zDNVedRFPQexG9v, tag=🇨🇦 CA-008 Shadowsocks 15.2ms
+shadowsocks=198.100.154.175:8080, method=chacha20-ietf-poly1305, password=9dtksxhydjbjkg0w, tag=🇨🇦 CA-009 Shadowsocks 15.3ms
+shadowsocks=158.173.16.9:19999, method=aes-256-gcm, password=ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=, tag=🇨🇦 CA-011 Shadowsocks 17.4ms
+shadowsocks=185.156.47.97:9443, method=aes-256-gcm, password=eveaaTOb8ji8yntw2Z9yWUG0d6Ir8Ld8m3ymH8THdC5egiTH1mXCiBc0Skr7FibH, tag=🇨🇦 CA-019 Shadowsocks 19.1ms
+trojan=216.152.147.74:443, password=0ab6c98dae3b48e8b9c4a776b6c9c19a, over-tls=true, tls-host=api.connectingpeoplewithgreatjobs.com, tag=🇨🇦 CA-021 Trojan 20.4ms
+vmess=134.195.196.211:18000, method=chacha20-poly1305, password=f8c8dc3d-0d37-46b0-8b34-a7232882fcfe, tag=🇨🇦 CA-022 VMess 20.4ms
+vmess=23.162.200.198:18000, method=chacha20-poly1305, password=f8c8dc3d-0d37-46b0-8b34-a7232882fcfe, tag=🇨🇦 CA-023 VMess 20.4ms
+vmess=134.195.196.211:18000, method=chacha20-poly1305, password=f8c8dc3d-0d37-46b0-8b34-a7232882fcfe, tag=🇨🇦 CA-024 VMess 20.4ms
+vmess=178.93.212.6:11371, method=chacha20-poly1305, password=5c040f1d-45db-43bd-8d46-e4950e433735, over-tls=true, tag=🇨🇦 CA-025 VMess 20.5ms
+vmess=23.162.200.198:18000, method=chacha20-poly1305, password=f8c8dc3d-0d37-46b0-8b34-a7232882fcfe, tag=🇨🇦 CA-026 VMess 20.5ms
+vmess=134.195.196.211:18000, method=chacha20-poly1305, password=f8c8dc3d-0d37-46b0-8b34-a7232882fcfe, tag=🇨🇦 CA-027 VMess 20.5ms
+shadowsocks=178.93.212.27:19999, method=aes-256-gcm, password=ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=, tag=🇨🇦 CA-028 Shadowsocks 20.5ms
+vmess=134.195.196.211:18000, method=chacha20-poly1305, password=f8c8dc3d-0d37-46b0-8b34-a7232882fcfe, tag=🇨🇦 CA-029 VMess 20.5ms
+vmess=23.162.200.198:18000, method=chacha20-poly1305, password=f8c8dc3d-0d37-46b0-8b34-a7232882fcfe, tag=🇨🇦 CA-030 VMess 20.5ms
+shadowsocks=178.93.212.207:19999, method=aes-256-gcm, password=ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=, tag=🇨🇦 CA-031 Shadowsocks 20.6ms
+shadowsocks=178.93.212.36:19999, method=aes-256-gcm, password=ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=, tag=🇨🇦 CA-032 Shadowsocks 20.6ms
+vmess=134.195.196.211:18000, method=chacha20-poly1305, password=f8c8dc3d-0d37-46b0-8b34-a7232882fcfe, tag=🇨🇦 CA-033 VMess 20.7ms
+shadowsocks=178.93.212.225:19999, method=aes-256-gcm, password=ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=, tag=🇨🇦 CA-035 Shadowsocks 20.7ms
+vmess=178.93.212.71:1270, method=chacha20-poly1305, password=5c040f1d-45db-43bd-8d46-e4950e433735, over-tls=true, tag=🇨🇦 CA-036 VMess 20.7ms
+shadowsocks=178.93.212.162:19999, method=aes-256-gcm, password=ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=, tag=🇨🇦 CA-037 Shadowsocks 20.8ms
+shadowsocks=178.93.212.108:19999, method=aes-256-gcm, password=ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=, tag=🇨🇦 CA-038 Shadowsocks 20.8ms
+vmess=178.93.212.195:11371, method=chacha20-poly1305, password=5c040f1d-45db-43bd-8d46-e4950e433735, over-tls=true, tag=🇨🇦 CA-039 VMess 20.8ms
+vmess=178.93.212.123:11371, method=chacha20-poly1305, password=5c040f1d-45db-43bd-8d46-e4950e433735, over-tls=true, tag=🇨🇦 CA-041 VMess 20.8ms
+vmess=23.162.200.198:18000, method=chacha20-poly1305, password=f8c8dc3d-0d37-46b0-8b34-a7232882fcfe, tag=🇨🇦 CA-042 VMess 20.9ms
+vmess=178.93.212.80:1270, method=chacha20-poly1305, password=5c040f1d-45db-43bd-8d46-e4950e433735, over-tls=true, tag=🇨🇦 CA-043 VMess 20.9ms
+vmess=23.162.200.198:18000, method=chacha20-poly1305, password=f8c8dc3d-0d37-46b0-8b34-a7232882fcfe, tag=🇨🇦 CA-044 VMess 20.9ms
+vmess=178.93.212.206:1270, method=chacha20-poly1305, password=5c040f1d-45db-43bd-8d46-e4950e433735, over-tls=true, tag=🇨🇦 CA-045 VMess 21.0ms
+shadowsocks=178.93.212.81:19999, method=aes-256-gcm, password=ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=, tag=🇨🇦 CA-046 Shadowsocks 21.1ms
+vmess=23.162.200.198:18000, method=chacha20-poly1305, password=f8c8dc3d-0d37-46b0-8b34-a7232882fcfe, tag=🇨🇦 CA-047 VMess 21.1ms
+shadowsocks=178.93.212.216:19999, method=aes-256-gcm, password=ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=, tag=🇨🇦 CA-048 Shadowsocks 21.1ms
+shadowsocks=178.93.212.135:19999, method=aes-256-gcm, password=ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=, tag=🇨🇦 CA-050 Shadowsocks 21.1ms
+vmess=23.162.200.198:18000, method=chacha20-poly1305, password=f8c8dc3d-0d37-46b0-8b34-a7232882fcfe, tag=🇨🇦 CA-052 VMess 21.2ms
+shadowsocks=178.93.212.90:19999, method=aes-256-gcm, password=ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=, tag=🇨🇦 CA-054 Shadowsocks 21.4ms
+vmess=134.195.196.211:18000, method=chacha20-poly1305, password=f8c8dc3d-0d37-46b0-8b34-a7232882fcfe, tag=🇨🇦 CA-055 VMess 21.6ms
+shadowsocks=178.93.212.189:19999, method=aes-256-gcm, password=ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=, tag=🇨🇦 CA-056 Shadowsocks 21.7ms
+vmess=23.162.200.198:18000, method=chacha20-poly1305, password=f8c8dc3d-0d37-46b0-8b34-a7232882fcfe, tag=🇨🇦 CA-058 VMess 22.3ms
+vmess=23.162.200.198:18000, method=chacha20-poly1305, password=f8c8dc3d-0d37-46b0-8b34-a7232882fcfe, tag=🇨🇦 CA-059 VMess 22.3ms
+vmess=23.162.200.198:18000, method=chacha20-poly1305, password=f8c8dc3d-0d37-46b0-8b34-a7232882fcfe, tag=🇨🇦 CA-060 VMess 22.4ms
+vmess=134.195.196.211:18000, method=chacha20-poly1305, password=f8c8dc3d-0d37-46b0-8b34-a7232882fcfe, tag=🇨🇦 CA-061 VMess 22.4ms
+shadowsocks=178.93.212.18:19999, method=aes-256-gcm, password=ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=, tag=🇨🇦 CA-062 Shadowsocks 22.4ms
+vmess=178.93.212.188:1270, method=chacha20-poly1305, password=5c040f1d-45db-43bd-8d46-e4950e433735, over-tls=true, tag=🇨🇦 CA-063 VMess 22.4ms
+shadowsocks=178.93.212.171:19999, method=aes-256-gcm, password=ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=, tag=🇨🇦 CA-064 Shadowsocks 22.4ms
+vmess=134.195.196.211:18000, method=chacha20-poly1305, password=f8c8dc3d-0d37-46b0-8b34-a7232882fcfe, tag=🇨🇦 CA-065 VMess 22.4ms
+shadowsocks=178.93.212.198:19999, method=aes-256-gcm, password=ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=, tag=🇨🇦 CA-066 Shadowsocks 22.4ms
+shadowsocks=178.93.212.126:19999, method=aes-256-gcm, password=ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=, tag=🇨🇦 CA-067 Shadowsocks 22.5ms
+shadowsocks=178.93.212.90:19999, method=aes-256-gcm, password=ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=, tag=🇨🇦 CA-068 Shadowsocks 22.5ms
+vmess=134.195.196.211:18000, method=chacha20-poly1305, password=f8c8dc3d-0d37-46b0-8b34-a7232882fcfe, tag=🇨🇦 CA-069 VMess 22.5ms
+shadowsocks=178.93.212.63:19999, method=aes-256-gcm, password=ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=, tag=🇨🇦 CA-071 Shadowsocks 22.5ms
+vmess=134.195.196.211:18000, method=chacha20-poly1305, password=f8c8dc3d-0d37-46b0-8b34-a7232882fcfe, tag=🇨🇦 CA-072 VMess 22.5ms
+shadowsocks=178.93.212.153:19999, method=aes-256-gcm, password=ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=, tag=🇨🇦 CA-074 Shadowsocks 22.5ms
