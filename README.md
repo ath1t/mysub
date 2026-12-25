@@ -95,3 +95,7 @@ python -m py_compile update.py
 pytest -q
 python -m http.server 8000
 ```
+
+## Rust Rewrite (Trial)
+
+A Rust rewrite of the aggregator pipeline lives in `rust/` (`cargo test`, `cargo build --release`). Its `--emit-local` output was verified byte-identical to the Python pipeline on a live snapshot. The Python pipeline and scheduled workflow remain the live path for now; cutover to Rust is pending a full trial run.

@@ -1,0 +1,18 @@
+[package]
+name = "mysub"
+version = "0.1.0"
+edition = "2021"
+description = "Rust rewrite of ath1t/mysub aggregator pipeline"
+license = "MIT"
+
+[dependencies]
+base64 = "0.22"
+serde_json = { version = "1", features = ["preserve_order"] }
+ureq = { version = "2", features = ["tls","json"] }
+maxminddb = "0.24"
+sha2 = "0.10"
+
+[profile.release]
+opt-level = 3
+lto = true
+strip = true
