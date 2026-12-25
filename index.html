@@ -27,6 +27,17 @@
 <meta name="twitter:image" content="https://mysub.ath1t.workers.dev/assets/mysub-banner.png">
 <meta name="twitter:image:alt" content="MySub — free proxy subscriptions">
 
+
+<button type="button" class="coffee-fab" id="coffeeFab" aria-haspopup="dialog">
+    <span aria-hidden="true">☕</span>
+    <span class="coffee-label">Buy me a coffee</span>
+</button>
+
+<dialog class="coffee-dialog" id="coffeeDialog" aria-label="Buy me a coffee, scan to pay with KBZPay">
+    <button type="button" class="coffee-close" id="coffeeClose" aria-label="Close">×</button>
+    <img src="assets/kbzpay-qr.jpg" alt="Buy me a coffee — scan to pay with KBZPay" loading="lazy">
+</dialog>
+
 <script>
 (function () {
     // SRI hashes removed: the original two entries had mismatched hashes for
@@ -1092,6 +1103,71 @@ select:focus-visible,
         animation:none;
     }
 }
+
+/* Buy me a coffee */
+.coffee-fab {
+    position:fixed;
+    right:16px;
+    bottom:16px;
+    z-index:30;
+    display:inline-flex;
+    align-items:center;
+    gap:8px;
+    background:#111827;
+    color:#fff;
+    border:1px solid rgba(255,255,255,.22);
+    border-radius:999px;
+    padding:11px 17px;
+    font:inherit;
+    font-size:14px;
+    font-weight:600;
+    cursor:pointer;
+    box-shadow:0 8px 24px rgba(0,0,0,.35);
+}
+
+.coffee-fab:hover {
+    background:#1f2937;
+}
+
+.coffee-fab .coffee-label {
+    color:#ffdd00;
+}
+
+.coffee-dialog {
+    border:0;
+    border-radius:16px;
+    padding:0;
+    max-width:min(92vw,520px);
+    background:#0b5ed7;
+    color:#fff;
+    box-shadow:0 24px 64px rgba(0,0,0,.5);
+}
+
+.coffee-dialog::backdrop {
+    background:rgba(0,0,0,.65);
+}
+
+.coffee-dialog img {
+    display:block;
+    width:100%;
+    height:auto;
+}
+
+.coffee-close {
+    position:absolute;
+    top:10px;
+    right:10px;
+    width:36px;
+    height:36px;
+    border:0;
+    border-radius:50%;
+    background:rgba(0,0,0,.45);
+    color:#fff;
+    font-size:18px;
+    line-height:1;
+    cursor:pointer;
+}
+
 </style>
 </head>
 
@@ -2956,6 +3032,32 @@ async function initializeMySub() {
         loadUpdatedAt()
     ]);
 }
+
+
+/* Buy me a coffee dialog */
+(() => {
+    const fab = $('coffeeFab');
+    const dialog = $('coffeeDialog');
+    const close = $('coffeeClose');
+
+    if (!fab || !dialog) return;
+
+    fab.addEventListener('click', () => {
+        if (typeof dialog.showModal === 'function') {
+            dialog.showModal();
+        } else {
+            dialog.setAttribute('open', '');
+        }
+    });
+
+    if (close) {
+        close.addEventListener('click', () => dialog.close());
+    }
+
+    dialog.addEventListener('click', (event) => {
+        if (event.target === dialog) dialog.close();
+    });
+})();
 
 initializeMySub();
 
