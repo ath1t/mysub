@@ -35,7 +35,9 @@
 
 <dialog class="coffee-dialog" id="coffeeDialog" aria-label="Buy me a coffee, scan to pay with KBZPay">
     <button type="button" class="coffee-close" id="coffeeClose" aria-label="Close">×</button>
-    <img src="assets/kbzpay-qr.jpg" alt="Buy me a coffee — scan to pay with KBZPay" loading="lazy">
+    <video id="coffeeVideo" src="assets/coffee-cat.mp4" playsinline preload="metadata" aria-label="Cat asking for a coffee"></video>
+    <span class="coffee-skip" id="coffeeSkip">Tap video to skip</span>
+    <img id="coffeeQr" src="assets/kbzpay-qr.jpg" alt="Buy me a coffee — scan to pay with KBZPay" loading="lazy" hidden>
 </dialog>
 
 <script>
@@ -1147,10 +1149,27 @@ select:focus-visible,
     background:rgba(0,0,0,.65);
 }
 
-.coffee-dialog img {
+.coffee-dialog img,
+.coffee-dialog video {
     display:block;
     width:100%;
     height:auto;
+}
+
+.coffee-dialog [hidden] {
+    display:none;
+}
+
+.coffee-skip {
+    position:absolute;
+    left:12px;
+    bottom:12px;
+    padding:4px 10px;
+    border-radius:999px;
+    background:rgba(0,0,0,.45);
+    color:#fff;
+    font-size:12px;
+    pointer-events:none;
 }
 
 .coffee-close {
@@ -3034,13 +3053,44 @@ async function initializeMySub() {
 }
 
 
-/* Buy me a coffee dialog */
+/* Buy me a coffee dialog: cat video first, then KBZPay QR */
 (() => {
     const fab = $('coffeeFab');
     const dialog = $('coffeeDialog');
     const close = $('coffeeClose');
+    const video = $('coffeeVideo');
+    const qr = $('coffeeQr');
+    const skip = $('coffeeSkip');
 
     if (!fab || !dialog) return;
+
+    const showQr = () => {
+        if (video) {
+            video.pause();
+            video.hidden = true;
+        }
+        if (skip) skip.hidden = true;
+        if (qr) qr.hidden = false;
+    };
+
+    const showVideo = () => {
+        if (qr) qr.hidden = true;
+        if (skip) skip.hidden = false;
+        if (!video) {
+            showQr();
+            return;
+        }
+        video.hidden = false;
+        try { video.currentTime = 0; } catch (e) { /* metadata not ready */ }
+        const played = video.play();
+        if (played && played.catch) {
+            played.catch(() => {
+                video.muted = true;
+                const retry = video.play();
+                if (retry && retry.catch) retry.catch(showQr);
+            });
+        }
+    };
 
     fab.addEventListener('click', () => {
         if (typeof dialog.showModal === 'function') {
@@ -3048,7 +3098,14 @@ async function initializeMySub() {
         } else {
             dialog.setAttribute('open', '');
         }
+        showVideo();
     });
+
+    if (video) {
+        video.addEventListener('ended', showQr);
+        video.addEventListener('error', showQr);
+        video.addEventListener('click', showQr);
+    }
 
     if (close) {
         close.addEventListener('click', () => dialog.close());
@@ -3056,6 +3113,10 @@ async function initializeMySub() {
 
     dialog.addEventListener('click', (event) => {
         if (event.target === dialog) dialog.close();
+    });
+
+    dialog.addEventListener('close', () => {
+        if (video) video.pause();
     });
 })();
 
