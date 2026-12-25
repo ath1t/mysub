@@ -1160,6 +1160,65 @@ select:focus-visible,
     display:none;
 }
 
+/* Magical video -> QR transition */
+.coffee-dialog {
+    overflow:hidden;
+}
+
+.coffee-dialog video,
+.coffee-dialog img {
+    transition:opacity .45s ease, transform .45s ease, filter .45s ease;
+}
+
+.coffee-dialog .coffee-leaving {
+    opacity:0;
+    transform:scale(1.06);
+    filter:blur(10px) brightness(1.6);
+}
+
+.coffee-dialog .coffee-entering {
+    animation:coffeeQrIn .7s cubic-bezier(.2,.9,.25,1.2) both;
+}
+
+@keyframes coffeeQrIn {
+    0% { opacity:0; transform:scale(.92) translateY(14px); filter:blur(8px) brightness(1.8); }
+    60% { opacity:1; filter:blur(0) brightness(1.15); }
+    100% { opacity:1; transform:scale(1) translateY(0); filter:none; }
+}
+
+.coffee-dialog::after {
+    content:"";
+    position:absolute;
+    inset:0;
+    pointer-events:none;
+    opacity:0;
+    background:
+        radial-gradient(circle at 22% 30%, rgba(255,221,0,.95) 0 3px, transparent 4px),
+        radial-gradient(circle at 78% 22%, rgba(255,255,255,.95) 0 2px, transparent 3px),
+        radial-gradient(circle at 64% 68%, rgba(255,221,0,.9) 0 3px, transparent 4px),
+        radial-gradient(circle at 32% 78%, rgba(255,255,255,.9) 0 2px, transparent 3px),
+        radial-gradient(circle at 50% 45%, rgba(255,240,170,.85) 0 4px, transparent 5px),
+        radial-gradient(circle at 85% 82%, rgba(255,221,0,.85) 0 2px, transparent 3px),
+        radial-gradient(circle at 12% 58%, rgba(255,255,255,.85) 0 2px, transparent 3px);
+}
+
+.coffee-dialog.coffee-magic::after {
+    animation:coffeeSparkle .9s ease-out both;
+}
+
+@keyframes coffeeSparkle {
+    0% { opacity:0; transform:scale(.85) rotate(0deg); }
+    35% { opacity:1; }
+    100% { opacity:0; transform:scale(1.18) rotate(6deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .coffee-dialog video,
+    .coffee-dialog img { transition:none; }
+    .coffee-dialog .coffee-entering,
+    .coffee-dialog.coffee-magic::after { animation:none; }
+}
+
 
 .coffee-close {
     position:absolute;
@@ -3053,20 +3112,48 @@ async function initializeMySub() {
 
     if (!fab || !dialog) return;
 
+    let qrShown = false;
+
     const showQr = () => {
+        if (qrShown) return;
+        qrShown = true;
         if (qrTimer) {
             clearTimeout(qrTimer);
             qrTimer = null;
         }
-        if (video) {
-            video.pause();
-            video.hidden = true;
+        const reveal = () => {
+            if (video) {
+                video.pause();
+                video.hidden = true;
+                video.classList.remove('coffee-leaving');
+            }
+            if (qr) {
+                qr.hidden = false;
+                qr.classList.remove('coffee-entering');
+                void qr.offsetWidth;
+                qr.classList.add('coffee-entering');
+            }
+            dialog.classList.remove('coffee-magic');
+            void dialog.offsetWidth;
+            dialog.classList.add('coffee-magic');
+            setTimeout(() => dialog.classList.remove('coffee-magic'), 950);
+        };
+        if (video && !video.hidden) {
+            video.classList.add('coffee-leaving');
+            setTimeout(reveal, 450);
+        } else {
+            reveal();
         }
-        if (qr) qr.hidden = false;
     };
 
     const showVideo = () => {
-        if (qr) qr.hidden = true;
+        qrShown = false;
+        dialog.classList.remove('coffee-magic');
+        if (qr) {
+            qr.hidden = true;
+            qr.classList.remove('coffee-entering');
+        }
+        if (video) video.classList.remove('coffee-leaving');
         if (!video) {
             showQr();
             return;
