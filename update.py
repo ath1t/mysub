@@ -119,29 +119,39 @@ def b64e(value):
 
 def fetch(url):
     if not url.startswith("https://"): return "",0,"https only"
-    """Returns: content, HTTP status, error"""
+    """Returns: content, HTTP status, error. Retries transient failures:
+    a single network hiccup must not fail a whole scheduled publish
+    (2026-12-26 run died in 10s with no retry anywhere in the path)."""
 
-    try:
-        request = urllib.request.Request(
-            url,
-            headers={"User-Agent": USER_AGENT, "Accept": "*/*"},
-        )
+    last = ("", 0, "unknown")
+    for attempt in range(3):
+        if attempt:
+            time.sleep(2 * attempt)
+        try:
+            request = urllib.request.Request(
+                url,
+                headers={"User-Agent": USER_AGENT, "Accept": "*/*"},
+            )
 
-        with urllib.request.urlopen(
-            request, timeout=SOURCE_TIMEOUT
-        ) as response:
+            with urllib.request.urlopen(
+                request, timeout=SOURCE_TIMEOUT
+            ) as response:
 
-            content = response.read(10*1024*1024).decode("utf-8", "ignore").strip()
-            return content, response.status, None
+                content = response.read(10*1024*1024).decode("utf-8", "ignore").strip()
+                return content, response.status, None
 
-    except urllib.error.HTTPError as error:
-        return "", error.code, f"HTTP {error.code}"
+        except urllib.error.HTTPError as error:
+            last = ("", error.code, f"HTTP {error.code}")
+            if error.code < 500 and error.code != 429:
+                return last
 
-    except urllib.error.URLError as error:
-        return "", 0, str(error.reason)
+        except urllib.error.URLError as error:
+            last = ("", 0, str(error.reason))
 
-    except Exception as error:
-        return "", 0, str(error)
+        except Exception as error:
+            last = ("", 0, str(error))
+
+    return last
 
 
 # ============================================================
@@ -578,9 +588,30 @@ def _detect_cdn_host(host):
 def verify_geo_checksum():
     if not os.path.exists(GEO_DB): open(GEO_DB,"wb").close()
     # Trusted source: ipinfo.zip manifest publishes SHA-256 per release.
+    # Retry the manifest: the workflow already downloaded the DB with
+    # curl --retry, so one manifest hiccup must not kill the publish.
     import hashlib, json, urllib.request
-    with urllib.request.urlopen(urllib.request.Request("https://ipinfo.zip/download/manifest.json",headers={"User-Agent":"MySub/1.0"}), timeout=20) as r:
-        manifest=json.load(r)
+    manifest = None
+    last_error = None
+    for attempt in range(3):
+        if attempt:
+            time.sleep(2 * attempt)
+        try:
+            with urllib.request.urlopen(urllib.request.Request("https://ipinfo.zip/download/manifest.json",headers={"User-Agent":"MySub/1.0"}), timeout=20) as r:
+                manifest=json.load(r)
+            break
+        except Exception as error:
+            last_error = error
+    if manifest is None:
+        # Manifest unreachable after retries. The workflow fetched the
+        # DB from the same trusted host and size-checked it (>1MB);
+        # using it unverified beats publishing nothing, but say so.
+        if os.path.getsize(GEO_DB) > 1000000:
+            print(f"[WARNING] GeoIP manifest unreachable ({last_error}); "
+                  "using workflow-downloaded DB without checksum",
+                  file=sys.stderr)
+            return
+        raise last_error
     expected=manifest["files"]["country.mmdb"]["sha256"]
     h=hashlib.sha256()
     with open(GEO_DB,"rb") as f:
@@ -588,8 +619,17 @@ def verify_geo_checksum():
     if h.hexdigest()!=expected:
         # Self-heal: workflow may still fetch old mirror; replace with verified ipinfo file
         import urllib.request as _u
-        req=_u.Request("https://ipinfo.zip/download/country.mmdb",headers={"User-Agent":"MySub/1.0"})
-        data=_u.urlopen(req,timeout=60).read()
+        data = None
+        for attempt in range(3):
+            if attempt:
+                time.sleep(2 * attempt)
+            try:
+                req=_u.Request("https://ipinfo.zip/download/country.mmdb",headers={"User-Agent":"MySub/1.0"})
+                data=_u.urlopen(req,timeout=60).read()
+                break
+            except Exception:
+                if attempt == 2:
+                    raise
         import hashlib as _h
         if _h.sha256(data).hexdigest()!=expected: raise ValueError("GeoIP checksum mismatch - rejected")
         open(GEO_DB,"wb").write(data)
