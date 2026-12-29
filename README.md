@@ -87,15 +87,27 @@ Use at your own risk. All nodes are operated by third parties, may log traffic, 
 
 ## Local Development
 
-Requires **Python 3.12**. Run from the repository root:
+Requires a stable **Rust** toolchain. Run from the repository root:
+
+```bash
+cd rust
+cargo test
+cargo build --release --locked
+cd ..
+./rust/target/release/mysub
+python -m http.server 8000
+```
+
+A full local run needs a GeoIP country database at `geo.mmdb` in the repository root (or point `GEO_DB` at one); the scheduled workflow downloads it before each run.
+
+The Python pipeline (`update.py`, Python 3.12) is kept as a fallback only:
 
 ```bash
 python -m pip install -r requirements.txt pytest==8.3.5 PyYAML==6.0.2
 python -m py_compile update.py
 pytest -q
-python -m http.server 8000
 ```
 
-## Rust Rewrite (Trial)
+## Rust Pipeline
 
-A Rust rewrite of the aggregator pipeline lives in `rust/` (`cargo test`, `cargo build --release`). Its `--emit-local` output was verified byte-identical to the Python pipeline on a live snapshot. The Python pipeline and scheduled workflow remain the live path for now; cutover to Rust is pending a full trial run.
+The Rust rewrite of the aggregator pipeline in `rust/` is the live publisher: the scheduled workflow builds it with `cargo build --release --locked` and runs `./rust/target/release/mysub`. Its `--emit-local` output was verified byte-identical to the Python pipeline on a live snapshot. The Python files remain in the repository as a fallback; rolling back is a matter of reverting the workflow cutover commit.
