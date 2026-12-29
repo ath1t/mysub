@@ -39,10 +39,29 @@ jobs:
         with:
           python-version: "3.12"
 
-      - name: Install Dependencies
-        run: |
-          python -m pip install --upgrade pip
-          python -m pip install -r requirements.txt
+      # Python is kept only for the Verify step's json/base64 checks below;
+      # the pipeline itself is the Rust binary. update.py stays as fallback.
+      - name: Set up Rust
+        id: toolchain
+        uses: dtolnay/rust-toolchain@d915a31d3cb64096b97269d1c7dd6373c82e7d31 # master 2026-12-10
+        with:
+          toolchain: stable
+
+      - name: Cache Cargo
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            ~/.cargo/registry
+            ~/.cargo/git
+            rust/target
+          key: ${{ runner.os }}-cargo-${{ steps.toolchain.outputs.cachekey }}-${{ hashFiles('rust/Cargo.lock') }}
+          restore-keys: |
+            ${{ runner.os }}-cargo-${{ steps.toolchain.outputs.cachekey }}-
+            ${{ runner.os }}-cargo-
+
+      - name: Build Rust Binary
+        working-directory: rust
+        run: cargo build --release --locked
 
       - name: Download GeoIP Database
         run: |
@@ -60,7 +79,7 @@ jobs:
           test "$size" -gt 1000000
 
       - name: Run Update Script
-        run: python update.py
+        run: ./rust/target/release/mysub
 
       - name: Verify Generated Files
         shell: bash
@@ -154,7 +173,6 @@ jobs:
 
             echo "Push rejected. Syncing with remote..."
             git fetch --depth=1 origin "${GITHUB_REF_NAME}"
-            # Move HEAD to remote tip, keep our regenerated files, re-commit only them
             git reset --soft "origin/${GITHUB_REF_NAME}"
             git reset -q
             # shellcheck disable=SC2086
