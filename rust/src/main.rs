@@ -80,31 +80,104 @@ fn verify(expected:usize,expected_top:usize)->Result<(),String>{
      if o["tls"]["reality"]["enabled"]==json!(true)&&o["tls"].get("utls").is_none(){errs.push("reality no utls".into());}}}
   None=>errs.push("singbox parse".into())}
  match std::fs::read_to_string("clash.yaml"){Ok(c)=>{let lines:Vec<_>=c.lines().collect();if lines.first()!=Some(&"proxies:"){errs.push("clash head".into());}
-   let proxies=lines.iter().filter(|l|l.starts_with("  - {")).count();if proxies==0||proxies>expected_top{errs.push(format!("clash {}",proxies));}
-   for l in lines.iter().filter(|l|l.starts_with("  - {")){if serde_json::from_str::<Value>(&l.trim()[2..]).is_err(){errs.push("clash json".into());break}}}
+   if !lines.iter().any(|l|*l=="proxy-groups:"){errs.push("clash groups".into());}
+   let body:Vec<_>=lines.iter().take_while(|l|**l!="proxy-groups:").collect();
+   let proxies=body.iter().filter(|l|l.starts_with("  - {")).count();if proxies==0||proxies>expected_top{errs.push(format!("clash {}",proxies));}
+   for l in body.iter().filter(|l|l.starts_with("  - {")){if serde_json::from_str::<Value>(&l.trim()[2..]).is_err(){errs.push("clash json".into());break}}}
   Err(e)=>errs.push(e.to_string())}
  if std::fs::read_to_string("nodes.txt").unwrap_or_default().lines().any(|l|is_insecure_link(l.trim())){errs.push("insecure published".into());}
+ match std::fs::read_to_string("sub/manifest.json").ok().and_then(|t|serde_json::from_str::<Value>(&t).ok()){
+  Some(m)=>{if m["count"].as_u64()!=Some(expected as u64)||m["top"].as_u64()!=Some(expected_top as u64){errs.push("manifest count".into());}}
+  None=>errs.push("manifest parse".into())}
+ match std::fs::read_to_string("sub/nodes.json").ok().and_then(|t|serde_json::from_str::<Value>(&t).ok()){
+  Some(Value::Array(a))=>{if a.len()!=expected{errs.push("nodes.json count".into());}}
+  _=>errs.push("nodes.json parse".into())}
+ {
+  let mut cc_files=0;
+  if let Ok(rd)=std::fs::read_dir("country"){
+   for e in rd.flatten(){
+    let name=e.file_name().to_string_lossy().to_string();
+    if name.len()==6&&name.ends_with(".txt")&&name[..2].chars().all(|c|c.is_ascii_uppercase()){
+     cc_files+=1;
+     match std::fs::read_to_string(e.path()){Ok(c)=>{
+       let compact:String=c.chars().filter(|ch|!ch.is_whitespace()).collect();
+       use base64::Engine as _;
+       if compact.is_empty()||base64::engine::general_purpose::STANDARD.decode(&compact).is_err(){errs.push(format!("country {} b64",name));}
+      }Err(_)=>errs.push(format!("country {} read",name))}
+    }
+   }
+  }
+  if cc_files==0{errs.push("no country files".into());}
+ }
  if errs.is_empty(){println!("Verified outputs: {} nodes, {} top",expected,expected_top);Ok(())}else{Err(errs.join("; "))}
 }
-fn fetch(url:&str,timeout:u64)->(String,u16,Option<String>){
- if !url.starts_with("https://"){return (String::new(),0,Some("https only".into()))}
- let agent=ureq::AgentBuilder::new().timeout(Duration::from_secs(timeout)).build();
- match agent.get(url).set("User-Agent","Mozilla/5.0 (compatible; PublicSubscriptionCollector/1.0)").set("Accept","*/*").call(){
-  Ok(r)=>{let status=r.status();let mut buf=Vec::new();let _=r.into_reader().take(10*1024*1024).read_to_end(&mut buf);(String::from_utf8_lossy(&buf).trim().to_string(),status,None)}
+// Python urllib honors *_PROXY env vars; ureq does not by default. Mirror
+// that so the binary works behind a proxy (no-op on GitHub Actions).
+fn agent(timeout:u64)->ureq::Agent{
+ let mut b=ureq::AgentBuilder::new().timeout(Duration::from_secs(timeout));
+ for k in ["HTTPS_PROXY","https_proxy","ALL_PROXY","all_proxy","HTTP_PROXY","http_proxy"]{
+  if let Ok(v)=std::env::var(k){
+   if let Ok(proxy)=ureq::Proxy::new(v){b=b.proxy(proxy);break;}
+  }
+ }
+ b.build()
+}
+fn fetch_once(url:&str,timeout:u64)->(String,u16,Option<String>){
+ match agent(timeout).get(url).set("User-Agent","Mozilla/5.0 (compatible; PublicSubscriptionCollector/1.0)").set("Accept","*/*").call(){
+  Ok(r)=>{let status=r.status();let mut buf=Vec::new();match r.into_reader().take(10*1024*1024).read_to_end(&mut buf){Ok(_)=>(String::from_utf8_lossy(&buf).trim().to_string(),status,None),Err(e)=>(String::new(),0,Some(e.to_string()))}}
   Err(ureq::Error::Status(code,_))=>(String::new(),code,Some(format!("HTTP {}",code))),
   Err(e)=>(String::new(),0,Some(e.to_string()))}
 }
+// Parity with update.py fetch(): 3 attempts, sleep 2s/4s, retry transient
+// network errors and 5xx/429 only; other 4xx returns immediately.
+fn fetch(url:&str,timeout:u64)->(String,u16,Option<String>){
+ if !url.starts_with("https://"){return (String::new(),0,Some("https only".into()))}
+ let mut last=(String::new(),0,Some("unknown".to_string()));
+ for attempt in 0..3{
+  if attempt>0{std::thread::sleep(Duration::from_secs(2*attempt));}
+  let r=fetch_once(url,timeout);
+  if r.2.is_none(){return r;}
+  let retryable=r.1==0||r.1>=500||r.1==429;
+  last=r;
+  if !retryable{return last;}
+ }
+ last
+}
 fn load_geo()->Option<maxminddb::Reader<Vec<u8>>>{
  let path=std::env::var("GEO_DB").unwrap_or_else(|_|"geo.mmdb".into());
- // verify checksum vs ipinfo manifest, self-heal download
- let manifest:Value=ureq::get("https://ipinfo.zip/download/manifest.json").set("User-Agent","MySub/1.0").timeout(Duration::from_secs(20)).call().ok()?.into_json().ok()?;
+ // Parity with update.py verify_geo_checksum(): manifest retried 3x; if
+ // unreachable but a >1MB workflow-downloaded DB exists, use it with a
+ // warning; checksum mismatch against a reachable manifest is rejected.
+ let mut manifest:Option<Value>=None;
+ for attempt in 0..3{
+  if attempt>0{std::thread::sleep(Duration::from_secs(2*attempt));}
+  if let Ok(r)=agent(20).get("https://ipinfo.zip/download/manifest.json").set("User-Agent","MySub/1.0").call(){
+   if let Ok(v)=r.into_json::<Value>(){manifest=Some(v);break;}
+  }
+ }
+ let Some(manifest)=manifest else{
+  let size=std::fs::metadata(&path).map(|m|m.len()).unwrap_or(0);
+  if size>1_000_000{
+   eprintln!("[WARNING] GeoIP manifest unreachable; using workflow-downloaded DB without checksum");
+   return maxminddb::Reader::open_readfile(&path).ok();
+  }
+  return None;
+ };
  let expected=manifest["files"]["country.mmdb"]["sha256"].as_str()?.to_string();
  let data=std::fs::read(&path).unwrap_or_default();
  let hash=format!("{:x}",Sha256::digest(&data));
  if hash!=expected{
-   let mut buf=Vec::new();ureq::get("https://ipinfo.zip/download/country.mmdb").set("User-Agent","MySub/1.0").timeout(Duration::from_secs(60)).call().ok()?.into_reader().read_to_end(&mut buf).ok()?;
-   if format!("{:x}",Sha256::digest(&buf))!=expected{eprintln!("[WARNING] GeoIP checksum mismatch");return None}
-   std::fs::write(&path,&buf).ok()?;
+  let mut buf:Option<Vec<u8>>=None;
+  for attempt in 0..3{
+   if attempt>0{std::thread::sleep(Duration::from_secs(2*attempt));}
+   if let Ok(r)=agent(60).get("https://ipinfo.zip/download/country.mmdb").set("User-Agent","MySub/1.0").call(){
+    let mut b=Vec::new();
+    if r.into_reader().read_to_end(&mut b).is_ok(){buf=Some(b);break;}
+   }
+  }
+  let buf=buf?;
+  if format!("{:x}",Sha256::digest(&buf))!=expected{eprintln!("[WARNING] GeoIP checksum mismatch - rejected");return None}
+  std::fs::write(&path,&buf).ok()?;
  }
  println!("GeoIP verified sha256 {}...", &expected[..12]);
  maxminddb::Reader::open_readfile(&path).ok()

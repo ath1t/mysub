@@ -32,3 +32,31 @@ use mysub::*;
  let vm=format!("vmess://{}",b64e(r#"{"add":"h","port":443,"id":"u","ps":"old"}"#));
  let r=rename(&vm,"SG-001");let n=parse_node(&r).unwrap();assert_eq!(n.name,"SG-001");
 }
+
+#[test]
+fn pct_decode_keeps_plus_form_decode_spaces_it() {
+    // %2B in a ws path must survive query parsing + path unquote as '+'
+    let q = mysub::query_map("path=%2Fpyip%3DTelegram%2B%40WangCai2&type=ws");
+    assert_eq!(mysub::pct_decode(&q["path"]), "/pyip=Telegram+@WangCai2");
+    // raw '+' in a query value is a space (parse_qs semantics)
+    let q2 = mysub::query_map("host=a+b");
+    assert_eq!(q2["host"], "a b");
+    assert_eq!(mysub::pct_decode("a+b"), "a+b");
+}
+
+#[test]
+fn is_global_matches_python() {
+    use std::net::IpAddr;
+    for bad in ["127.0.0.1","10.0.0.1","100.64.0.1","198.18.0.1","240.0.0.1","0.1.2.3","::1","fe80::1","fd00::1","::ffff:127.0.0.1","2001:db8::1"] {
+        assert!(!mysub::is_global_ip(bad.parse::<IpAddr>().unwrap()), "{bad}");
+    }
+    for good in ["8.8.8.8","1.1.1.1","2606:4700:4700::1111"] {
+        assert!(mysub::is_global_ip(good.parse::<IpAddr>().unwrap()), "{good}");
+    }
+}
+
+#[test]
+fn pct_decode_utf8_boundary_no_panic() {
+    assert_eq!(mysub::pct_decode("%aé"), "%aé");
+    assert!(!mysub::is_insecure_link("vless://u@example.com:443?path=%aé"));
+}

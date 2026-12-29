@@ -8,7 +8,7 @@ license = "MIT"
 [dependencies]
 base64 = "0.22"
 serde_json = { version = "1", features = ["preserve_order"] }
-ureq = { version = "2", features = ["tls","json"] }
+ureq = { version = "2", default-features = false, features = ["tls","json","native-certs"] }
 maxminddb = "0.24"
 sha2 = "0.10"
 

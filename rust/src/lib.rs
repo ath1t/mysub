@@ -9,7 +9,11 @@ pub const UDP_PROTOS: [&str; 3] = ["hysteria2://","hy2://","tuic://"];
 
 pub fn b64d(v:&str)->Option<String>{let mut s:String=v.chars().filter(|c|!c.is_whitespace()).collect();s=s.replace('-',"+").replace('_',"/");while s.len()%4!=0{s.push('=');}STANDARD.decode(s).ok().map(|b|String::from_utf8_lossy(&b).into_owned())}
 pub fn b64e(v:&str)->String{STANDARD.encode(v)}
-pub fn pct_decode(s:&str)->String{let b=s.as_bytes();let mut o=Vec::new();let mut i=0;while i<b.len(){if b[i]==b'%'&&i+2<b.len(){if let Ok(n)=u8::from_str_radix(&s[i+1..i+3],16){o.push(n);i+=3;continue;}}o.push(if b[i]==b'+'{b' '}else{b[i]});i+=1;}String::from_utf8_lossy(&o).into_owned()}
+// Python unquote: %XX only, '+' stays literal. Query strings go through
+// form_decode (parse_qs semantics: raw '+' means space) exactly once, so a
+// %2B in a ws path survives as '+' instead of decaying to a space.
+pub fn pct_decode(s:&str)->String{let b=s.as_bytes();let mut o=Vec::new();let mut i=0;while i<b.len(){if b[i]==b'%'&&i+2<b.len(){if let Ok(n)=std::str::from_utf8(&b[i+1..i+3]).map_err(|_|()).and_then(|h|u8::from_str_radix(h,16).map_err(|_|())){o.push(n);i+=3;continue;}}o.push(b[i]);i+=1;}String::from_utf8_lossy(&o).into_owned()}
+pub fn form_decode(s:&str)->String{pct_decode(&s.replace('+'," "))}
 pub fn pct_encode(s:&str)->String{s.bytes().map(|b|match b{b'A'..=b'Z'|b'a'..=b'z'|b'0'..=b'9'|b'_'|b'.'|b'-'|b'~'=> (b as char).to_string(),_=>format!("%{:02X}",b)}).collect()}
 
 pub fn extract(text:&str)->Vec<String>{
@@ -37,8 +41,8 @@ pub fn parse_uri(link:&str)->Option<Parsed>{
  }else{match hostport.rsplit_once(':'){Some((h,p))=>(h.to_string(),p.replace('-',",").split(',').next().and_then(|x|x.parse().ok())),None=>(hostport.to_string(),None)}};
  Some(Parsed{scheme:scheme.to_lowercase(),userinfo:userinfo.to_string(),username,password,host,port,path:path.to_string(),query:query.to_string(),fragment:frag.to_string()})
 }
-pub fn query_map(q:&str)->HashMap<String,String>{let mut m=HashMap::new();for pair in q.split('&'){if pair.is_empty(){continue}let (k,v)=pair.split_once('=').unwrap_or((pair,""));m.entry(pct_decode(k)).or_insert(pct_decode(v));}m}
-pub fn query_pairs(q:&str)->Vec<(String,String)>{q.split('&').filter(|p|!p.is_empty()).map(|p|{let(k,v)=p.split_once('=').unwrap_or((p,""));(pct_decode(k),pct_decode(v))}).collect()}
+pub fn query_map(q:&str)->HashMap<String,String>{let mut m=HashMap::new();for pair in q.split('&'){if pair.is_empty(){continue}let (k,v)=pair.split_once('=').unwrap_or((pair,""));m.entry(form_decode(k)).or_insert(form_decode(v));}m}
+pub fn query_pairs(q:&str)->Vec<(String,String)>{q.split('&').filter(|p|!p.is_empty()).map(|p|{let(k,v)=p.split_once('=').unwrap_or((p,""));(form_decode(k),form_decode(v))}).collect()}
 
 pub fn host_port(link:&str)->Option<(String,u16)>{
  if let Some(rest)=link.strip_prefix("vmess://"){let d:Value=serde_json::from_str(&b64d(rest.split('#').next()?)?).ok()?;return Some((d["add"].as_str()?.to_string(),d["port"].as_u64().or_else(||d["port"].as_str()?.parse().ok())? as u16));}
@@ -112,7 +116,15 @@ pub fn is_cdn_link(link:&str)->bool{
  const HINTS:&[&str]=&[".cloudflare.com",".cloudflare.net",".cf-ipfs.com",".cdn.cloudflare.net",".workers.dev",".fastly.net",".fastlylb.net",".global.fastly.net",".akamai.net",".akamaiedge.net",".akamaized.net",".edgekey.net",".edgesuite.net",".cloudfront.net"];
  if HINTS.iter().any(|x|h.ends_with(x)){return true}
  if h.split('.').any(|l|["cloudflare","fastly","akamai","cloudfront"].iter().any(|x|l.contains(x))){return true}
- match format!("{}:443",host).to_socket_addrs(){Ok(addrs)=>{let ips:Vec<_>=addrs.map(|a|a.ip()).collect();let v4:Vec<_>=ips.iter().filter(|i|i.is_ipv4()).collect();if !v4.is_empty(){v4.iter().all(|i|ip_in_cdn(&i.to_string()))}else{!ips.is_empty()&&ips.iter().all(|i|ip_in_cdn(&i.to_string()))}}Err(_)=>false}
+ {
+  use std::sync::OnceLock;
+  static CACHE:OnceLock<std::sync::Mutex<HashMap<String,bool>>>=OnceLock::new();
+  let cache=CACHE.get_or_init(||std::sync::Mutex::new(HashMap::new()));
+  if let Ok(c)=cache.lock(){if let Some(v)=c.get(&h){return *v;}}
+  let result=match resolve_timeout(&host,443){Some(addrs)=>{let ips:Vec<_>=addrs.iter().map(|a|a.ip()).collect();let v4:Vec<_>=ips.iter().filter(|i|i.is_ipv4()).collect();if !v4.is_empty(){v4.iter().all(|i|ip_in_cdn(&i.to_string()))}else{!ips.is_empty()&&ips.iter().all(|i|ip_in_cdn(&i.to_string()))}}None=>false};
+  if let Ok(mut c)=cache.lock(){c.insert(h,result);}
+  result
+ }
 }
 
 // Node parse for clash/singbox
@@ -281,15 +293,54 @@ pub fn select_convertible(links:&[String],pool:&[String],clash:bool,limit:usize)
   names.insert(n.name.clone());sel.push(n);
  }sel
 }
+
+// Python ipaddress.is_global semantics (incl. its multicast-is-global quirk),
+// which probe() must match: nodes resolving to non-global addresses are
+// rejected, never connected to or published.
+pub fn is_global_ip(ip:IpAddr)->bool{
+ fn in_cidr4(v:u32,net:u32,bits:u32)->bool{let m=if bits==0{0}else{u32::MAX<<(32-bits)};(v&m)==(net&m)}
+ fn in_cidr6(v:u128,net:u128,bits:u32)->bool{let m=if bits==0{0}else{u128::MAX<<(128-bits)};(v&m)==(net&m)}
+ match ip{
+  IpAddr::V4(v)=>{
+   let x=u32::from(v);
+   const DENY:[(u32,u32);14]=[
+    (0x00000000,8),(0x0a000000,8),(0x64400000,10),(0x7f000000,8),
+    (0xa9fe0000,16),(0xac100000,12),(0xc0000000,29),(0xc0000200,24),
+    (0xc0586300,24),(0xc0a80000,16),(0xc6120000,15),(0xc6336400,24),
+    (0xcb007100,24),(0xf0000000,4)];
+   x==0xc0000009||x==0xc000000a||!DENY.iter().any(|(n,b)|in_cidr4(x,*n,*b))
+  }
+  IpAddr::V6(v)=>{
+   if let Some(v4)=v.to_ipv4_mapped(){return is_global_ip(IpAddr::V4(v4));}
+   let x=u128::from(v);
+   const DENY:[(u128,u32);7]=[
+    (0,128),(1,128),(0x0100_0000_0000_0000_0000_0000_0000_0000,64),
+    (0x2001_0db8_0000_0000_0000_0000_0000_0000,32),
+    (0xfc00_0000_0000_0000_0000_0000_0000_0000,7),
+    (0xfe80_0000_0000_0000_0000_0000_0000_0000,10),
+    (0x2001_0000_0000_0000_0000_0000_0000_0000,32)];
+   // 2001::/32 Teredo: Python is_global is False for the /32 except
+   // 2001:1::1 and 2001:1::2 anycast; keep the simple deny.
+   x==0x2001_0001_0000_0000_0000_0000_0000_0001||x==0x2001_0001_0000_0000_0000_0000_0000_0002||!DENY.iter().any(|(n,b)|in_cidr6(x,*n,*b))
+  }
+ }
+}
+pub fn resolve_timeout(host:&str,port:u16)->Option<Vec<std::net::SocketAddr>>{
+ let secs=std::env::var("DNS_TIMEOUT").ok().and_then(|v|v.parse::<f64>().ok()).filter(|v|v.is_finite()&&*v>0.0).unwrap_or(5.0);
+ let target=format!("{}:{}",host,port);
+ let (tx,rx)=std::sync::mpsc::channel();
+ std::thread::spawn(move||{let _=tx.send(target.to_socket_addrs().map(|a|a.collect::<Vec<_>>()));});
+ match rx.recv_timeout(Duration::from_secs_f64(secs)){Ok(Ok(v))=>Some(v),_=>None}
+}
 // probe
 pub fn probe(link:&str,check:bool,attempts:usize,timeout:Duration)->(bool,Option<String>,Option<f64>,Option<String>){
  let Some((host,port))=host_port(link) else{return (false,None,None,Some("Invalid node format".into()))};
  if host.is_empty()||port==0{return (false,None,None,Some("Invalid host or port".into()))}
- let addrs:Vec<_>=match format!("{}:{}",host,port).to_socket_addrs(){Ok(a)=>a.collect(),Err(e)=>return (false,None,None,Some(format!("DNS failed: {}",e)))};
+ let addrs:Vec<_>=match resolve_timeout(&host,port){Some(a)=>a,None=>return (false,None,None,Some("DNS failed".into()))};
  let mut cands=vec![];let mut seen=HashSet::new();
  let mut sorted=addrs;sorted.sort_by_key(|a|!a.is_ipv4());
  for a in sorted{let ip=a.ip();if !seen.insert(ip){continue}
-   let global=match ip{IpAddr::V4(v)=>!v.is_private()&&!v.is_loopback()&&!v.is_link_local()&&!v.is_unspecified()&&!v.is_broadcast()&&!v.is_documentation(),IpAddr::V6(v)=>!v.is_loopback()&&!v.is_unspecified()};
+   let global=is_global_ip(ip);
    if !global{continue}cands.push(a);if cands.len()>=3{break}}
  if cands.is_empty(){return (false,None,None,Some("Invalid IP address".into()))}
  if UDP_PROTOS.iter().any(|p|link.starts_with(p))||!check{return (true,Some(cands[0].ip().to_string()),None,None)}
