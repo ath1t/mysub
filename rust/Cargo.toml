@@ -9,7 +9,7 @@ license = "MIT"
 base64 = "0.22"
 serde_json = { version = "1", features = ["preserve_order"] }
 ureq = { version = "2", default-features = false, features = ["tls","json","native-certs"] }
-maxminddb = "0.24"
+maxminddb = "0.27"
 sha2 = "0.10"
 
 [profile.release]
