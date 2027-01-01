@@ -6,11 +6,11 @@ description = "Rust rewrite of ath1t/mysub aggregator pipeline"
 license = "MIT"
 
 [dependencies]
-base64 = "0.22"
+base64 = "0.23"
 serde_json = { version = "1", features = ["preserve_order"] }
 ureq = { version = "2", default-features = false, features = ["tls","json","native-certs"] }
-maxminddb = "0.24"
-sha2 = "0.10"
+maxminddb = "0.34"
+sha2 = "0.11"
 
 [profile.release]
 opt-level = 3
