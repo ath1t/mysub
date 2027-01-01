@@ -6,10 +6,10 @@
 
 Public proxy node subscriptions collected on a schedule. TCP connect checks from GitHub runners where possible; UDP nodes are DNS-checked only — neither proves a node will work from your network.
 
-**Myanmar-first:** the [Web UI](https://mysub.ath1t.workers.dev/) features a **Myanmar nearby (SG)** filter for Singapore nodes and a **Top 100** list, ready to import into Hiddify, v2rayNG, or Shadowrocket.
+**Myanmar-first:** the [Web UI](https://ath1t.is-a.dev/mysub/) features a **Myanmar nearby (SG)** filter for Singapore nodes and a **Top 100** list, ready to import into Hiddify, v2rayNG, or Shadowrocket.
 
 [![Auto Update](https://img.shields.io/badge/Auto%20Update-Scheduled-brightgreen?style=flat-square&logo=github)](https://github.com/ath1t/mysub/actions)
-[![Web UI](https://img.shields.io/badge/Web%20UI-Workers-blue?style=flat-square&logo=cloudflare)](https://mysub.ath1t.workers.dev/)
+[![Web UI](https://img.shields.io/badge/Web%20UI-Pages-blue?style=flat-square&logo=github)](https://ath1t.is-a.dev/mysub/)
 [![License](https://img.shields.io/badge/License-MIT-blue.svg?style=flat-square)](LICENSE)
 
 </div>
@@ -22,9 +22,9 @@ All listed nodes are third-party servers. Country is GeoIP of the ingress IP, no
 
 ## Live Web UI
 
-Browse and copy links directly in the browser: **[mysub.ath1t.workers.dev](https://mysub.ath1t.workers.dev/)** · Mirror: **[ath1t.is-a.dev/mysub](https://ath1t.is-a.dev/mysub/)**
+Browse and copy links directly in the browser: **[ath1t.is-a.dev/mysub](https://ath1t.is-a.dev/mysub/)**
 
-> **In Myanmar?** The workers.dev Web UI may not load without a VPN — try the [mirror](https://ath1t.is-a.dev/mysub/), or copy a direct or mirror subscription link below and paste it into your app (Hiddify, v2rayNG, Shadowrocket, Clash, or sing-box).
+> **In Myanmar?** Use the [Web UI](https://ath1t.is-a.dev/mysub/) above, or copy a direct (raw) or mirror (jsDelivr) subscription link below and paste it into your app (Hiddify, v2rayNG, Shadowrocket, Clash, or sing-box). The former workers.dev Web UI is currently unavailable.
 
 ## Direct Subscription Links
 
@@ -75,7 +75,7 @@ Per-country lists mirror the same way, for example Singapore: `https://cdn.jsdel
 
 ## Freshness
 
-Scheduled workflows on GitHub can occasionally be delayed or skipped, and a run with no output changes will not create a commit. Always check the latest commit timestamp if you need to verify how recent the list is.
+The update workflow is scheduled every 6 hours, but GitHub may delay or skip scheduled runs, so gaps longer than 6 hours can occur; a run with no output changes will not create a commit. Always check the latest commit timestamp if you need to verify how recent the list is.
 
 ## Latency
 
