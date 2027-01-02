@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://mysub.ath1t.workers.dev/sitemap.xml
+Sitemap: https://ath1t.is-a.dev/mysub/sitemap.xml
